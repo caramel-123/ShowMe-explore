@@ -1,0 +1,5 @@
+{
+  "installCommand": "echo \"web demo: nothing to install\"",
+  "buildCommand": "echo \"web demo: nothing to build\"",
+  "outputDirectory": "."
+}
