@@ -1,0 +1,57 @@
+{
+  "name": "showme-desktop",
+  "version": "0.2.0",
+  "description": "ShowMe: say what you need, and a glowing circle shows you where to click on your real screen.",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "postinstall": "node scripts/build-helper.js",
+    "start": "electron .",
+    "test": "node test/match.test.js && node test/phrases.test.js && node test/scam.test.js",
+    "check": "node scripts/check-guides.js",
+    "dist": "electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1",
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.showme.desktop",
+    "productName": "ShowMe",
+    "files": [
+      "src/**",
+      "helper/**",
+      "assets/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "helper/**"
+    ],
+    "npmRebuild": false,
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png",
+      "identity": null,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "ShowMe listens when you tap the mic, so you can ask for help by talking.",
+        "NSAppleEventsUsageDescription": "ShowMe reads button names on your screen to show you where to click."
+      }
+    },
+    "dmg": {
+      "title": "ShowMe"
+    },
+    "afterPack": "scripts/adhoc-sign.js"
+  }
+}

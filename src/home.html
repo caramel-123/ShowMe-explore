@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
+<style>
+:root{--y:#FFD60A;--bg:#1c1c1e;--card:#2c2c2e;--line:#3a3a3c;--sub:#aeaeb2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+.app{display:flex;height:100%}
+.side{width:210px;flex:none;background:#161618;padding:44px 12px 16px;-webkit-app-region:drag;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--y);display:grid;place-items:center}
+.logo i{width:12px;height:12px;border-radius:50%;background:#111;box-shadow:0 0 0 4px #E2BE0B55}
+.brand b{font-size:17px}
+.nav{-webkit-app-region:no-drag;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#d1d1d6;font-size:14px;font-weight:500;cursor:pointer}
+.nav:hover{background:#ffffff0d}
+.nav.on{background:#ffffff1a;color:#fff}
+.nav svg{width:18px;height:18px;flex:none}
+.spacer{flex:1}
+.plan-pill{-webkit-app-region:no-drag;margin:0 6px;padding:10px 12px;border-radius:11px;background:var(--card);font-size:12.5px;color:var(--sub);line-height:1.35}
+.plan-pill b{color:#fff;display:block;font-size:13.5px}
+main{flex:1;overflow-y:auto;padding:40px 36px 36px}
+.top-drag{position:fixed;top:0;left:210px;right:0;height:34px;-webkit-app-region:drag}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+p.lead{margin:0 0 24px;color:var(--sub);font-size:14.5px;line-height:1.45}
+.page{display:none}.page.on{display:block}
+/* home */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:var(--card);border-radius:16px;padding:18px;cursor:pointer;transition:background .15s}
+.tile:hover{background:#343437}
+.tile .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;margin-bottom:12px;font-size:19px}
+.tile b{display:block;font-size:15px;margin-bottom:4px}
+.tile span{color:var(--sub);font-size:13px;line-height:1.4}
+.status{margin-top:18px;background:var(--card);border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;font-size:14px}
+.status .dot{width:10px;height:10px;border-radius:50%;background:#30d158}
+.status.off .dot{background:#8e8e93}
+.status button{margin-left:auto}
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
+.plan{background:var(--card);border-radius:18px;padding:20px 18px 18px;display:flex;flex-direction:column;border:1.5px solid transparent;position:relative}
+.plan.best{border-color:var(--y)}
+.tag{position:absolute;top:-11px;left:18px;background:var(--y);color:#111;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+.plan h2{margin:0;font-size:18px}
+.plan .who{color:var(--sub);font-size:12.5px;margin:4px 0 14px;min-height:34px;line-height:1.35}
+.price{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.yr{color:var(--y);font-size:12.5px;font-weight:600;margin-top:4px}
+.price small{font-size:13px;color:var(--sub);font-weight:500}
+ul{list-style:none;padding:0;margin:16px 0 18px;flex:1}
+li{display:flex;gap:9px;font-size:13.5px;line-height:1.4;margin:9px 0;color:#e5e5ea}
+li:before{content:"";flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;background:#30d15833 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.8-5' fill='none' stroke='%2330d158' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+li.plus{font-weight:600;color:#fff}
+li.plus:before{background:#ffd60a26 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.5v7M4.5 8h7' fill='none' stroke='%23FFD60A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+button{border:0;border-radius:11px;padding:11px 14px;font:600 14px -apple-system,system-ui;cursor:pointer;background:var(--y);color:#111}
+button.sec{background:var(--line);color:#fff}
+button[disabled]{opacity:.55;cursor:default}
+.note{margin-top:16px;color:#8e8e93;font-size:12.5px;line-height:1.45}
+/* plan picking */
+.plan.current{border-color:#30d158}
+.plan.current .pick{background:var(--line);color:#fff}
+.sheet{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:9}
+.sheet.hide{display:none}
+.box{width:360px;background:#2c2c2e;border-radius:20px;padding:26px 24px 20px;text-align:center}
+.logo.big{width:52px;height:52px;border-radius:14px;margin:0 auto 14px}
+.logo.big i{width:18px;height:18px}
+.box h2{margin:0 0 6px;font-size:20px}
+.box p{margin:0 0 16px;color:var(--sub);font-size:13.5px;line-height:1.45}
+.sum{display:flex;justify-content:space-between;background:#1c1c1e;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+.btns{display:flex;gap:10px}.btns button{flex:1}
+/* family */
+.lock{background:var(--card);border-radius:18px;padding:26px;text-align:center}
+.lock .ic{width:52px;height:52px;border-radius:14px;background:#ffd60a26;display:grid;place-items:center;margin:0 auto 14px}
+.lock h2{margin:0 0 6px;font-size:19px}.lock p{margin:0 auto 18px;color:var(--sub);font-size:14px;line-height:1.45;max-width:420px}
+.group{background:var(--card);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px}
+.row:first-child{border-top:0}
+.row label{width:120px;color:var(--sub);flex:none}
+.row input[type=text],.row input[type=email]{flex:1;min-width:0;background:#1c1c1e;border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:#fff;font:14px -apple-system,system-ui;user-select:text}
+.row input:focus{outline:none;border-color:var(--y)}
+.av{width:34px;height:34px;border-radius:50%;background:#0a84ff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.mem b{display:block;font-size:14px}.mem span{color:var(--sub);font-size:12.5px}
+.mem{flex:1;min-width:0}
+.x{background:none;color:#ff453a;padding:6px 8px;font-weight:500}
+.gh{color:var(--sub);font-size:12.5px;font-weight:600;margin:0 4px 8px;text-transform:uppercase;letter-spacing:.04em}
+.sw{position:relative;width:42px;height:25px;border-radius:999px;background:#48484a;cursor:pointer;flex:none;margin-left:auto;transition:background .2s}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:#30d158}.sw.on:after{left:19px}
+.log{font-size:13px;color:var(--sub)}.log .ok{color:#30d158}.log .bad{color:#ff453a}
+.msg{font-size:13px;margin-left:10px}
+/* about */
+.about{background:var(--card);border-radius:16px;padding:18px;font-size:14px;line-height:1.55;color:#d1d1d6}
+.use{margin-top:18px;background:var(--card);border-radius:16px;padding:14px 18px;font-size:14px}
+.use .top{display:flex;align-items:center;gap:10px}
+.use .top button{margin-left:auto;padding:8px 12px;font-size:13px}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--y);border-radius:3px}
+.use.out .meter i{background:#ff453a}
+</style></head>
+<body>
+<div class="top-drag"></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo"><i></i></div><b>ShowMe</b></div>
+    <div class="nav on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</div>
+    <div class="nav" data-p="plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Plans</div>
+    <div class="nav" data-p="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.7 5 5.8"/></svg>Family</div>
+    <div class="nav" data-p="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About</div>
+    <div class="spacer"></div>
+    <button class="sec" id="showBar" style="-webkit-app-region:no-drag;margin:0 6px 10px;font-size:13px">Show help bar</button>
+    <div class="plan-pill" id="pill"><b id="pillName">Free plan</b><span id="pillSub">Upgrade any time in Plans.</span></div>
+  </aside>
+  <main>
+    <section class="page on" id="home">
+      <h1>Hi! What do you need help with?</h1>
+      <p class="lead">Tell ShowMe what you want to do. A yellow circle shows you exactly where to click, one step at a time.</p>
+      <div class="tiles">
+        <div class="tile" id="t-ask"><div class="ic" style="background:#FFD60A26"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FFD60A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></div><b>Ask for help</b><span>Type or say things like "make the letters bigger".</span></div>
+        <div class="tile" id="t-scam"><div class="ic" style="background:#ff453a26"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ff453a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg></div><b>Is this a scam?</b><span>Paste or read out a message and ShowMe checks it.</span></div>
+        <div class="tile" id="t-learn"><div class="ic" style="background:#0a84ff26"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg></div><b>Learn something new</b><span>Security tips and how to build your first app.</span></div>
+        <div class="tile" id="t-setup"><div class="ic" style="background:#30d15826"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#30d158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div><b>Setup and permissions</b><span>Check that ShowMe can see your buttons.</span></div>
+      </div>
+      <div class="use" id="useBox" style="display:none"><div class="top"><span id="useTxt"></span><button id="useUp">Get unlimited</button></div><div class="meter"><i id="useBar"></i></div></div>
+      <div class="status" id="scamRow"><span class="dot"></span><span id="scamTxt">Scam Alert is on. ShowMe watches your screen for scams.</span><button class="sec" id="scamBtn">Turn off</button></div>
+    </section>
+
+    <section class="page" id="plans">
+      <h1>Choose your plan</h1>
+      <p class="lead">Start free. Upgrade when you want ShowMe to do more for you or your family.</p>
+      <div class="plans">
+        <div class="plan" data-plan="free">
+          <h2>Free</h2><div class="who">For learning your Mac step by step.</div>
+          <div class="price">S$0 <small>forever</small></div>
+          <ul>
+            <li>Yellow circle shows where to click</li>
+            <li>Step-by-step voice guide</li>
+            <li>5 questions a day</li>
+            <li>Ask by typing or talking</li>
+            <li>All everyday and security guides</li>
+            <li>"Is this a scam?" message checker</li>
+          </ul>
+          <button class="pick">Choose Free</button>
+        </div>
+        <div class="plan best" data-plan="pro">
+          <span class="tag">Most popular</span>
+          <h2>Pro</h2><div class="who">For people who want ShowMe to do the clicking.</div>
+          <div class="price">S$2.99 <small>/ month</small></div>
+          <ul>
+            <li class="plus">Everything in Free</li>
+            <li>Unlimited questions</li>
+            <li>Auto mode: ShowMe does the clicks for you</li>
+            <li>Scam Alert watches your screen live</li>
+            <li>Reads scam text inside pictures</li>
+            <li>How to vibe code lessons: build your first app</li>
+          </ul>
+          <button class="pick">Upgrade to Pro</button>
+        </div>
+        <div class="plan" data-plan="premium">
+          <h2>Premium</h2><div class="who">For families looking after a parent or grandparent.</div>
+          <div class="price">S$5.99 <small>/ month</small></div><div class="yr">or S$24.99 / year</div>
+          <ul>
+            <li class="plus">Everything in Pro</li>
+            <li>Up to 4 family members</li>
+            <li>Family gets a message when a scam is caught</li>
+            <li>A family member can guide from far away</li>
+            <li>Priority help from the ShowMe team</li>
+          </ul>
+          <button class="pick">Upgrade to Premium</button>
+        </div>
+      </div>
+      <p class="note">Billed monthly. Cancel any time.</p>
+    </section>
+
+    <section class="page" id="family">
+      <h1>Family</h1>
+      <p class="lead">When ShowMe catches a possible scam, your family gets an email so they can check on you.</p>
+      <div id="famLock" class="lock">
+        <div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#FFD60A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.7 5 5.8"/></svg></div>
+        <h2>Family is part of Premium</h2>
+        <p>Add up to 4 family members, like your son or daughter. They get an email each time ShowMe warns you about a scam.</p>
+        <button id="famUp">See Premium</button>
+      </div>
+      <div id="famOn" style="display:none">
+        <div class="group">
+          <div class="row"><label>Your name</label><input type="text" id="famMe" placeholder="e.g. Lola Rosa" maxlength="60"></div>
+          <div class="row"><span>Email my family when a scam is caught</span><div class="sw on" id="famSw"></div></div>
+        </div>
+        <div class="gh">Family members <span id="famCount"></span></div>
+        <div class="group" id="famList"></div>
+        <div class="group" id="famAdd">
+          <div class="row"><label>Name</label><input type="text" id="addName" placeholder="e.g. Anna (daughter)" maxlength="60"></div>
+          <div class="row"><label>Email</label><input type="email" id="addEmail" placeholder="anna@gmail.com" maxlength="120"><button id="addBtn">Add</button></div>
+        </div>
+        <div style="display:flex;align-items:center"><button class="sec" id="famTest">Send a test email</button><span class="msg" id="famMsg"></span></div>
+        <p class="note">Emails are sent from the Mail app on this Mac. Only a short note goes out: which app, what kind of scam, and the time. The message on your screen stays on this Mac.</p>
+        <div class="gh" style="margin-top:20px">Recent alerts</div>
+        <div class="group"><div id="famLog"></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="about">
+      <h1>About ShowMe</h1>
+      <div class="about">ShowMe helps you use your Mac with confidence. Ask for help, and a yellow circle shows you where to click. ShowMe also warns you about scam messages on your screen.<br><br>Everything ShowMe reads stays on this Mac. On Premium, if you add family, only a short scam alert email is sent to them.<br><br><span id="ver"></span></div>
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="sec" id="a-setup">Setup and permissions</button><button class="sec" id="a-report">Copy problem report</button></div>
+    </section>
+  </main>
+</div>
+<div class="sheet hide" id="sheet"><div class="box">
+  <div class="logo big"><i></i></div>
+  <h2 id="shTitle">Upgrade to Pro</h2>
+  <p id="shText"></p>
+  <div class="sum"><span id="shPlan">Pro plan</span><b id="shPrice">S$2.99 / month</b></div>
+  <div class="btns"><button class="sec" id="shCancel">Cancel</button><button id="shOk">Confirm</button></div>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id), api=window.showme;
+document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>{
+  document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('on',x===n));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===n.dataset.p));
+});
+$('showBar').onclick=()=>api.showBar();
+$('t-ask').onclick=()=>api.homeAction('ask');
+$('t-scam').onclick=()=>api.homeAction('scam');
+$('t-learn').onclick=()=>api.homeAction('learn');
+$('t-setup').onclick=$('a-setup').onclick=()=>api.openSetup();
+$('a-report').onclick=async()=>{await api.copyReport();$('a-report').textContent='Copied';setTimeout(()=>$('a-report').textContent='Copy problem report',2500)};
+async function scamState(){const on=await api.getScamAlert();$('scamRow').classList.toggle('off',!on);$('scamTxt').textContent=on?'Scam Alert is on. ShowMe watches your screen for scams.':'Scam Alert is off.';$('scamBtn').textContent=on?'Turn off':'Turn on';return on}
+$('scamBtn').onclick=async()=>{const on=await api.getScamAlert();api.setScamAlert(!on);setTimeout(scamState,150)};
+scamState();setInterval(scamState,3000);
+if(api.version)api.version().then(v=>$('ver').textContent='Version '+v);
+const PLANS={free:{n:'Free',p:'S$0',t:'You can switch back to Free any time. You keep all the step-by-step guides.'},pro:{n:'Pro',p:'S$2.99 / month',t:'Get Auto mode, live Scam Alert and picture reading.'},premium:{n:'Premium',p:'S$5.99 / month',t:'Everything in Pro, plus protection for up to 4 family members.'}};
+let cur='free',want=null;
+function showPlan(p){cur=p;$('pillName').textContent=PLANS[p].n+' plan';$('pillSub').textContent=p==='free'?'Upgrade any time in Plans.':'Thank you for supporting ShowMe!';
+  document.querySelectorAll('.plan').forEach(el=>{const me=el.dataset.plan===p;el.classList.toggle('current',me);const b=el.querySelector('.pick');b.textContent=me?'Your current plan':(el.dataset.plan==='free'?'Switch to Free':'Upgrade to '+PLANS[el.dataset.plan].n);b.disabled=me});if(typeof famDraw==='function')famDraw();if(typeof useDraw==='function')useDraw()}
+document.querySelectorAll('.plan .pick').forEach(b=>b.onclick=()=>{want=b.closest('.plan').dataset.plan;const P=PLANS[want];
+  $('shTitle').textContent=want==='free'?'Switch to Free':'Upgrade to '+P.n;$('shText').textContent=P.t;$('shPlan').textContent=P.n+' plan';$('shPrice').textContent=P.p;$('sheet').classList.remove('hide')});
+$('shCancel').onclick=()=>$('sheet').classList.add('hide');
+$('shOk').onclick=async()=>{$('sheet').classList.add('hide');await api.setPlan(want);showPlan(want)};
+api.getPlan().then(p=>showPlan(PLANS[p]?p:'free'));
+
+
+async function useDraw(){const u=await api.getUsage();$('useBox').style.display=u.plan==='free'?'block':'none';if(u.plan!=='free')return;
+  $('useBox').classList.toggle('out',u.left===0);$('useTxt').textContent=u.left===0?`You have used all ${u.limit} free questions today. More tomorrow!`:`${u.left} of ${u.limit} free questions left today`;$('useBar').style.width=(100*Math.min(u.used,u.limit)/u.limit)+'%'}
+$('useUp').onclick=()=>document.querySelector('.nav[data-p=plans]').click();
+api.on('usage-changed',useDraw);useDraw();
+// Family (Premium)
+let fam={name:'',on:true,members:[],log:[]};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function famDraw(){
+  $('famLock').style.display=cur==='premium'?'none':'block';$('famOn').style.display=cur==='premium'?'block':'none';
+  if(document.activeElement!==$('famMe'))$('famMe').value=fam.name;
+  $('famSw').classList.toggle('on',fam.on);
+  $('famCount').textContent='('+fam.members.length+' of 4)';
+  $('famList').innerHTML=fam.members.length?fam.members.map((m,i)=>`<div class="row"><div class="av">${esc((m.name||m.email)[0].toUpperCase())}</div><div class="mem"><b>${esc(m.name||m.email)}</b><span>${esc(m.email)}</span></div><button class="x" data-i="${i}">Remove</button></div>`).join(''):'<div class="row" style="color:#8e8e93">No one added yet.</div>';
+  $('famList').querySelectorAll('.x').forEach(b=>b.onclick=()=>{fam.members.splice(+b.dataset.i,1);famSave()});
+  $('famAdd').style.display=fam.members.length>=4?'none':'block';
+  $('famLog').innerHTML=fam.log.length?fam.log.slice(0,6).map(l=>`<div class="row log"><span>${new Date(l.t).toLocaleString('en-SG',{dateStyle:'medium',timeStyle:'short'})}</span><span>${l.kind==='test'?'Test email':'Scam alert'+(l.app?' in '+esc(l.app):'')}</span><span class="${l.ok?'ok':'bad'}" style="margin-left:auto">${l.ok?'Sent':esc(l.error||'Not sent')}</span></div>`).join(''):'<div class="row" style="color:#8e8e93">No alerts sent yet.</div>';
+}
+async function famSave(){fam=await api.setFamily({name:$('famMe').value.trim(),on:fam.on,members:fam.members});famDraw()}
+async function famLoad(){fam=await api.getFamily();famDraw()}
+$('famUp').onclick=()=>document.querySelector('.nav[data-p=plans]').click();
+$('famMe').onchange=famSave;
+$('famSw').onclick=()=>{fam.on=!fam.on;famSave()};
+$('addBtn').onclick=()=>{const e=$('addEmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$('famMsg').textContent='Please type a full email, like anna@gmail.com';$('famMsg').style.color='#ff453a';return}
+  fam.members.push({name:$('addName').value.trim(),email:e});$('addName').value='';$('addEmail').value='';$('famMsg').textContent='';famSave()};
+$('addEmail').onkeydown=e=>{if(e.key==='Enter')$('addBtn').click()};
+$('famTest').onclick=async()=>{$('famTest').disabled=true;$('famMsg').style.color='#aeaeb2';$('famMsg').textContent='Sending...';
+  const r=await api.testFamily();$('famTest').disabled=false;$('famMsg').style.color=r.ok?'#30d158':'#ff453a';$('famMsg').textContent=r.ok?'Sent! Check the inbox.':r.error;famLoad()};
+api.on('family-changed',famLoad);
+famLoad();
+if(location.hash&&document.querySelector('.nav[data-p='+location.hash.slice(1)+']'))document.querySelector('.nav[data-p='+location.hash.slice(1)+']').click();
+</script></body></html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;font-family:-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+#c{display:inline-flex;flex-direction:column;align-items:flex-start;gap:5px;margin:3px;max-width:210px;background:rgba(17,17,17,.72);color:#fff;border:1px solid rgba(255,214,10,.8);border-radius:10px;padding:6px 8px;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;backdrop-filter:blur(6px)}
+#c:hover{background:rgba(28,28,30,.85)}
+#t{font-size:12.5px;font-weight:600;line-height:1.3;max-width:194px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+#b{background:rgba(255,214,10,.85);color:#111;font-weight:700;font-size:11px;border-radius:6px;padding:2px 8px}
+#b{transition:opacity .25s}#b.fade{opacity:.15}
+</style></head>
+<body><div id="c"><span id="t"></span><span id="b">Copy</span></div>
+<script>
+const $=id=>document.getElementById(id);
+window.showme.on('chip',text=>{
+  $('t').textContent=text||'';
+  requestAnimationFrame(()=>{const r=$('c').getBoundingClientRect();window.showme.chipSize(Math.ceil(r.width)+6,Math.ceil(r.height)+6)});
+});
+$('c').onclick=()=>{window.showme.chipCopy();const b=$('b');b.classList.add('fade');setTimeout(()=>b.classList.remove('fade'),350)};
+</script></body></html>

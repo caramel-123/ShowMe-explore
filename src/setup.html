@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
+<style>
+:root{--y:#FFD60A}
+html,body{margin:0;background:#1c1c1e;color:#fff;font-family:-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+.top{-webkit-app-region:drag;padding:26px 28px 8px}
+h1{font-size:22px;margin:0 0 6px}
+p.sub{margin:0;color:#aeaeb2;font-size:14px;line-height:1.4}
+.list{padding:10px 20px 4px}
+.row{display:flex;align-items:center;gap:14px;background:#2c2c2e;border-radius:14px;padding:14px 16px;margin:10px 0}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#3a3a3c;color:#8e8e93}
+.ok .dot{background:#30d158;color:#062}
+.need .dot{background:var(--y);color:#111}
+.txt{flex:1}
+.txt b{display:block;font-size:15px}
+.txt span{display:block;color:#aeaeb2;font-size:13px;margin-top:3px;line-height:1.35}
+button{-webkit-app-region:no-drag;border:0;border-radius:10px;padding:9px 14px;font:600 13.5px -apple-system,system-ui;cursor:pointer;background:var(--y);color:#111;white-space:nowrap}
+button.sec{background:#3a3a3c;color:#fff}
+.ok button.fix{display:none}
+.bottom{display:flex;gap:10px;justify-content:flex-end;padding:8px 20px 22px}
+.hint{color:#8e8e93;font-size:12.5px;padding:0 28px;line-height:1.4}
+</style></head>
+<body>
+<div class="top"><h1>Set up ShowMe</h1><p class="sub">ShowMe needs a few Mac permissions so it can see your buttons and warn you about scams. Everything stays on this Mac.</p></div>
+<div class="list" id="list"></div>
+<div class="hint" id="hint">Tip: after you switch something on in Settings, come back here. If a row stays yellow, press Restart ShowMe.</div>
+<div class="bottom"><button class="sec" id="report">Copy problem report</button><button class="sec" id="restart">Restart ShowMe</button><button id="done">Done</button></div>
+<script>
+const $=id=>document.getElementById(id), api=window.showme;
+const ROWS=[
+  {k:'accessibility',t:'See your buttons',d:'Needed to put the yellow circle on the right place. In Settings, turn on ShowMe under Accessibility. If ShowMe is already on but this stays yellow, select ShowMe, press the minus (–) button, then press plus (+) and add ShowMe again.',b:'Turn on'},
+  {k:'automation',t:'Read button names',d:'When a box asks "ShowMe wants to control System Events", press OK. Or turn it on here.',b:'Turn on'},
+  {k:'screen',t:'Read scam pictures',d:'For Scam Alert to read text inside pictures. Turn on ShowMe under Screen & System Audio Recording, then restart ShowMe. If it is already on, remove it with minus (–) and add it again with plus (+).',b:'Turn on'},
+  {k:'microphone',t:'Hear you talk',d:'So you can ask for help by speaking. Optional: you can also type.',b:'Allow'},
+];
+function render(st){
+  $('list').innerHTML='';
+  ROWS.forEach((r,i)=>{
+    const ok=st[r.k]===true, el=document.createElement('div');
+    el.className='row '+(ok?'ok':'need');
+    el.innerHTML=`<div class="dot">${ok?'✓':i+1}</div><div class="txt"><b>${r.t}</b><span>${ok?'Done.':r.d}</span></div><button class="fix">${r.b}</button>`;
+    el.querySelector('button').onclick=()=>api.setupFix(r.k);
+    $('list').appendChild(el);
+  });
+}
+async function refresh(){render(await api.setupStatus())}
+refresh();setInterval(refresh,1500);
+$('done').onclick=()=>api.setupClose();
+$('restart').onclick=()=>api.relaunch();
+$('report').onclick=async()=>{await api.copyReport();$('report').textContent='Copied. Paste it in a message';setTimeout(()=>$('report').textContent='Copy problem report',3000)};
+</script></body></html>
