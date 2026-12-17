@@ -1,40 +1,30 @@
-# ShowMe for Mac
+# ShowMe: How can my parents keep up with evolving technology?
 
-Say what you need ("my wifi is not working", "make the letters bigger") and ShowMe puts a glowing yellow circle on the real button in System Settings, one step at a time, and reads each step out loud.
+**Play it:** (paste your Vercel link here)
 
-## What's inside
-- **Overlay**: a see-through layer over your whole screen that draws the yellow circle. Clicks go straight through it.
-- **ShowMe panel**: the small floating window with the yellow talk button, a type box and quick buttons. Close it and it lives in the menu bar.
-- **Button finder** (`helper/axfind.swift`): uses the Mac Accessibility API (the same tool screen readers use) to find where a button is on screen.
-- **Voice in**: Whisper (speech-to-text) runs on your laptop. It downloads once (about 80 MB) the first time.
-- **Voice out**: the built-in Mac voice (`say`).
-- **17 guides**: Wi-Fi, Bluetooth, battery, brightness, bigger text, zoom, volume, notifications, dark mode, storage, updates, date and time, language, password, location, wallpaper, bigger pointer.
+My parents and lolas get stuck on simple things: connecting to Wi-Fi, making the letters bigger, spotting a scam text. **ShowMe** helps: you say what you need, and a glowing yellow circle shows you exactly where to click, one step at a time, and reads each step out loud.
 
-## Run it (first time)
-You need Node.js (nodejs.org) and Apple's command line tools.
+## Two versions in this repo
 
-```bash
-xcode-select --install        # skip if already installed
-cd ~/Desktop/ShowMe-desktop
-npm install                   # also builds the button finder
-npm start
-```
+| | What it is | Where |
+|---|---|---|
+| **Web demo (this explorable)** | A pretend Mac that runs in your browser. Ask for help, follow the yellow circle, then try the "Is this a scam?" quiz. | `index.html` |
+| **ShowMe for Mac (the real app)** | Circles the *real* buttons in your Mac's System Settings. It **must be installed** and can't run in a browser, so the web demo shows how it works. | `src/`, `helper/`, `package.json` |
 
-Then allow two things once:
-1. **Microphone**: click Allow when asked.
-2. **Accessibility**: System Settings > Privacy & Security > Accessibility, then turn on the app you ran `npm start` from (Terminal or Visual Studio Code). Quit and run `npm start` again.
+## What you can explore in the web demo
+- **13 guides**: Wi-Fi, earphones, battery, brightness, bigger letters, bigger pointer, louder sound, annoying alerts, dark mode, wallpaper, updates, plus a **Security and protection** group (screen lock, camera permissions, blocking fake apps).
+- Type or **talk** (Chrome) to ShowMe. It understands everyday words like "my wifi is not working".
+- Each step **reacts**: drag the brightness slider and the window gets brighter; make the text bigger and the letters grow; turn on dark mode and the window turns dark.
+- **Is this a scam?** quiz: 6 real-style messages with the warning signs explained.
 
-## Use it
-- Click the yellow button (or press **Option + Space** anywhere) and say what you need.
-- Follow the yellow circle. ShowMe moves to the next step by itself when you click the right thing.
-- Say "say again", "next" or "stop" at any time.
+## Built with
+- Web demo: plain HTML, CSS and JavaScript in one file. Voice uses the browser's Web Speech API.
+- Mac app: Electron, a Swift helper using the macOS Accessibility API, Whisper for speech-to-text, and the Mac `say` voice.
 
-## Test
-```bash
-npm test     # checks that common phrases pick the right guide
-```
+## How to run
+- **Web demo:** open `index.html` in any browser. No install needed.
+- **Mac app (macOS 13+):** run `xcode-select --install`, then `npm install`, then `npm start`. Allow Microphone and Accessibility when asked.
 
-## Known limits (prototype)
-- Mac only for now (macOS 13 Ventura or newer). Windows would use Windows UI Automation instead of the Accessibility API.
-- Guides cover System Settings. Other apps need their own guides.
-- Button names can differ slightly between macOS versions. If a circle does not appear, ShowMe tells you what to look for.
+## Credits
+- Logo, idea and design: me.
+- Parts of the code were written with help from Claude (an AI assistant), then tested and changed by me.
