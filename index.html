@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowMe: try it in your browser</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fffdf3;color:#111;line-height:1.5}
+a{color:#7a5b00}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{padding:26px 0 8px;display:flex;gap:16px;align-items:center}
+header h1{font-size:34px;margin:0;line-height:1.1}
+header p{margin:2px 0 0;color:#444}
+.note{background:#fff3b0;border:2px solid #111;border-radius:14px;padding:14px 18px;margin:14px 0 22px}
+.note b{background:#111;color:#ffd60a;border-radius:6px;padding:1px 7px;margin-right:6px}
+h2{font-size:24px;margin:34px 0 6px}
+.sub{color:#555;margin:0 0 14px}
+/* demo "Mac" */
+.stage{position:relative;height:590px;border-radius:16px;overflow:hidden;border:2px solid #111;background:linear-gradient(135deg,#6a85f5,#b06ad8);transition:background .4s;user-select:none}
+.menubar{position:absolute;top:0;left:0;right:0;height:26px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);font-size:13px;display:flex;align-items:center;padding:0 14px;gap:18px;z-index:1}
+.menubar .sp{flex:1}
+.win{position:absolute;top:44px;left:50%;transform:translateX(-50%);width:min(760px,94%);height:430px;background:#f6f6f6;border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden;font-size:var(--fs,16px);transition:filter .2s}
+.win[hidden]{display:none}
+.titlebar{height:34px;background:#e8e8e8;display:flex;align-items:center;gap:7px;padding:0 12px;font-size:13px;color:#555;flex:none}
+.titlebar i{width:12px;height:12px;border-radius:50%;display:block}
+.titlebar .r{background:#ff5f57}.titlebar .y{background:#febc2e}.titlebar .g{background:#28c840}
+.titlebar span{flex:1;text-align:center;margin-right:50px}
+.wbody{flex:1;display:flex;min-height:0}
+.side{width:200px;background:#ececec;padding:8px;overflow:auto;flex:none}
+.si{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;font:inherit;font-size:14px;padding:6px 8px;border-radius:7px;cursor:pointer}
+.si:hover{background:#dcdcdc}
+.si.sel{background:#2f7bf5;color:#fff}
+.si .ic{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:12px;background:#8a8a8f;color:#fff;flex:none}
+.pane{flex:1;padding:16px 20px;overflow:auto}
+.pane h3{margin:0 0 12px;font-size:1.3em}
+.row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e1e1e1;border-radius:9px;padding:10px 14px;margin-bottom:8px;width:100%;text-align:left;font:inherit}
+button.row{cursor:pointer}
+button.row:hover{background:#f2f7ff}
+.row .grow{flex:1}
+.row small{color:#777;display:block;font-size:.8em}
+.btn{font:inherit;font-size:.9em;border:1px solid #bbb;background:#fff;border-radius:7px;padding:4px 14px;cursor:pointer}
+.btn.blue{background:#2f7bf5;color:#fff;border-color:#2f7bf5}
+.back{border:0;background:none;color:#2f7bf5;font:inherit;cursor:pointer;padding:0;margin-bottom:8px}
+input[type=range]{width:230px;accent-color:#2f7bf5}
+select{font:inherit;font-size:.9em;padding:4px 8px;border-radius:7px;border:1px solid #bbb;background:#fff}
+.sw{position:relative;width:42px;height:24px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw s{position:absolute;inset:0;background:#ccc;border-radius:12px;transition:.15s;text-decoration:none}
+.sw s:after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.15s}
+.sw input:checked+s{background:#34c759}
+.sw input:checked+s:after{left:20px}
+.cards{display:flex;gap:12px}
+.opt{flex:1;border:2px solid #ddd;background:#fff;border-radius:10px;padding:14px 8px;text-align:center;font:inherit;cursor:pointer}
+.opt.on{border-color:#2f7bf5}
+.opt .pv{height:46px;border-radius:6px;margin-bottom:6px;border:1px solid #ccc}
+.walls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wp{height:80px;border-radius:10px;border:3px solid transparent;cursor:pointer;padding:0}
+.wp.on{border-color:#2f7bf5}
+.bar1{height:12px;background:#e3e3e3;border-radius:6px;overflow:hidden;flex:1}
+.bar1 i{display:block;height:100%;background:#2f7bf5;transition:width 1.8s linear}
+.win.dark{background:#1e1e1e;color:#eee}
+.win.dark .titlebar{background:#2b2b2b;color:#aaa}
+.win.dark .side{background:#262626}
+.win.dark .si:hover{background:#333}
+.win.dark .row,.win.dark .opt,.win.dark .btn,.win.dark select{background:#2c2c2c;border-color:#444;color:#eee}
+.win.dark button.row:hover{background:#363636}
+.dock{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;padding:8px 12px;background:rgba(255,255,255,.4);backdrop-filter:blur(10px);border-radius:18px;z-index:1}
+.di{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:26px;border:0;padding:0}
+.di.gear{background:#8a8a8f;cursor:pointer}
+.ring{position:absolute;pointer-events:none;border:4px solid #ffd60a;box-shadow:0 0 0 3px #111,0 0 22px 6px rgba(255,214,10,.75);z-index:20;transition:left .35s,top .35s,width .35s,height .35s}
+.ring[hidden]{display:none}
+.ring span{position:absolute;top:-16px;left:-16px;width:28px;height:28px;border-radius:50%;background:#ffd60a;color:#111;border:2px solid #111;font-weight:800;display:grid;place-items:center;font-size:14px}
+.card{position:absolute;top:36px;right:14px;width:270px;background:#fff;border:3px solid #111;border-radius:14px;padding:12px 14px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:15px}
+.card[hidden]{display:none}
+.card .st{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#7a5b00}
+.card p{margin:4px 0 10px}
+.card .acts{display:flex;gap:8px}
+.card button{font:inherit;font-size:13px;border:2px solid #111;background:#ffd60a;border-radius:8px;padding:3px 10px;cursor:pointer}
+.card button.g{background:#fff}
+.ptr{position:absolute;left:14px;bottom:80px;z-index:2;background:rgba(255,255,255,.6);border-radius:10px;padding:6px 10px;font-size:12px}
+/* ShowMe bar */
+.sbar{display:flex;gap:8px;align-items:center;margin:12px 0 8px;background:#ffd60a;border:2px solid #111;border-radius:999px;padding:6px 8px 6px 10px}
+.sbar svg{flex:none}
+.sbar input{flex:1;min-width:0;font:inherit;border:0;background:#fff;border-radius:999px;padding:9px 16px;outline:none}
+.sbar button{font:inherit;font-weight:700;border:2px solid #111;background:#fff;border-radius:999px;padding:7px 16px;cursor:pointer}
+.sbar button.mic{background:#111;color:#ffd60a}
+#msg{min-height:24px;color:#444;margin:0 0 8px;padding-left:6px}
+.grp{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#7a5b00;margin:12px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;border:2px solid #111;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip:hover{background:#ffd60a}
+.chip.scam{background:#111;color:#ffd60a}
+/* quiz */
+.quiz{background:#fff;border:2px solid #111;border-radius:16px;padding:18px}
+.msgbox{background:#f1f1f4;border-radius:14px;padding:14px 16px;font-size:18px;border-left:6px solid #aaa;margin:10px 0}
+.msgbox .from{font-size:13px;color:#666;margin-bottom:4px;font-weight:700}
+.qa{display:flex;gap:10px;margin:10px 0}
+.qa button{flex:1;font:inherit;font-size:17px;font-weight:700;border:2px solid #111;border-radius:12px;padding:12px;cursor:pointer;background:#fff}
+.qa button.s:hover{background:#ffb3b3}.qa button.o:hover{background:#c8f5c8}
+.res{border-radius:12px;padding:12px 14px;margin:10px 0}
+.res.good{background:#d9f7d9}.res.bad{background:#ffe0e0}
+.nx{font:inherit;font-weight:700;border:2px solid #111;background:#ffd60a;border-radius:10px;padding:8px 18px;cursor:pointer}
+.prog{font-size:13px;color:#666}
+footer{padding:30px 0 40px;color:#666;font-size:14px}
+@media(max-width:760px){.side{width:130px}.card{width:220px}.stage{height:640px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg id="logo" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#FFD60A"/><circle cx="32" cy="32" r="22" fill="none" stroke="#E2BE0B" stroke-width="3"/><circle cx="32" cy="32" r="15" fill="none" stroke="#C8A80A" stroke-width="3"/><circle cx="32" cy="32" r="7" fill="#111"/></svg>
+  <div><h1>ShowMe</h1><p>How can my parents keep up with evolving technology? Say what you need and a yellow circle shows where to tap.</p></div>
+</header>
+
+<div class="note"><b>Demo</b> The real ShowMe is a Mac app that <u>must be installed</u>. It circles the real buttons in your Mac's System Settings. It can't run inside a web page, so this is a <b style="background:#ffd60a;color:#111;border:1px solid #111">practice version</b> of it: a pretend Mac that runs in your browser. Try it below, then test yourself with the scam quiz.</div>
+
+<h2>1. Ask ShowMe for help</h2>
+<p class="sub">Type or say what you need ("my wifi is not working", "make the letters bigger"), or tap a button. Then click the glowing yellow circle, one step at a time.</p>
+
+<div class="stage" id="stage">
+  <div class="menubar"><span></span><b id="appname">Desktop</b><span>File</span><span>Edit</span><span>View</span><span class="sp"></span><span id="clock">9:41 AM</span></div>
+  <div class="win" id="win" hidden>
+    <div class="titlebar"><i class="r"></i><i class="y"></i><i class="g"></i><span>System Settings</span></div>
+    <div class="wbody"><nav class="side" id="side"></nav><main class="pane" id="pane"></main></div>
+  </div>
+  <div class="dock">
+    <div class="di" style="background:#4aa3ff" title="Finder">&#128512;</div>
+    <div class="di" style="background:#fff" title="Safari">&#129517;</div>
+    <div class="di" style="background:#34c759" title="Messages">&#128172;</div>
+    <button class="di gear" id="dock-settings" title="System Settings" aria-label="System Settings">&#9881;&#65039;</button>
+  </div>
+  <div class="ring" id="ring" hidden><span id="ringnum">1</span></div>
+  <div class="card" id="card" hidden>
+    <div class="st" id="cardst">Step 1 of 3</div>
+    <p id="cardtx"></p>
+    <div class="acts"><button id="again">&#128266; Say again</button><button class="g" id="stop">Stop</button></div>
+  </div>
+</div>
+
+<div class="sbar">
+  <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#111"/><circle cx="32" cy="32" r="22" fill="none" stroke="#ffd60a" stroke-width="3" opacity=".5"/><circle cx="32" cy="32" r="7" fill="#ffd60a"/></svg>
+  <input id="q" type="text" placeholder="What do you need help with?" aria-label="What do you need help with?" autocomplete="off">
+  <button class="mic" id="mic" title="Talk to ShowMe">&#127908; Talk</button>
+  <button id="go">Help</button>
+  <button id="mute" title="Turn the voice on or off">&#128266;</button>
+</div>
+<p id="msg"></p>
+<div id="chips"></div>
+
+<h2>2. Is this a scam?</h2>
+<p class="sub">ShowMe's Scam Alert warns older people when a message looks fake. Now you try: 6 messages, scam or not?</p>
+<div class="quiz" id="quiz"></div>
+
+<footer>
+  ShowMe is a prototype made by a Filipino student to help parents and lolas use technology with confidence. The full Mac app (voice in and out, circles the real buttons, Scam Alert) is in this repo's source code and must be installed. This page is the browser practice version. Built with plain HTML, CSS and JavaScript.
+</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),win=$('#win'),ring=$('#ring'),card=$('#card');
+
+/* ---------- state ---------- */
+const S={open:false,pane:'wifi',wifi:'',buds:'',low:'Never',bright:55,vol:35,textsize:16,pointer:1,dark:false,
+  updating:false,updated:false,reqpw:'After 5 minutes',appsrc:'App Store and identified developers',
+  n_messages:true,n_mail:true,n_promo:true,n_games:true,cam_zoom:true,cam_unknown:true,cam_facetime:true,wp:0,
+  tg_wifi:true,tg_bt:true,tg_loc:true};
+const WALLS=['linear-gradient(135deg,#6a85f5,#b06ad8)','linear-gradient(135deg,#f7971e,#ffd200)','linear-gradient(135deg,#11998e,#38ef7d)','linear-gradient(135deg,#ee0979,#ff6a00)','linear-gradient(135deg,#232526,#414345)','linear-gradient(135deg,#00c6ff,#0072ff)'];
+
+/* ---------- pane builders ---------- */
+const SIDE=[['wifi','Wi-Fi','W'],['bluetooth','Bluetooth','B'],['battery','Battery','+'],['displays','Displays','D'],['sound','Sound','S'],['notif','Notifications','N'],['appearance','Appearance','A'],['access','Accessibility','i'],['general','General','G'],['privacy','Privacy & Security','P'],['lock','Lock Screen','L'],['wallpaper','Wallpaper','~']];
+const sw=(id,key,label,sub)=>`<div class="row"><div class="grow">${label}${sub?`<small>${sub}</small>`:''}</div><label class="sw"><input type="checkbox" id="${id}" data-bind="${key}" ${S[key]?'checked':''}><s></s></label></div>`;
+const slider=(id,key,label,min,max,step)=>`<div class="row"><div class="grow">${label}</div><input type="range" id="${id}" data-bind="${key}" min="${min}" max="${max}" step="${step||1}" value="${S[key]}"></div>`;
+const select=(id,key,label,opts)=>`<div class="row"><div class="grow">${label}</div><select id="${id}" data-bind="${key}">${opts.map(o=>`<option${S[key]===o?' selected':''}>${o}</option>`).join('')}</select></div>`;
+const nav=(id,pane,label,sub)=>`<button class="row" id="${id}" data-pane="${pane}"><div class="grow">${label}${sub?`<small>${sub}</small>`:''}</div><span>&#8250;</span></button>`;
+const back=(to,label)=>`<button class="back" data-pane="${to}">&#8249; ${label}</button>`;
+
+const PANES={
+  wifi:()=>`<h3>Wi-Fi</h3>${sw('tg-wifi','tg_wifi','Wi-Fi')}
+    <p style="color:#777;margin:14px 0 6px">Networks</p>
+    ${[['home','HomeWiFi_5G','Secure'],['cafe','Cafe_Free_Guest','Open'],['neigh','Neighbor_Net','Secure']].map(([k,n,t])=>`<div class="row"><div class="grow">${n}<small>${S.wifi===k?'Connected':t}</small></div>${S.wifi===k?'<span>&#10003;</span>':`<button class="btn blue" id="conn-${k}" data-conn="wifi:${k}">Connect</button>`}</div>`).join('')}`,
+  bluetooth:()=>`<h3>Bluetooth</h3>${sw('tg-bt','tg_bt','Bluetooth')}
+    <p style="color:#777;margin:14px 0 6px">Nearby devices</p>
+    ${[['buds',"Mel's Earbuds"],['spk','JBL Speaker']].map(([k,n])=>`<div class="row"><div class="grow">${n}<small>${S.buds===k?'Connected':'Not connected'}</small></div>${S.buds===k?'<span>&#10003;</span>':`<button class="btn blue" id="conn-${k}" data-conn="buds:${k}">Connect</button>`}</div>`).join('')}`,
+  battery:()=>`<h3>Battery</h3><div class="row"><div class="grow">Battery level<small>64%, about 3 hours left</small></div><div class="bar1" style="max-width:140px"><i style="width:64%;transition:none"></i></div></div>
+    ${select('sel-lowpower','low','Low Power Mode',['Never','Only on Battery','Always'])}`,
+  displays:()=>`<h3>Displays</h3>${slider('sl-bright','bright','Brightness',10,100)}<p style="color:#777">Drag the slider and watch this window get brighter or dimmer.</p>`,
+  sound:()=>`<h3>Sound</h3>${slider('sl-volume','vol','Output volume',0,100)}<p style="color:#777" id="volnote">${volNote()}</p>`,
+  notif:()=>`<h3>Notifications</h3><p style="color:#777;margin:0 0 8px">Turn off apps that bother you.</p>
+    ${sw('tg-notif-messages','n_messages','Messages','Allow notifications')}${sw('tg-notif-mail','n_mail','Mail','Allow notifications')}${sw('tg-notif-promo','n_promo','Super Sale Promos','Allow notifications (50 a day!)')}${sw('tg-notif-games','n_games','Candy Games','Allow notifications')}`,
+  appearance:()=>`<h3>Appearance</h3><div class="cards">
+    <button class="opt ${S.dark?'':'on'}" id="opt-light" data-dark="0"><div class="pv" style="background:#fff"></div>Light</button>
+    <button class="opt ${S.dark?'on':''}" id="opt-dark" data-dark="1"><div class="pv" style="background:#222"></div>Dark</button>
+    <button class="opt" id="opt-auto" data-dark="0"><div class="pv" style="background:linear-gradient(90deg,#fff 50%,#222 50%)"></div>Auto</button></div>`,
+  access:()=>`<h3>Accessibility</h3>${nav('row-acc-display','access-display','Display','Text size, pointer size')}${nav('row-acc-zoom','access-zoom','Zoom','Magnify the screen')}<div class="row"><div class="grow">VoiceOver<small>Reads the screen out loud</small></div></div>`,
+  'access-display':()=>`${back('access','Accessibility')}<h3>Display</h3>${slider('sl-text','textsize','Text size',13,26)}${slider('sl-pointer','pointer','Pointer size',1,3,0.1)}
+    <div class="row"><div class="grow">Pointer preview</div><svg width="${Math.round(22*S.pointer)}" height="${Math.round(30*S.pointer)}" viewBox="0 0 22 30" id="ptrsvg"><path d="M2 2 L2 24 L8 18 L12 28 L16 26 L12 17 L20 17 Z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg></div>`,
+  'access-zoom':()=>`${back('access','Accessibility')}<h3>Zoom</h3><p>Press Option, Command and = together to zoom in.</p>`,
+  general:()=>`<h3>General</h3>${nav('row-gen-update','general-update','Software Update',S.updated?'Your Mac is up to date':'1 update available')}${nav('row-gen-storage','general-storage','Storage','Free up space')}`,
+  'general-update':()=>`${back('general','General')}<h3>Software Update</h3>${S.updated?'<div class="row">&#10003; Your Mac is up to date</div>':`<div class="row"><div class="grow">macOS 15.2<small>Fixes security problems. Keep your laptop plugged in.</small></div>${S.updating?'<div class="bar1" style="max-width:130px"><i id="upbar" style="width:3%"></i></div>':'<button class="btn blue" id="btn-update" data-update="1">Update Now</button>'}</div>`}`,
+  'general-storage':()=>`${back('general','General')}<h3>Storage</h3><div class="row"><div class="grow">Macintosh HD<small>212 GB of 256 GB used</small></div><div class="bar1" style="max-width:140px"><i style="width:83%;transition:none"></i></div></div><p style="color:#777">Big items: Movies 64 GB, Photos 41 GB, Apps 38 GB.</p>`,
+  privacy:()=>`<h3>Privacy &amp; Security</h3>${sw('tg-loc','tg_loc','Location Services','Apps like Maps need this')}${nav('row-priv-camera','privacy-camera','Camera','Which apps can use it')}${select('sel-appsrc','appsrc','Allow applications from',['App Store','App Store and identified developers'])}`,
+  'privacy-camera':()=>`${back('privacy','Privacy & Security')}<h3>Camera</h3>${sw('tg-cam-zoom','cam_zoom','Zoom')}${sw('tg-cam-facetime','cam_facetime','FaceTime')}${sw('tg-cam-unknown','cam_unknown','FreeVideoBooster','You do not remember installing this one')}`,
+  lock:()=>`<h3>Lock Screen</h3>${select('sel-reqpw','reqpw','Require password after screen saver begins',['Never','After 1 hour','After 5 minutes','Immediately'])}`,
+  wallpaper:()=>`<h3>Wallpaper</h3><div class="walls">${WALLS.map((g,i)=>`<button class="wp ${S.wp===i?'on':''}" id="wp-${i}" data-wp="${i}" style="background:${g}" aria-label="Picture ${i+1}"></button>`).join('')}</div>`
+};
+function volNote(){return S.vol===0?'Muted.':S.vol<40?'Quiet. You may not hear it.':S.vol<70?'Medium.':'Loud.'}
+
+/* ---------- render ---------- */
+function render(){
+  const base=S.pane.split('-')[0];
+  $('#side').innerHTML=SIDE.map(([id,n,ic])=>`<button class="si ${id===base?'sel':''}" id="side-${id}" data-pane="${id}"><span class="ic">${ic}</span>${n}</button>`).join('');
+  $('#pane').innerHTML=PANES[S.pane]();
+  apply();
+}
+function apply(){
+  win.hidden=!S.open;
+  win.style.setProperty('--fs',S.textsize+'px');
+  win.style.filter=`brightness(${(0.4+S.bright/100*0.6).toFixed(2)})`;
+  win.classList.toggle('dark',S.dark);
+  stage.style.background=WALLS[S.wp];
+  $('#appname').textContent=S.open?'System Settings':'Desktop';
+  const v=$('#volnote');if(v)v.textContent=volNote();
+  const p=$('#ptrsvg');if(p){p.setAttribute('width',Math.round(22*S.pointer));p.setAttribute('height',Math.round(30*S.pointer));}
+}
+
+/* ---------- clicks inside the pretend Mac ---------- */
+stage.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('#dock-settings')){S.open=true;S.pane='wifi';render();return;}
+  const pn=t.closest('[data-pane]');
+  if(pn){S.pane=pn.dataset.pane;render();return;}
+  const c=t.closest('[data-conn]');
+  if(c){const [k,v]=c.dataset.conn.split(':');S[k]=v;render();return;}
+  const d=t.closest('[data-dark]');
+  if(d){S.dark=d.dataset.dark==='1';render();return;}
+  const w=t.closest('[data-wp]');
+  if(w){S.wp=Number(w.dataset.wp);render();return;}
+  if(t.closest('[data-update]')){
+    S.updating=true;render();
+    setTimeout(()=>{const b=$('#upbar');if(b)b.style.width='100%';},60);
+    setTimeout(()=>{S.updating=false;S.updated=true;if(S.pane==='general-update')render();},2000);
+  }
+});
+stage.addEventListener('input',e=>{
+  const el=e.target.closest('[data-bind]');if(!el)return;
+  S[el.dataset.bind]=el.type==='range'?Number(el.value):el.type==='checkbox'?el.checked:el.value;
+  apply();
+});
+stage.addEventListener('change',e=>{
+  const el=e.target.closest('[data-bind]');if(!el)return;
+  S[el.dataset.bind]=el.type==='range'?Number(el.value):el.type==='checkbox'?el.checked:el.value;
+  apply();
+});
+
+/* ---------- guides ---------- */
+const D={t:'dock-settings',say:'Click the grey gear called System Settings in the Dock at the bottom.'};
+const sd=(id,name)=>({t:'side-'+id,say:`On the left, click ${name}.`});
+const GUIDES=[
+ {id:'wifi',name:'Connect to Wi-Fi',grp:'a',kw:['wifi','wi-fi','wireless','internet','online','offline','router','network','wayfay'],
+  steps:[D,sd('wifi','Wi-Fi'),{t:'conn-home',say:'Find your Wi-Fi name in the list and click Connect next to it. Then type the password.'}]},
+ {id:'bt',name:'Connect earphones or a speaker',grp:'a',kw:['bluetooth','earphones','earbuds','headset','headphones','speaker','pair','airpods','wireless mouse'],
+  steps:[D,sd('bluetooth','Bluetooth'),{t:'conn-buds',say:"Put your device in pairing mode. When its name shows here, click Connect next to it."}]},
+ {id:'battery',name:'Make the battery last longer',grp:'a',kw:['battery','low power','power saving','dies fast','drain','charge','charging','dies'],
+  steps:[D,sd('battery','Battery'),{t:'sel-lowpower',ev:'change',ok:()=>S.low!=='Never',say:'Next to Low Power Mode, pick Only on Battery. Your battery will last longer.'}]},
+ {id:'bright',name:'Make the screen brighter',grp:'a',kw:['brightness','bright','brighter','dim','too dark','cant see screen','glare'],
+  steps:[D,sd('displays','Displays'),{t:'sl-bright',ev:'change',ok:()=>S.bright>=75,say:'Drag the Brightness slider to the right to make it brighter.'}]},
+ {id:'text',name:'Make the letters bigger',grp:'a',kw:['font','text size','letters','small letters','big text','cant read','hard to read','bigger text','small text','bigger words','small words'],
+  steps:[D,sd('access','Accessibility'),{t:'row-acc-display',say:'Click Display.'},{t:'sl-text',ev:'change',ok:()=>S.textsize>=20,say:'Drag the Text size slider to the right. The letters get bigger.'}]},
+ {id:'pointer',name:'Make the pointer bigger',grp:'a',kw:['pointer','cursor','mouse pointer','cant find mouse','arrow','bigger cursor'],
+  steps:[D,sd('access','Accessibility'),{t:'row-acc-display',say:'Click Display.'},{t:'sl-pointer',ev:'change',ok:()=>S.pointer>=1.8,say:'Drag the Pointer size slider to the right. The arrow gets bigger.'}]},
+ {id:'volume',name:'Make the sound louder',grp:'a',kw:['volume','louder','loud','sound','cant hear','cannot hear','hear','quiet','mute'],
+  steps:[D,sd('sound','Sound'),{t:'sl-volume',ev:'change',ok:()=>S.vol>=65,say:'Drag the Output volume slider to the right to make it louder.'}]},
+ {id:'notif',name:'Stop annoying alerts',grp:'a',kw:['notification','notifications','alerts','pop up','popups','too many messages','annoying','spam messages','banners'],
+  steps:[D,sd('notif','Notifications'),{t:'tg-notif-promo',ev:'change',ok:()=>!S.n_promo,say:'Switch off the app that bothers you. Here, turn off Super Sale Promos.'}]},
+ {id:'dark',name:'Turn on dark mode',grp:'a',kw:['dark mode','dark theme','night mode','black background','appearance'],
+  steps:[D,sd('appearance','Appearance'),{t:'opt-dark',say:'Click Dark. The screen turns dark and is easier on the eyes at night.'}]},
+ {id:'wall',name:'Change the wallpaper',grp:'a',kw:['wallpaper','background','desktop picture','picture'],
+  steps:[D,sd('wallpaper','Wallpaper'),{t:'wp-3',say:'Click any picture you like. It becomes your new background.'}]},
+ {id:'update',name:'Update your Mac',grp:'a',kw:['update','software update','upgrade','new version','latest','out of date','security update','patch'],
+  steps:[D,sd('general','General'),{t:'row-gen-update',say:'Click Software Update.'},{t:'btn-update',say:'Click Update Now. Keep your laptop plugged in.'}]},
+ {id:'lock',name:'Lock your screen when you walk away',grp:'s',kw:['screen lock','lock my screen','lock the screen','auto lock','require password','lock'],
+  steps:[D,sd('lock','Lock Screen'),{t:'sel-reqpw',ev:'change',ok:()=>S.reqpw==='Immediately',say:'Next to Require password, pick Immediately. Now nobody can use your Mac when you walk away.'}]},
+ {id:'perm',name:'Check who can see your camera',grp:'s',kw:['camera','spying','who can see me','permissions','privacy','app permissions','microphone'],
+  steps:[D,sd('privacy','Privacy & Security'),{t:'row-priv-camera',say:'Click Camera.'},{t:'tg-cam-unknown',ev:'change',ok:()=>!S.cam_unknown,say:'Switch off any app you do not know or do not use. Here, turn off FreeVideoBooster.'}]},
+ {id:'apps',name:'Block fake apps',grp:'s',kw:['unknown sources','unknown apps','fake apps','unknown developer','install apps safely','virus','malware','app store only'],
+  steps:[D,sd('privacy','Privacy & Security'),{t:'sel-appsrc',ev:'change',ok:()=>S.appsrc==='App Store',say:'Next to Allow applications from, pick App Store. This stops fake apps from getting in.'}]}
+];
+const byId=Object.fromEntries(GUIDES.map(g=>[g.id,g]));
+GUIDES.find(g=>g.id==='update').kw.push('security holes');
+
+let G=null,gi=0,shown=-1,muted=false,doneTimer=0;
+function speak(t){
+  if(muted||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.92;speechSynthesis.speak(u);}catch(_){}
+}
+function startGuide(g){
+  clearTimeout(doneTimer);
+  S.open=false;S.pane='wifi';render();
+  G=g;gi=0;shown=-1;
+  $('#msg').textContent=`OK, let's do it: ${g.name}.`;
+  stage.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function finish(){
+  const name=G.name;G=null;shown=-1;ring.hidden=true;
+  $('#cardst').textContent='All done!';$('#cardtx').textContent=`Great job. "${name}" is done.`;
+  card.hidden=false;speak('All done. Great job.');
+  doneTimer=setTimeout(()=>{card.hidden=true;},4500);
+}
+function stopGuide(){G=null;shown=-1;ring.hidden=true;card.hidden=true;$('#msg').textContent='';}
+function visible(el){return el&&el.isConnected&&!el.closest('[hidden]');}
+
+function onEv(e,type){
+  if(!G)return;
+  const st=G.steps[gi];if(!st||(st.ev||'click')!==type)return;
+  const ids=e.composedPath().map(n=>n.id).filter(Boolean);
+  if(!ids.includes(st.t))return;
+  setTimeout(()=>{
+    if(!G||G.steps[gi]!==st)return;
+    if(st.ok&&!st.ok())return;
+    gi++;
+    if(gi>=G.steps.length)finish();
+  },60);
+}
+document.addEventListener('click',e=>onEv(e,'click'),true);
+document.addEventListener('change',e=>onEv(e,'change'),true);
+
+function place(){
+  if(G){
+    let i=gi,el=null;
+    while(i>=0){el=document.getElementById(G.steps[i].t);if(visible(el))break;el=null;i--;}
+    if(el){
+      const s=stage.getBoundingClientRect(),r=el.getBoundingClientRect(),pad=8;
+      ring.hidden=false;
+      ring.style.left=(r.left-s.left-pad)+'px';ring.style.top=(r.top-s.top-pad)+'px';
+      ring.style.width=(r.width+pad*2)+'px';ring.style.height=(r.height+pad*2)+'px';
+      ring.style.borderRadius=r.width>r.height*1.6?'16px':'999px';
+      if(i!==shown){
+        shown=i;const st=G.steps[i];
+        $('#ringnum').textContent=i+1;
+        $('#cardst').textContent=`Step ${i+1} of ${G.steps.length}`;
+        $('#cardtx').textContent=st.say;card.hidden=false;speak(st.say);
+      }
+    }else ring.hidden=true;
+  }
+  requestAnimationFrame(place);
+}
+requestAnimationFrame(place);
+$('#again').onclick=()=>{if(G)speak(G.steps[shown>=0?shown:gi].say);};
+$('#stop').onclick=stopGuide;
+
+/* ---------- asking ShowMe ---------- */
+function match(q){
+  q=' '+q.toLowerCase().replace(/[^a-z0-9' ]/g,' ')+' ';
+  let best=null,bs=0;
+  for(const g of GUIDES){
+    let s=0;
+    for(const k of g.kw)if(q.includes(k))s+=k.length;
+    g.name.toLowerCase().split(' ').forEach(w=>{if(w.length>3&&q.includes(' '+w))s+=2;});
+    if(s>bs){bs=s;best=g;}
+  }
+  return bs>=3?best:null;
+}
+function ask(){
+  const q=$('#q').value.trim();if(!q)return;
+  if(/scam|phishing|suspicious|is this real/i.test(q)){$('#msg').textContent='Good idea. Try the scam quiz below.';$('#quiz').scrollIntoView({behavior:'smooth'});return;}
+  const g=match(q);
+  if(g)startGuide(g);
+  else $('#msg').textContent="I don't know that one yet. Tap one of the buttons below, or try \"wifi\", \"letters bigger\" or \"battery\".";
+}
+$('#go').onclick=ask;
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')ask();});
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'\uD83D\uDD07':'\uD83D\uDD0A';if(muted&&window.speechSynthesis)speechSynthesis.cancel();};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  $('#mic').onclick=()=>{
+    try{
+      const r=new SR();r.lang='en-US';r.interimResults=false;
+      $('#msg').textContent='Listening... say what you need.';
+      r.onresult=e=>{$('#q').value=e.results[0][0].transcript;ask();};
+      r.onerror=()=>{$('#msg').textContent="I couldn't hear that. You can type it instead.";};
+      r.start();
+    }catch(_){$('#msg').textContent='Talking is not available here. Please type it.';}
+  };
+}else $('#mic').style.display='none';
+
+const chips=$('#chips');
+chips.innerHTML=`<div class="grp">Everyday help</div><div class="chips">${GUIDES.filter(g=>g.grp==='a').map(g=>`<button class="chip" data-g="${g.id}">${g.name}</button>`).join('')}</div>
+<div class="grp">Security and protection</div><div class="chips">${GUIDES.filter(g=>g.grp==='s').map(g=>`<button class="chip" data-g="${g.id}">${g.name}</button>`).join('')}<button class="chip scam" id="toquiz">Is this a scam? (quiz)</button></div>`;
+chips.addEventListener('click',e=>{
+  const c=e.target.closest('[data-g]');if(c)startGuide(byId[c.dataset.g]);
+  if(e.target.closest('#toquiz'))$('#quiz').scrollIntoView({behavior:'smooth'});
+});
+setInterval(()=>{const d=new Date();$('#clock').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});},20000);
+render();
+
+/* ---------- scam quiz ---------- */
+const Q=[
+ {from:'Text message, unknown number',t:'GCash ALERT: Your account will be SUSPENDED in 24 hours. Verify now: gcash-secure-login.top/verify',scam:true,
+  why:['It rushes you ("24 hours"). Scammers want you to panic.','The link is not the official app or website. Real companies do not use strange web addresses.'],tip:'Never tap links in texts. Open the real app yourself.'},
+ {from:'Messenger, "your grandson"',t:"Hi Lola, new number ko po ito. Need ko po 5,000 pesos for hospital, send niyo po sa GCash. Wag niyo muna sabihin kay Mama.",scam:true,
+  why:['A "new number" and an emergency is a very common trick.','"Don\'t tell anyone" is a big warning sign.','It asks for money fast.'],tip:'Call your grandson on his old number first.'},
+ {from:'SMS from your bank',t:'Your one-time code (OTP) is 482913. Never share it with anyone, even bank staff. Valid for 5 minutes.',scam:false,
+  why:['This is a normal message IF you just tried to log in or pay.','It does not ask you to do anything and has no link.'],tip:'But if you did NOT just try to log in, someone else is trying to. And never tell anybody the code.'},
+ {from:'Text message, unknown number',t:'CONGRATULATIONS! You won a brand new iPhone in our raffle! Pay P500 shipping fee to claim your prize today.',scam:true,
+  why:['You never joined a raffle.','A real prize never asks you to pay first.'],tip:'If you did not enter, you did not win.'},
+ {from:'Electric company',t:'Your June bill is P2,314.50, due July 5. You can pay in our official app or at authorized payment centers.',scam:false,
+  why:['No link, no panic, no threat.','It points you to the official app, not a strange website.'],tip:'If you are not sure, still open the official app and check there.'},
+ {from:'Phone call',t:'"This is the Bureau of Immigration. Your parcel has illegal items. Pay a fine now or you will be arrested."',scam:true,
+  why:['Government offices do not call to demand money.','Threats of arrest are used to scare you.'],tip:'Hang up. Call the real office using the number on its official website.'}
+];
+let qi=0,score=0,answered=false;
+function quiz(){
+  const box=$('#quiz');
+  if(qi>=Q.length){
+    box.innerHTML=`<h3 style="margin:0 0 6px">You got ${score} out of ${Q.length}</h3><p>${score>=5?'Wow, you spot scams really well.':score>=3?'Good start. Practice makes it easier.':'Scams are tricky on purpose. Try again!'}</p>
+    <div class="res good"><b>3 rules to remember</b><br>1. <b>Pause.</b> Real messages never need an answer in 5 minutes.<br>2. <b>Never share your OTP</b> or password, with anyone.<br>3. <b>Check yourself.</b> Open the official app, or call the official number.</div>
+    <button class="nx" id="again2">Play again</button>`;
+    $('#again2').onclick=()=>{qi=0;score=0;quiz();};return;
+  }
+  const q=Q[qi];answered=false;
+  box.innerHTML=`<div class="prog">Message ${qi+1} of ${Q.length}</div>
+    <div class="msgbox"><div class="from">${q.from}</div>${q.t}</div>
+    <div class="qa"><button class="s" data-a="1">&#9888;&#65039; It's a scam</button><button class="o" data-a="0">&#10003; Looks okay</button></div><div id="qres"></div>`;
+}
+$('#quiz').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(b&&!answered){
+    answered=true;const q=Q[qi],said=b.dataset.a==='1',right=said===q.scam;if(right)score++;
+    $('#qres').innerHTML=`<div class="res ${right?'good':'bad'}"><b>${right?'Correct!':'Not quite.'} It ${q.scam?'is a scam':'looks okay'}.</b><ul style="margin:6px 0 6px 18px;padding:0">${q.why.map(w=>`<li>${w}</li>`).join('')}</ul><b>Tip:</b> ${q.tip}</div><button class="nx" id="nxt">${qi+1<Q.length?'Next message':'See my score'}</button>`;
+    document.querySelectorAll('#quiz .qa button').forEach(x=>x.disabled=true);
+  }
+  if(e.target.closest('#nxt')){qi++;quiz();}
+});
+quiz();
+</script>
+</body>
+</html>
