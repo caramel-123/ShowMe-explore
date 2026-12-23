@@ -2,18 +2,18 @@
 <html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
 <style>
-:root{--y:#FFD60A;--bg:#1c1c1e;--card:#2c2c2e;--line:#3a3a3c;--sub:#aeaeb2}
+:root{--y:#FFD60A;--a:#FFB305;--o:#FF8A00;--glow:linear-gradient(135deg,#FFD60A,#FF8A00);--bg:#1c1c1e;--card:#2c2c2e;--line:#3a3a3c;--sub:#aeaeb2}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
 .app{display:flex;height:100%}
 .side{width:210px;flex:none;background:#161618;padding:44px 12px 16px;-webkit-app-region:drag;display:flex;flex-direction:column;gap:4px}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
-.logo{width:32px;height:32px;border-radius:9px;background:var(--y);display:grid;place-items:center}
-.logo i{width:12px;height:12px;border-radius:50%;background:#111;box-shadow:0 0 0 4px #E2BE0B55}
+.logo{width:34px;height:34px;flex:none;display:block}
 .brand b{font-size:17px}
 .nav{-webkit-app-region:no-drag;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#d1d1d6;font-size:14px;font-weight:500;cursor:pointer}
 .nav:hover{background:#ffffff0d}
 .nav.on{background:#ffffff1a;color:#fff}
+.nav.on svg{color:var(--a)}
 .nav svg{width:18px;height:18px;flex:none}
 .spacer{flex:1}
 .plan-pill{-webkit-app-region:no-drag;margin:0 6px;padding:10px 12px;border-radius:11px;background:var(--card);font-size:12.5px;color:var(--sub);line-height:1.35}
@@ -31,14 +31,14 @@ p.lead{margin:0 0 24px;color:var(--sub);font-size:14.5px;line-height:1.45}
 .tile b{display:block;font-size:15px;margin-bottom:4px}
 .tile span{color:var(--sub);font-size:13px;line-height:1.4}
 .status{margin-top:18px;background:var(--card);border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px;font-size:14px}
-.status .dot{width:10px;height:10px;border-radius:50%;background:#30d158}
+.status .dot{width:10px;height:10px;border-radius:50%;background:var(--glow)}
 .status.off .dot{background:#8e8e93}
 .status button{margin-left:auto}
 /* plans */
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
-.plan{background:var(--card);border-radius:18px;padding:20px 18px 18px;display:flex;flex-direction:column;border:1.5px solid transparent;position:relative}
-.plan.best{border-color:var(--y)}
-.tag{position:absolute;top:-11px;left:18px;background:var(--y);color:#111;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+.plan{background:var(--card);border-radius:18px;padding:20px 18px 18px;display:flex;flex-direction:column;position:relative}
+.plan.best{background:#38383b}
+.tag{position:absolute;top:-11px;left:18px;background:var(--glow);color:#111;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
 .plan h2{margin:0;font-size:18px}
 .plan .who{color:var(--sub);font-size:12.5px;margin:4px 0 14px;min-height:34px;line-height:1.35}
 .price{font-size:28px;font-weight:700;letter-spacing:-.02em}
@@ -46,21 +46,20 @@ p.lead{margin:0 0 24px;color:var(--sub);font-size:14.5px;line-height:1.45}
 .price small{font-size:13px;color:var(--sub);font-weight:500}
 ul{list-style:none;padding:0;margin:16px 0 18px;flex:1}
 li{display:flex;gap:9px;font-size:13.5px;line-height:1.4;margin:9px 0;color:#e5e5ea}
-li:before{content:"";flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;background:#30d15833 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.8-5' fill='none' stroke='%2330d158' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+li:before{content:"";flex:none;width:16px;height:16px;margin-top:1px;border-radius:50%;background:#ffb30533 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.8-5' fill='none' stroke='%23FFB305' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 li.plus{font-weight:600;color:#fff}
 li.plus:before{background:#ffd60a26 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 4.5v7M4.5 8h7' fill='none' stroke='%23FFD60A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
-button{border:0;border-radius:11px;padding:11px 14px;font:600 14px -apple-system,system-ui;cursor:pointer;background:var(--y);color:#111}
+button{border:0;border-radius:11px;padding:11px 14px;font:600 14px -apple-system,system-ui;cursor:pointer;background:var(--glow);color:#111}
 button.sec{background:var(--line);color:#fff}
 button[disabled]{opacity:.55;cursor:default}
 .note{margin-top:16px;color:#8e8e93;font-size:12.5px;line-height:1.45}
 /* plan picking */
-.plan.current{border-color:#30d158}
+.plan.current{background:#3b3320}
 .plan.current .pick{background:var(--line);color:#fff}
 .sheet{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:9}
 .sheet.hide{display:none}
 .box{width:360px;background:#2c2c2e;border-radius:20px;padding:26px 24px 20px;text-align:center}
-.logo.big{width:52px;height:52px;border-radius:14px;margin:0 auto 14px}
-.logo.big i{width:18px;height:18px}
+.logo.big{width:60px;height:60px;margin:0 auto 14px}
 .box h2{margin:0 0 6px;font-size:20px}
 .box p{margin:0 0 16px;color:var(--sub);font-size:13.5px;line-height:1.45}
 .sum{display:flex;justify-content:space-between;background:#1c1c1e;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
@@ -73,16 +72,16 @@ button[disabled]{opacity:.55;cursor:default}
 .row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px}
 .row:first-child{border-top:0}
 .row label{width:120px;color:var(--sub);flex:none}
-.row input[type=text],.row input[type=email]{flex:1;min-width:0;background:#1c1c1e;border:1px solid var(--line);border-radius:9px;padding:9px 11px;color:#fff;font:14px -apple-system,system-ui;user-select:text}
-.row input:focus{outline:none;border-color:var(--y)}
-.av{width:34px;height:34px;border-radius:50%;background:#0a84ff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.row input[type=text],.row input[type=email]{flex:1;min-width:0;background:#1c1c1e;border:0;border-radius:9px;padding:9px 11px;color:#fff;font:14px -apple-system,system-ui;user-select:text}
+.row input:focus{outline:none;box-shadow:0 0 0 2px var(--o)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--glow);color:#111;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
 .mem b{display:block;font-size:14px}.mem span{color:var(--sub);font-size:12.5px}
 .mem{flex:1;min-width:0}
 .x{background:none;color:#ff453a;padding:6px 8px;font-weight:500}
 .gh{color:var(--sub);font-size:12.5px;font-weight:600;margin:0 4px 8px;text-transform:uppercase;letter-spacing:.04em}
 .sw{position:relative;width:42px;height:25px;border-radius:999px;background:#48484a;cursor:pointer;flex:none;margin-left:auto;transition:background .2s}
 .sw:after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .2s}
-.sw.on{background:#30d158}.sw.on:after{left:19px}
+.sw.on{background:var(--o)}.sw.on:after{left:19px}
 .log{font-size:13px;color:var(--sub)}.log .ok{color:#30d158}.log .bad{color:#ff453a}
 .msg{font-size:13px;margin-left:10px}
 /* about */
@@ -91,14 +90,15 @@ button[disabled]{opacity:.55;cursor:default}
 .use .top{display:flex;align-items:center;gap:10px}
 .use .top button{margin-left:auto;padding:8px 12px;font-size:13px}
 .meter{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--y);border-radius:3px}
+.meter i{display:block;height:100%;background:var(--glow);border-radius:3px}
 .use.out .meter i{background:#ff453a}
+.eye{transition:transform .42s ease-in-out}
 </style></head>
 <body>
 <div class="top-drag"></div>
 <div class="app">
   <aside class="side">
-    <div class="brand"><div class="logo"><i></i></div><b>ShowMe</b></div>
+    <div class="brand"><svg class="logo" aria-hidden="true" viewBox="28 28 200 200"><defs><linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="59.4" y1="49.6" x2="206.4" y2="216.2"><stop offset="0" stop-color="#FFD60A"/><stop offset="1" stop-color="#FF8A00"/></linearGradient></defs><circle cx="128" cy="128" r="98" fill="transparent"/><path d="M30 128a98 98 0 1 1 196 0a98 98 0 1 1-196 0ZM70 128a58 58 0 1 0 116 0a58 58 0 1 0-116 0Z" fill="url(#g1)" fill-rule="evenodd"/><circle class="eye" cx="142" cy="114" r="22" fill="url(#g1)"/></svg><b>ShowMe</b></div>
     <div class="nav on" data-p="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</div>
     <div class="nav" data-p="plans"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Plans</div>
     <div class="nav" data-p="family"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.3 5 2.7 5 5.8"/></svg>Family</div>
@@ -110,12 +110,12 @@ button[disabled]{opacity:.55;cursor:default}
   <main>
     <section class="page on" id="home">
       <h1>Hi! What do you need help with?</h1>
-      <p class="lead">Tell ShowMe what you want to do. A yellow circle shows you exactly where to click, one step at a time.</p>
+      <p class="lead">Tell ShowMe what you want to do. An orange dot shows you exactly where to click, one step at a time.</p>
       <div class="tiles">
         <div class="tile" id="t-ask"><div class="ic" style="background:#FFD60A26"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FFD60A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></div><b>Ask for help</b><span>Type or say things like "make the letters bigger".</span></div>
-        <div class="tile" id="t-scam"><div class="ic" style="background:#ff453a26"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ff453a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg></div><b>Is this a scam?</b><span>Paste or read out a message and ShowMe checks it.</span></div>
-        <div class="tile" id="t-learn"><div class="ic" style="background:#0a84ff26"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg></div><b>Learn something new</b><span>Security tips and how to build your first app.</span></div>
-        <div class="tile" id="t-setup"><div class="ic" style="background:#30d15826"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#30d158" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div><b>Setup and permissions</b><span>Check that ShowMe can see your buttons.</span></div>
+        <div class="tile" id="t-scam"><div class="ic" style="background:#ff8a0026"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FF8A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M12 8v5M12 16h.01"/></svg></div><b>Is this a scam?</b><span>Paste or read out a message and ShowMe checks it.</span></div>
+        <div class="tile" id="t-learn"><div class="ic" style="background:#ffb30526"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FFB305" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg></div><b>Learn something new</b><span>Security tips and how to build your first app.</span></div>
+        <div class="tile" id="t-setup"><div class="ic" style="background:#ff9c0326"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#FF9C03" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div><b>Setup and permissions</b><span>Check that ShowMe can see your buttons.</span></div>
       </div>
       <div class="use" id="useBox" style="display:none"><div class="top"><span id="useTxt"></span><button id="useUp">Get unlimited</button></div><div class="meter"><i id="useBar"></i></div></div>
       <div class="status" id="scamRow"><span class="dot"></span><span id="scamTxt">Scam Alert is on. ShowMe watches your screen for scams.</span><button class="sec" id="scamBtn">Turn off</button></div>
@@ -129,7 +129,7 @@ button[disabled]{opacity:.55;cursor:default}
           <h2>Free</h2><div class="who">For learning your Mac step by step.</div>
           <div class="price">S$0 <small>forever</small></div>
           <ul>
-            <li>Yellow circle shows where to click</li>
+            <li>An orange dot shows where to click</li>
             <li>Step-by-step voice guide</li>
             <li>5 questions a day</li>
             <li>Ask by typing or talking</li>
@@ -197,13 +197,13 @@ button[disabled]{opacity:.55;cursor:default}
 
     <section class="page" id="about">
       <h1>About ShowMe</h1>
-      <div class="about">ShowMe helps you use your Mac with confidence. Ask for help, and a yellow circle shows you where to click. ShowMe also warns you about scam messages on your screen.<br><br>Everything ShowMe reads stays on this Mac. On Premium, if you add family, only a short scam alert email is sent to them.<br><br><span id="ver"></span></div>
+      <div class="about">ShowMe helps you use your Mac with confidence. Ask for help, and an orange dot shows you where to click. ShowMe also warns you about scam messages on your screen.<br><br>Everything ShowMe reads stays on this Mac. On Premium, if you add family, only a short scam alert email is sent to them.<br><br><span id="ver"></span></div>
       <div style="display:flex;gap:10px;margin-top:14px"><button class="sec" id="a-setup">Setup and permissions</button><button class="sec" id="a-report">Copy problem report</button></div>
     </section>
   </main>
 </div>
 <div class="sheet hide" id="sheet"><div class="box">
-  <div class="logo big"><i></i></div>
+  <svg class="logo big" aria-hidden="true" viewBox="28 28 200 200"><defs><linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="59.4" y1="49.6" x2="206.4" y2="216.2"><stop offset="0" stop-color="#FFD60A"/><stop offset="1" stop-color="#FF8A00"/></linearGradient></defs><circle cx="128" cy="128" r="98" fill="transparent"/><path d="M30 128a98 98 0 1 1 196 0a98 98 0 1 1-196 0ZM70 128a58 58 0 1 0 116 0a58 58 0 1 0-116 0Z" fill="url(#g2)" fill-rule="evenodd"/><circle class="eye" cx="142" cy="114" r="22" fill="url(#g2)"/></svg>
   <h2 id="shTitle">Upgrade to Pro</h2>
   <p id="shText"></p>
   <div class="sum"><span id="shPlan">Pro plan</span><b id="shPrice">S$2.99 / month</b></div>
@@ -267,4 +267,12 @@ $('famTest').onclick=async()=>{$('famTest').disabled=true;$('famMsg').style.colo
 api.on('family-changed',famLoad);
 famLoad();
 if(location.hash&&document.querySelector('.nav[data-p='+location.hash.slice(1)+']'))document.querySelector('.nav[data-p='+location.hash.slice(1)+']').click();
+</script>
+<script>
+/* The logo's dot looks around like an eye: it rests, then glances somewhere else. */
+document.querySelectorAll('.eye').forEach(e=>{
+  const P=[[0,0],[-33,6],[-30,27],[-6,34],[9,17],[-14,-9],[-14,14]];let i=0;
+  const look=()=>{if(!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches){i=(i+1+Math.floor(Math.random()*(P.length-1)))%P.length;e.style.transform=`translate(${P[i][0]}px,${P[i][1]}px)`}else e.style.transform='';setTimeout(look,1300+Math.random()*1700)};
+  setTimeout(look,1200);
+});
 </script></body></html>

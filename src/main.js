@@ -1,7 +1,7 @@
 // ShowMe desktop (macOS): a see-through overlay that puts a glowing circle on the real button,
 // a small floating ShowMe panel, voice in (Whisper, runs on the laptop) and voice out (macOS "say").
 const { app, BrowserWindow, screen, ipcMain, shell, systemPreferences, globalShortcut, Tray, nativeImage, Menu, clipboard } = require('electron');
-const { execFile, spawn } = require('child_process');
+const { execFile, execFileSync, spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const { GUIDES, match, command, scamCheck, screenCheck, SCAM_TRIGGER } = require('./guides');
@@ -14,6 +14,8 @@ for (const k of ['log', 'warn', 'error']) { const orig = console[k].bind(console
 process.on('uncaughtException', e => console.error('[showme] crash:', e && e.stack || e));
 process.on('unhandledRejection', e => console.error('[showme] error:', e && e.stack || e));
 const HELPER = path.join(__dirname, '..', 'helper', 'axfind').replace('app.asar', 'app.asar.unpacked'); // in the packaged app the helpers sit outside the archive
+// The Swift finder does not understand the @ mark (circle the slider or switch on this row), so 8 guides would miss their target. Use the script finder until it does.
+const swiftFinder = () => !!process.env.SHOWME_SWIFT && fs.existsSync(HELPER);
 const HELPER_JS = path.join(__dirname, '..', 'helper', 'axfind.js').replace('app.asar', 'app.asar.unpacked');
 
 let panel = null, overlays = [], tray = null, card = null;
@@ -46,7 +48,7 @@ function makePanel() {
   panel = new BrowserWindow({
     x: wa.x + Math.round((wa.width - W) / 2), y: wa.y + wa.height - H - 12, width: W, height: H,
     frame: false, transparent: true, resizable: false, alwaysOnTop: true, fullscreenable: false,
-    skipTaskbar: false, hasShadow: true, title: 'ShowMe',
+    skipTaskbar: false, hasShadow: false, title: 'ShowMe', // macOS draws an edge around see-through windows that have a shadow
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   panel.setAlwaysOnTop(true, 'floating');
@@ -275,7 +277,7 @@ function fsNext(S = FS) {
   try { S.proc.stdin.write(JSON.stringify(job.args) + '\n'); } catch (e) { S.busy = null; clearTimeout(job.t); job.fallback(); }
 }
 function find(bundle, names, mode) {
-  if (process.platform === 'darwin' && !process.env.SHOWME_SLOW && !(fs.existsSync(HELPER) && bundle !== 'browser' && !bundle.startsWith('--'))) {
+  if (process.platform === 'darwin' && !process.env.SHOWME_SLOW && !(swiftFinder() && bundle !== 'browser' && !bundle.startsWith('--'))) {
     fsStart();
     if (FS.proc) return new Promise(resolve => {
       FS.queue.push({ args: [bundle, names.join('|')].concat(mode ? [mode] : []), ms: mode === 'probe' ? 4000 : 15000, resolve,
@@ -289,7 +291,7 @@ function findOnce(bundle, names, mode) {
   return new Promise(resolve => {
     if (process.platform !== 'darwin') return resolve({ error: 'not_mac' });
     // Fast Swift finder if it was built; otherwise the backup finder that ships with macOS (no Xcode needed).
-    const fast = fs.existsSync(HELPER) && bundle !== 'browser' && !bundle.startsWith('--'); // the Swift finder only knows Settings and the Dock
+    const fast = swiftFinder() && bundle !== 'browser' && !bundle.startsWith('--'); // the Swift finder only knows Settings and the Dock
     const cmd = fast ? HELPER : 'osascript';
     if (fast && mode === 'probe') return resolve({ ok: true, sig: String(Date.now()) }); // Swift finder has no quick check
     const args = fast ? [bundle, names.join('|')] : ['-l', 'JavaScript', HELPER_JS, bundle, names.join('|')].concat(mode ? [mode] : []);
@@ -444,10 +446,26 @@ function advance(rect) {
   sayLater(guide.steps[step].say);
 }
 
+// Without Accessibility the Dock just looks empty, so ask macOS directly instead of guessing from an empty answer.
+const canSee = () => { try { return process.platform !== 'darwin' || systemPreferences.isTrustedAccessibilityClient(false); } catch (e) { return true; } };
+const NO_PERMISSION = 'ShowMe can\'t see your buttons, so it can\'t show the dot. Open System Settings, Privacy & Security, Accessibility. If ShowMe is already there, select it and click the minus button, then click plus and add ShowMe again.';
+// A Dock that hides itself has no gear to circle yet: point at the edge where it slides out.
+let dockEdge = null;
+function hiddenDock(rect) {
+  const d = screen.getPrimaryDisplay(), b = d.bounds, a = d.workArea;
+  if (rect) { const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2; if (cx > b.x && cx < b.x + b.width - 2 && cy > b.y && cy < b.y + b.height - 2) return null; } // it is out
+  else if (a.x > b.x || a.width < b.width || a.y + a.height < b.y + b.height) return null; // always showing
+  if (!dockEdge) { try { dockEdge = String(execFileSync('defaults', ['read', 'com.apple.dock', 'orientation'], { stdio: ['ignore', 'pipe', 'ignore'] })).trim(); } catch (e) { dockEdge = 'bottom'; } }
+  if (dockEdge === 'left') return { side: 'left edge', rect: { x: b.x + 2, y: b.y + b.height / 2 - 200, w: 12, h: 400 } };
+  if (dockEdge === 'right') return { side: 'right edge', rect: { x: b.x + b.width - 14, y: b.y + b.height / 2 - 200, w: 12, h: 400 } };
+  return { side: 'bottom', rect: { x: b.x + b.width / 2 - 220, y: b.y + b.height - 16, w: 440, h: 10 } };
+}
+
 async function tick() {
   if (!guide || ticking) return;
   ticking = true;
   try {
+    if (guide.steps[step].app !== 'info' && !canSee()) { found = false; if (misses++ % 25 === 0) pushStep(NO_PERMISSION, null); toPanel('setup', 'accessibility'); return; }
     const s = guide.steps[step], nx0 = guide.steps[step + 1], nx = nx0 && nx0.app !== 'info' && !((s.prompt || s.waitNext) && !s.auto) ? nx0 : undefined; // steps where you type or paste wait for Next
     if (s.app === 'info') { if (!lastTarget && misses === 0) { misses = 1; pushStep('', null); } return; } // nothing to point at
     // Click-to-continue: as soon as you click the circled field, paste into it, or press Send, go to the next circle.
@@ -508,6 +526,10 @@ async function tick() {
     toPanel('setup', null);
 
     if (nx && both.next && both.next.rect) { advance(both.next.rect); tick0(); return; }
+    if (s.app === 'dock') {
+      const h = hiddenDock(cur.rect);
+      if (h) { found = false; offTrack = false; pushStep(`Your Dock is hidden. Move the pointer to the ${h.side} of the screen and it slides out. Then click it.`, h.rect); return; }
+    }
     // Address bar not reported by the browser: circle the top middle of the browser window, where it always is.
     if (!cur.rect && s.fallbackTop && cur.res.ok && cur.res.window && cur.res.window.w > 200) {
       const w = cur.res.window;
@@ -538,7 +560,7 @@ async function tick() {
       if (misses >= 2 && (s.app === 'settings' || s.app === 'browser') && cur.res.ok) {
         const b = await locate({ app: s.app, find: BACK_NAMES, back: true });
         if (!guide || guide.steps[step] !== s) return;
-        if (b.rect) { offTrack = true; pushStep('You left this step. Click the circled Back arrow to go back, then follow the steps again.', b.rect); return; }
+        if (b.rect) { offTrack = true; pushStep('You left this step. Click the Back arrow with the orange dot, then follow the steps again.', b.rect); return; }
       }
       offTrack = false;
       if (misses >= 2) pushStep('', null);
@@ -551,7 +573,7 @@ const tick0 = () => setTimeout(tick, 50);
 
 /* ---------- instant reaction to your click or key press ---------- */
 // ShowMe only LISTENS for clicks and keys (it never clicks or types anything itself).
-// When you click inside the yellow circle, it moves on right away instead of waiting to see the screen change.
+// When you click inside the orange dot, it moves on right away instead of waiting to see the screen change.
 function moveOn() {
   if (!guide) return;
   const s = guide.steps[step], nx0 = guide.steps[step + 1];
@@ -832,11 +854,12 @@ ipcMain.on('mini', (_e, on) => {
   const b = panel.getBounds(), wa = screen.getDisplayMatching(b).workArea;
   if (on) {
     savedW = b.width; collapsed = true;
-    panel.setBounds({ x: b.x, y: b.y + b.height - 56, width: 56, height: 56 });
+    // The logo keeps its size and its place on the screen: its middle is 33 from the left and 36 from the bottom of the bar.
+    panel.setBounds({ x: b.x + 5, y: b.y + b.height - 64, width: 56, height: 56 });
   } else {
     collapsed = false;
-    const x = Math.max(wa.x, Math.min(b.x, wa.x + wa.width - savedW - 8));
-    panel.setBounds({ x, y: b.y + b.height - 72, width: savedW, height: 72 });
+    const x = Math.max(wa.x, Math.min(b.x - 5, wa.x + wa.width - savedW - 8)), y = Math.max(wa.y, Math.min(b.y + b.height - 64, wa.y + wa.height - 72));
+    panel.setBounds({ x, y, width: savedW, height: 72 });
   }
 });
 ipcMain.on('drag-start', (_e, sx, sy) => { if (panel && !panel.isDestroyed()) { const b = panel.getBounds(); dragFrom = { x: b.x, y: b.y, sx, sy }; } });

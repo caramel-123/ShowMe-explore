@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <!-- Electron's JavaScript engine compiles code while it runs. Without this the app crashes at launch. -->
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    <!-- Talk to ShowMe (getUserMedia in panel.html). -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <!-- osascript, started by ShowMe, talks to System Events and Mail. macOS checks the app that started it. -->
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+  </dict>
+</plist>

@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
 <style>
-:root{--y:#FFD60A}
+:root{--y:#FFD60A;--a:#FFB305;--o:#FF8A00;--glow:linear-gradient(135deg,#FFD60A,#FF8A00)}
 html,body{margin:0;background:#1c1c1e;color:#fff;font-family:-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
 .top{-webkit-app-region:drag;padding:26px 28px 8px}
 h1{font-size:22px;margin:0 0 6px}
@@ -15,7 +15,7 @@ p.sub{margin:0;color:#aeaeb2;font-size:14px;line-height:1.4}
 .txt{flex:1}
 .txt b{display:block;font-size:15px}
 .txt span{display:block;color:#aeaeb2;font-size:13px;margin-top:3px;line-height:1.35}
-button{-webkit-app-region:no-drag;border:0;border-radius:10px;padding:9px 14px;font:600 13.5px -apple-system,system-ui;cursor:pointer;background:var(--y);color:#111;white-space:nowrap}
+button{-webkit-app-region:no-drag;border:0;border-radius:10px;padding:9px 14px;font:600 13.5px -apple-system,system-ui;cursor:pointer;background:var(--glow);color:#111;white-space:nowrap}
 button.sec{background:#3a3a3c;color:#fff}
 .ok button.fix{display:none}
 .bottom{display:flex;gap:10px;justify-content:flex-end;padding:8px 20px 22px}
@@ -29,7 +29,7 @@ button.sec{background:#3a3a3c;color:#fff}
 <script>
 const $=id=>document.getElementById(id), api=window.showme;
 const ROWS=[
-  {k:'accessibility',t:'See your buttons',d:'Needed to put the yellow circle on the right place. In Settings, turn on ShowMe under Accessibility. If ShowMe is already on but this stays yellow, select ShowMe, press the minus (–) button, then press plus (+) and add ShowMe again.',b:'Turn on'},
+  {k:'accessibility',t:'See your buttons',d:'Needed to put the orange dot on the right place. In Settings, turn on ShowMe under Accessibility. If ShowMe is already on but this stays yellow, select ShowMe, press the minus (–) button, then press plus (+) and add ShowMe again.',b:'Turn on'},
   {k:'automation',t:'Read button names',d:'When a box asks "ShowMe wants to control System Events", press OK. Or turn it on here.',b:'Turn on'},
   {k:'screen',t:'Read scam pictures',d:'For Scam Alert to read text inside pictures. Turn on ShowMe under Screen & System Audio Recording, then restart ShowMe. If it is already on, remove it with minus (–) and add it again with plus (+).',b:'Turn on'},
   {k:'microphone',t:'Hear you talk',d:'So you can ask for help by speaking. Optional: you can also type.',b:'Allow'},

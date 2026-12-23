@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShowMe phone practice</title>
+<meta name="claude:search" content="ShowMe for phones: a practice messaging app that teaches 10 everyday Messenger actions, such as a video call, sending a photo and making a group chat. A glowing yellow circle shows where to tap, one step at a time, with each step read aloud. Nothing is sent and nobody is called. Yellow and black, large text, made for older people. Also called a step-by-step phone tutorial.">
+<meta name="theme-color" content="#ffd60a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ShowMe">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+:root{color-scheme:light dark;--sun:#ffd60a;--ink:#111;--fs:18px;
+  --page:light-dark(#fff,#161616);--text:light-dark(#111,#f6f6f6);--soft:light-dark(#55534a,#bdbab0);--line:light-dark(#dedbd0,#3a3a3a);
+  --app:light-dark(#fff,#1b1c1f);--bub:light-dark(#ececf0,#34363c);--field:light-dark(#f0f0f3,#2b2d32);--blue:light-dark(#1462d6,#6ba6ff);--onblue:light-dark(#fff,#0b1b33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.big{--fs:22px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--text);font:var(--fs)/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg.i{width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+[hidden]{display:none!important}
+
+/* home */
+.top{background:var(--sun);color:var(--ink);padding:18px 18px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.brand span{flex:1;font-size:1.1em}
+.brand button{min-width:48px;height:48px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;display:grid;place-items:center;font-weight:800;padding:0 8px}
+h1{font-size:clamp(30px,8.6vw,44px);line-height:1.06;margin:18px 0 8px;letter-spacing:-.02em;text-wrap:balance}
+.top p{margin:0}
+.find{display:flex;align-items:center;gap:8px;margin-top:16px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:0 12px}
+.find input{flex:1;border:0;background:none;outline:0;height:52px}
+.find:focus-within{box-shadow:0 0 0 3px var(--ink)}
+#list{list-style:none;margin:0;padding:4px 18px 0}
+#list button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;min-height:68px}
+#list .n{flex:1;font-weight:700}
+#list small{display:block;font-weight:400;color:var(--soft);font-size:.83em}
+.dot{width:46px;height:46px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;flex:none}
+.tick{color:light-dark(#0b7a34,#5bd98a)}
+.foot{padding:16px 18px 30px;margin:0;color:var(--soft);font-size:.8em}
+
+/* practice */
+#play{position:fixed;inset:0 0 auto 0;height:100%;display:flex;flex-direction:column;background:var(--app)}
+body.home #play{display:none}
+body.play #home{display:none}
+#screen{position:relative;flex:1;overflow:hidden;background:var(--app);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:2px;padding:6px 6px;border-bottom:1px solid var(--line);min-height:60px;flex:none}
+.bar b{flex:1;padding-left:10px;font-size:1.15em}
+.ib{width:48px;height:48px;border:0;background:none;color:var(--blue);display:grid;place-items:center;border-radius:50%;padding:0;flex:none}
+.who{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;text-align:left;font-weight:700;padding:4px;min-height:48px;border-radius:12px;line-height:1.15}
+.txtb{border:0;background:none;color:var(--blue);font-weight:700;padding:0 12px;min-height:48px;border-radius:12px}
+.txtb:disabled{color:var(--soft);opacity:.6}
+.body{flex:1;overflow:auto;padding:6px 10px}
+.row{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:8px 6px;min-height:64px;border-radius:14px}
+.row div{flex:1}.row b{display:block}.row small{color:var(--soft);font-size:.83em}
+.av{width:48px;height:48px;border-radius:50%;flex:none;display:block}
+.av.l{width:110px;height:110px}.av.s{width:38px;height:38px}
+.sb{width:100%;display:flex;align-items:center;gap:8px;border:0;background:var(--field);color:var(--soft);border-radius:24px;min-height:48px;padding:0 14px;text-align:left}
+.sb input{flex:1;border:0;background:none;outline:0;height:48px;color:var(--text);-webkit-user-select:text;user-select:text}
+.box{width:26px;height:26px;border:2px solid var(--soft);border-radius:50%;display:grid;place-items:center;flex:none}
+.box.on{background:var(--blue);border-color:var(--blue);color:var(--onblue)}.box svg{width:16px;height:16px;stroke-width:3.5}
+.msgs{display:flex;flex-direction:column;gap:8px;justify-content:flex-end;min-height:100%;padding:8px 2px}
+.m{max-width:80%;padding:10px 14px;border-radius:20px;background:var(--bub);align-self:flex-start;border:0;text-align:left;overflow-wrap:anywhere}
+.m.me{align-self:flex-end;background:var(--blue);color:var(--onblue)}
+.m.pic{padding:0;overflow:hidden;background:none;width:170px}.m.pic svg{display:block;width:100%;border-radius:18px}
+.m q{display:block;quotes:none;font-size:.83em;opacity:.8;border-bottom:1px solid;padding-bottom:4px;margin-bottom:5px}
+.comp{display:flex;align-items:center;gap:4px;padding:6px;border-top:1px solid var(--line);flex:none}
+.comp input{flex:1;height:48px;border:0;border-radius:24px;background:var(--field);padding:0 16px;outline:0;-webkit-user-select:text;user-select:text}
+.rep{padding:8px 14px;border-top:1px solid var(--line);color:var(--soft);font-size:.85em;flex:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grid button{border:0;padding:0;background:none;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:1}
+.grid svg.ph{width:100%;height:100%;display:block}
+.grid .on{box-shadow:0 0 0 4px var(--blue)}
+.mid{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:14px}
+.mid strong{font-size:1.25em}
+.acts{display:flex;gap:10px;margin:8px 0}
+.pill{border:0;background:var(--field);border-radius:14px;padding:10px 18px;display:flex;align-items:center;gap:8px;font-weight:700;min-height:52px}
+.pill.go{background:var(--blue);color:var(--onblue)}
+.call{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#1f3b4d;color:#fff;padding:26px 18px 22px;text-align:center;position:relative}
+.call strong{font-size:1.5em;display:block;margin-top:10px}.call .av{margin:auto}
+.self{position:absolute;right:14px;top:14px;width:78px;height:104px;border-radius:14px;background:#476a7d;border:2px solid #fff;display:grid;place-items:end center;overflow:hidden}
+.cb{display:flex;justify-content:center;gap:56px}
+.cb button{border:0;background:none;color:#fff;font-weight:700;padding:0}
+.cb i{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;margin:0 auto 4px}
+.red{background:#d92b2b}.grn{background:#12853f}
+.dlg{position:absolute;inset:0;background:#000a;display:grid;place-items:center;padding:20px;z-index:5}
+.dlg>div{background:var(--app);border-radius:20px;padding:20px;max-width:330px;text-align:center}
+.dlg p{margin:0 0 14px;font-weight:700}.dlg span{display:flex;gap:8px}.dlg .pill{flex:1;justify-content:center;padding:8px}
+.menu{align-self:flex-start;background:var(--app);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 26px #0005;overflow:hidden;width:200px}
+.menu button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:10px 14px;min-height:50px}
+.view{flex:1;background:#000;display:grid;place-items:center}.view svg{width:100%;max-height:100%}
+
+#ring{position:absolute;z-index:20;pointer-events:none;border:5px solid var(--sun);box-shadow:0 0 0 3px var(--ink),0 0 24px 8px #ffd60acc;transition:left .3s,top .3s,width .3s,height .3s;animation:glow 1.3s ease-in-out infinite alternate}
+#ring.no{animation:no .35s}
+@keyframes glow{to{box-shadow:0 0 0 3px var(--ink),0 0 34px 15px #ffd60acc}}
+@keyframes no{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@media(prefers-reduced-motion:reduce){#ring,#ring.no{animation:none;transition:none}}
+
+/* step card */
+#card{background:var(--sun);color:var(--ink);border-top:3px solid var(--ink);padding:12px 16px 14px;flex:none;max-height:62%;overflow:auto}
+#count{font-size:.8em;font-weight:700}
+#tx{font-size:1.28em;line-height:1.25;margin:2px 0 10px;font-weight:500}
+#tx b{font-weight:800}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{flex:1 1 auto;min-height:50px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font-weight:700;padding:4px 12px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btns .k{background:var(--ink);color:var(--sun)}
+#card ol{margin:0 0 12px;padding-left:1.3em}
+#card li{margin:3px 0}
+.tight #tx{font-size:1.1em;margin-bottom:6px}.tight #card{padding:8px 14px}.tight .btns button{min-height:44px}
+
+@media(min-width:860px){
+  body{background:var(--sun)}
+  #wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;max-width:1060px;margin:0 auto;padding:28px;height:100%;align-items:start}
+  body.play #home,body.home #home{display:block}body.home #play{display:flex}
+  #home{background:var(--page);border:3px solid var(--ink);border-radius:26px;overflow:hidden}
+  .top{border-bottom:3px solid var(--ink)}
+  h1{font-size:40px}
+  #list{columns:2;column-gap:26px}#list li{break-inside:avoid}
+  #play{position:sticky;top:28px;inset:auto;height:min(820px,calc(100vh - 56px));border:10px solid var(--ink);border-radius:44px;overflow:hidden}
+}
+</style>
+</head>
+<body class="home">
+<div id="wrap">
+<main id="home">
+  <div class="top">
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#111"/><circle cx="32" cy="32" r="22" fill="none" stroke="#ffd60a" stroke-width="3" opacity=".5"/><circle cx="32" cy="32" r="15" fill="none" stroke="#ffd60a" stroke-width="3" opacity=".75"/><circle cx="32" cy="32" r="7" fill="#ffd60a"/></svg>
+      <span>ShowMe</span>
+      <button id="size" aria-label="Make the letters bigger">A+</button>
+      <button id="voice" aria-label="Voice on or off"></button>
+    </div>
+    <h1>Learn Messenger on your phone</h1>
+    <p>Follow the yellow circle. This is only practice: nothing is sent and nobody is called.</p>
+    <label class="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></svg><input id="q" type="search" placeholder="What do you want to do?" aria-label="What do you want to do?" autocomplete="off"></label>
+  </div>
+  <ul id="list"></ul>
+  <p class="foot">The people and messages are made up. This practice screen is made by ShowMe and is not connected to Messenger or Meta. The real app may look a little different.</p>
+</main>
+
+<section id="play" aria-label="Practice phone">
+  <div id="screen"><div id="app"></div><div id="ring" hidden></div></div>
+  <div id="card"><div id="count"></div><div id="tx" aria-live="polite"></div><div class="btns" id="btns"></div></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k){try{return localStorage.getItem('showme-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('showme-'+k,v)}catch(e){}}};
+
+/* ---------- pictures ---------- */
+const P={
+ video:'<rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="m15.5 11 6-3.5v9l-6-3.5z"/>',
+ phone:'<path d="M5 3.5h3.5l1.8 4.6-2.2 1.6a12 12 0 0 0 6.2 6.2l1.6-2.2 4.6 1.8V19a2 2 0 0 1-2.2 2A17 17 0 0 1 3 5.700a2 2 0 0 1 2-2.200z"/>',
+ end:'<path d="M3 14.500c5-5 13-5 18 0l-2 3-4-1.500v-2.500a11 11 0 0 0-6 0V16l-4 1.500z"/>',
+ pic:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="m4 17.500 5-4.500 3.500 3 3-2.500 5 4"/>',
+ send:'<path d="M4 12 20.500 4.500 14 20.500l-2.700-6.300z"/>', back:'<path d="m14.500 5-7 7 7 7"/>',
+ pen:'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="m10 14 1-3.500L18.500 3 21 5.500 13.500 13z"/>',
+ find:'<circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4.500 4.500"/>', ok:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+ reply:'<path d="M9.500 5 3.500 11l6 6"/><path d="M3.500 11H14a6.500 6.500 0 0 1 6.500 6.500V19"/>',
+ group:'<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0"/><path d="M16 5.300a3.500 3.500 0 0 1 0 6.400M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/>',
+ add:'<circle cx="10" cy="8.500" r="3.500"/><path d="M3.500 20a6.500 6.500 0 0 1 13 0M19 7v6M16 10h6"/>',
+ chat:'<path d="M4 5h16a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 20 17h-9l-5 4v-4H4a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 4 5z"/>',
+ ring:'<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21.500h4"/>',
+ say:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', mute:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const WHO={ana:['Ana','#f2a65a','#6b3f2a','#4a2a1c'],ben:['Ben','#7cb7e8','#c98f63','#1d1a18'],rosa:['Lola Rosa','#e99bb5','#d9a67d','#e9e6e2'],family:['Family','#8fce9b']};
+const face=(bg,sk,hr,long)=>`<rect width="64" height="64" fill="${bg}"/>${long?`<path d="M16 30a16 17 0 0 1 32 0v18H16z" fill="${hr}"/>`:''}<path d="M12 66a20 17 0 0 1 40 0z" fill="#fff"/><rect x="27" y="38" width="10" height="13" rx="5" fill="${sk}"/><circle cx="32" cy="30" r="13" fill="${sk}"/><path d="M18.500 29a13.500 13.500 0 0 1 27 0c-5-1-9-4-11-7-3 4-9 7-16 7z" fill="${hr}"/><circle cx="27.500" cy="31" r="1.500" fill="#111"/><circle cx="36.500" cy="31" r="1.500" fill="#111"/><path d="M27.500 36a5 4 0 0 0 9 0" fill="none" stroke="#111" stroke-width="1.600" stroke-linecap="round"/>`;
+const av=(w,c='')=>`<svg class="av ${c}" viewBox="0 0 64 64" aria-hidden="true">${w==='family'?`<rect width="64" height="64" fill="#8fce9b"/><g transform="translate(-9 4) scale(.8)">${face('none',WHO.ana[2],WHO.ana[3],1)}</g><g transform="translate(21 12) scale(.8)">${face('none',WHO.ben[2],WHO.ben[3])}</g>`:face(WHO[w][1],WHO[w][2],WHO[w][3],w!=='ben')}</svg>`;
+const SCENE=[
+ ['Beach','<rect width="90" height="90" fill="#8fd3f0"/><circle cx="68" cy="20" r="10" fill="#ffd84a"/><rect y="46" width="90" height="20" fill="#2b8fc0"/><path d="M0 62q45-9 90 3v25H0z" fill="#f2d9a0"/><path d="M28 78V50" stroke="#7a4a22" stroke-width="3"/><path d="M8 52a20 16 0 0 1 40 0z" fill="#e2503f"/>'],
+ ['Birthday cake','<rect width="90" height="90" fill="#f9c9d6"/><rect y="68" width="90" height="22" fill="#c9788f"/><rect x="20" y="42" width="50" height="30" rx="4" fill="#fff"/><path d="M20 52q6 8 12 0t13 0 13 0 12 0V44a3 3 0 0 0-3-3H23a3 3 0 0 0-3 3z" fill="#7a3f2a"/><path d="M33 41V28M45 41V26M57 41V28" stroke="#3f7fd0" stroke-width="3"/><g fill="#ffb300"><circle cx="33" cy="24" r="3"/><circle cx="45" cy="22" r="3"/><circle cx="57" cy="24" r="3"/></g>'],
+ ['Garden','<rect width="90" height="90" fill="#bfe6f5"/><rect y="56" width="90" height="34" fill="#5aa653"/><path d="M24 76V48M48 80V40M70 76V50" stroke="#2f6b30" stroke-width="3"/><circle cx="24" cy="44" r="9" fill="#e8483f"/><circle cx="48" cy="34" r="11" fill="#ffc83d"/><circle cx="70" cy="46" r="9" fill="#c35bd0"/><g fill="#fff6"><circle cx="24" cy="44" r="3"/><circle cx="48" cy="34" r="4"/><circle cx="70" cy="46" r="3"/></g>'],
+ ['Cat','<rect width="90" height="90" fill="#f3c98b"/><path d="M14 92q0-34 31-34t31 34z" fill="#5c5f66"/><path d="M25 48 24 20l15 11h12l15-11-1 28a20 18 0 0 1-40 0z" fill="#70747c"/><circle cx="37" cy="44" r="3.500" fill="#d8f06a"/><circle cx="53" cy="44" r="3.500" fill="#d8f06a"/><path d="m42 52 3 3 3-3z" fill="#f09aa5"/>'],
+ ['Noodles','<rect width="90" height="90" fill="#3f8f86"/><ellipse cx="45" cy="48" rx="32" ry="20" fill="#fff"/><ellipse cx="45" cy="45" rx="26" ry="14" fill="#e9b34a"/><path d="M24 44q8-8 14 0t14 0 14 0M28 50q8-7 13 0t13 0 8 0" fill="none" stroke="#fbe6a6" stroke-width="3"/><circle cx="54" cy="40" r="6" fill="#fff"/><circle cx="54" cy="40" r="3" fill="#f59a1d"/><path d="M62 10 40 42M70 14 45 43" stroke="#5b2d16" stroke-width="3"/>'],
+ ['Mountains','<rect width="90" height="90" fill="#f7b98a"/><circle cx="28" cy="30" r="9" fill="#fff0b8"/><path d="M0 66 30 34l20 22 16-16 24 26v24H0z" fill="#7a6aa8"/><path d="M0 78q30-16 90-2v14H0z" fill="#3d5a4a"/>']];
+const ph=n=>`<svg class="ph" viewBox="0 0 90 90" role="img" aria-label="${SCENE[n][0]}">${SCENE[n][1]}</svg>`;
+
+/* ---------- the 10 guides: k = what to tap, t = type in this box, h = press and hold, wait = moves on by itself ---------- */
+const open=w=>({k:'chat:'+w,s:`Tap <b>${WHO[w][0]}</b>.`}), allow=w=>({k:'allow',s:`Tap <b>Allow</b>, so the app can use ${w}.`});
+const send={k:'send',s:'Finish typing, then tap the <b>blue arrow</b> to send it.'}, end={k:'end',s:'You are in the call. When you are done, tap the <b>red button</b>.'};
+const G=[
+ {id:'video-call',n:'Video call my family',w:'See and talk to each other',i:'video',x:'camera see face facetime',st:[open('ana'),{k:'video',s:'Tap the <b>video camera</b> at the top right.'},allow('the camera and microphone'),end]},
+ {id:'voice-call',n:'Make a voice call',w:'Talk without the camera',i:'phone',x:'phone ring talk',st:[open('ana'),{k:'voice',s:'Tap the <b>phone</b> at the top right.'},allow('the microphone'),end]},
+ {id:'answer-call',n:'Answer a call',w:'Pick up when someone calls you',i:'ring',x:'pick up accept ringing',st:[{wait:1,s:'<b>Wait.</b> A practice call is coming.'},{k:'accept',s:'Ana is calling. Tap the <b>green button</b>.'},allow('the microphone')]},
+ {id:'send-message',n:'Send a message',w:'Write to someone',i:'chat',x:'text write type chat',st:[open('ana'),{k:'msg',s:'Tap the <b>message box</b> at the bottom.'},{t:'msg',v:'Hello! How are you?',s:'Type your message. You can write <b>Hello! How are you?</b>'},send]},
+ {id:'send-photo',n:'Send a photo',w:'Share a picture from your phone',i:'pic',x:'picture image gallery share',st:[open('ana'),{k:'pics',s:'Tap the <b>picture</b> button beside the message box.'},allow('your photos'),{k:'pick:1',s:'Tap the photo you want. Try the <b>birthday cake</b>.'},{k:'sendpic',s:'Tap <b>Send</b>.'}]},
+ {id:'find-person',n:'Find a person',w:'Look for someone by name',i:'find',x:'search look contact name',st:[{k:'search',s:'Tap <b>Search</b> at the top.'},{t:'find',v:'Ben',s:'Type the name <b>Ben</b>.'},{k:'chat:ben',s:'Tap <b>Ben</b> in the list.'}]},
+ {id:'group-chat',n:'Create a group chat',w:'Talk to the whole family at once',i:'group',x:'family together many people make',st:[{k:'new',s:'Tap the <b>new message</b> button at the top right.'},{k:'newgroup',s:'Tap <b>Group chat</b>.'},{k:'sel:ana',s:'Choose who to add. Tap <b>Ana</b>.'},{k:'sel:ben',s:'Now tap <b>Ben</b>.'},{k:'create',s:'Tap <b>Create</b> at the top right.'},{k:'msg',s:'Your group is ready. Tap the <b>message box</b>.'},{t:'msg',v:'Hello everyone!',s:'Type a message, like <b>Hello everyone!</b>'},send]},
+ {id:'reply',n:'Reply to one message',w:'Answer a certain message',i:'reply',x:'answer respond',st:[open('ana'),{h:'hold',s:'<b>Press and hold</b> Ana’s last message. Keep your finger down.'},{k:'reply',s:'Tap <b>Reply</b>.'},{t:'msg',v:'Yes, see you at 12!',s:'Type your reply, like <b>Yes, see you at 12!</b>'},send]},
+ {id:'add-to-group',n:'Add someone to a group chat',w:'Bring one more person in',i:'add',x:'join invite member family',st:[{k:'chat:family',s:'Tap your group, <b>Family</b>.'},{k:'info',s:'Tap the group’s <b>name</b> at the top.'},{k:'addp',s:'Tap <b>Add</b>.'},{k:'sel:rosa',s:'Choose the person. Tap <b>Lola Rosa</b>.'},{k:'added',s:'Tap <b>Done</b> at the top right.'}]},
+ {id:'see-photos',n:'See photos someone sent',w:'Find old pictures in a chat',i:'pic',x:'pictures images gallery media old',st:[open('ana'),{k:'info',s:'Tap her <b>name</b> at the top.'},{k:'media',s:'Tap <b>Photos</b>. The real app may say Media.'},{k:'big:0',s:'Tap a photo to make it bigger. Try the <b>beach</b>.'}]}];
+
+/* ---------- pretend messaging app ---------- */
+let S,g=null,step=0,timer=0,done=new Set((store.get('done')||'').split(',').filter(Boolean)),loud=store.get('voice')!=='off';
+const fresh=()=>({scr:'list',who:'ana',dlg:'',menu:false,quote:'',pick:-1,sel:[],q:'',kind:'',members:['ana','ben'],made:false,
+ msgs:{ana:[{t:'Hi! We miss you.'},{p:0},{t:'Lunch on Sunday at 12?'}],ben:[{t:'Thank you for the food!'}],rosa:[{t:'Good morning.'}],family:[{t:'Who is coming on Sunday?'},{t:'Me!',me:1}]}});
+const row=(w,sub,k,x='')=>`<button class="row" data-k="${k}">${av(w)}<div><b>${WHO[w][0]}</b><small>${esc(sub)}</small></div>${x}</button>`;
+const last=w=>{const m=S.msgs[w].at(-1);return (m.me?'You: ':'')+(m.t||'Photo')};
+const box=w=>`<span class="box ${S.sel.includes(w)?'on':''}">${S.sel.includes(w)?ic('ok'):''}</span>`;
+const bk=`<button class="ib" data-k="back" aria-label="Back">${ic('back')}</button>`;
+const results=()=>{const q=S.q.trim().toLowerCase();return ['ana','ben','rosa','family'].filter(w=>!q||WHO[w][0].toLowerCase().includes(q)).map(w=>row(w,'Tap to open the chat','chat:'+w)).join('')||'<p>No one with that name.</p>'};
+const SCR={
+ list:()=>`<div class="bar"><b>Chats</b><button class="ib" data-k="new" aria-label="New message">${ic('pen')}</button></div><div class="body"><button class="sb" data-k="search">${ic('find')}Search</button>${['ana','family','ben','rosa'].map(w=>row(w,last(w),'chat:'+w)).join('')}</div>`,
+ search:()=>`<div class="bar">${bk}<label class="sb">${ic('find')}<input id="find" data-k="find" placeholder="Search" aria-label="Search for a name" autocomplete="off" autocorrect="off"></label></div><div class="body" id="res">${results()}</div>`,
+ chat:()=>`<div class="bar">${bk}<button class="who" data-k="info">${av(S.who,'s')}${WHO[S.who][0]}</button><button class="ib" data-k="voice" aria-label="Voice call">${ic('phone')}</button><button class="ib" data-k="video" aria-label="Video call">${ic('video')}</button></div>
+  <div class="body"><div class="msgs">${S.msgs[S.who].map((m,i,a)=>m.p!=null?`<div class="m pic ${m.me?'me':''}">${ph(m.p)}</div>`:`<button class="m ${m.me?'me':''}" data-k="${!m.me&&i===a.length-1?'hold':'m'}">${m.q?`<q>${esc(m.q)}</q>`:''}${esc(m.t)}</button>`).join('')}${S.menu?`<div class="menu"><button data-k="reply">${ic('reply')}Reply</button><button data-k="copy">${ic('chat')}Copy</button></div>`:''}</div></div>
+  ${S.quote?`<div class="rep">Replying to: ${esc(S.quote)}</div>`:''}<div class="comp"><button class="ib" data-k="pics" aria-label="Photos">${ic('pic')}</button><input id="msg" data-k="msg" placeholder="Message" aria-label="Message" autocomplete="off"><button class="ib" data-k="send" aria-label="Send">${ic('send')}</button></div>`,
+ pics:()=>`<div class="bar">${bk}<b>Your photos</b></div><div class="body"><div class="grid">${SCENE.map((x,n)=>`<button data-k="pick:${n}" class="${S.pick===n?'on':''}" aria-label="${x[0]}">${ph(n)}</button>`).join('')}</div></div>${S.pick>=0?`<div class="comp"><button class="pill go" style="flex:1;justify-content:center" data-k="sendpic">${ic('send')}Send</button></div>`:''}`,
+ call:()=>`<div class="call">${S.kind==='video'?`<div class="self">${av('rosa')}</div>`:''}<div><strong>${WHO.ana[0]}</strong>${S.dlg?'Calling…':'Connected'}</div>${av('ana','l')}<div class="cb"><button data-k="end"><i class="red">${ic('end')}</i>End</button></div></div>`,
+ ringing:()=>`<div class="call"><div><strong>Ana</strong>is calling you</div>${av('ana','l')}<div class="cb"><button data-k="decline"><i class="red">${ic('end')}</i>Decline</button><button data-k="accept"><i class="grn">${ic('phone')}</i>Accept</button></div></div>`,
+ new:()=>`<div class="bar">${bk}<b>New message</b></div><div class="body"><button class="row" data-k="newgroup"><span class="dot">${ic('group')}</span><div><b>Group chat</b></div></button>${['ana','ben','rosa'].map(w=>row(w,'','chat:'+w)).join('')}</div>`,
+ pickers:()=>`<div class="bar">${bk}<b>${S.kind==='add'?'Add people':'New group'}</b><button class="txtb" data-k="${S.kind==='add'?'added':'create'}" ${S.sel.length<(S.kind==='add'?1:2)?'disabled':''}>${S.kind==='add'?'Done':'Create'}</button></div><div class="body">${(S.kind==='add'?['rosa']:['ana','ben','rosa']).map(w=>row(w,'','sel:'+w,box(w))).join('')}</div>`,
+ info:()=>{const f=S.who==='family';return `<div class="bar">${bk}</div><div class="body"><div class="mid">${av(S.who,'l')}<strong>${WHO[S.who][0]}</strong>${f?`<span>${S.members.length+1} people</span>`:''}<div class="acts">${f?`<button class="pill" data-k="addp">${ic('add')}Add</button>`:`<button class="pill" data-k="voice">${ic('phone')}Call</button>`}</div></div><button class="row" data-k="media"><span class="dot">${ic('pic')}</span><div><b>Photos</b><small>Pictures from this chat</small></div></button>${f?S.members.map(w=>row(w,'In this group','p')).join(''):''}</div>`},
+ media:()=>`<div class="bar">${bk}<b>Photos</b></div><div class="body"><div class="grid">${[0,3,2,4].map(n=>`<button data-k="big:${n}" aria-label="${SCENE[n][0]}">${ph(n)}</button>`).join('')}</div></div>`,
+ big:()=>`<div class="bar">${bk}<b>${SCENE[S.pick][0]}</b></div><div class="view">${ph(S.pick)}</div>`};
+function draw(){
+ $('#app').innerHTML=SCR[S.scr]()+(S.dlg?`<div class="dlg"><div><p>Allow this app to use ${S.dlg}?</p><span><button class="pill" data-k="deny">Don’t allow</button><button class="pill go" data-k="allow">Allow</button></span></div></div>`:'');
+ const b=$('#app .msgs'); if(b)b.parentElement.scrollTop=1e6;
+}
+function act(k){
+ const [a,v]=k.split(':');
+ if(a==='chat'){S.who=v;S.scr='chat'}
+ else if(a==='video'||a==='voice'){S.kind=a;S.scr='call';S.dlg=a==='video'?'the camera and microphone':'the microphone'}
+ else if(a==='accept'){S.kind='voice';S.scr='call';S.dlg='the microphone'}
+ else if(a==='allow')S.dlg='';
+ else if(a==='end'){S.scr='chat'}
+ else if(a==='pics'){S.scr='pics';S.dlg='your photos'}
+ else if(a==='pick')S.pick=+v;
+ else if(a==='sendpic'){S.msgs[S.who].push({p:S.pick,me:1});S.scr='chat'}
+ else if(a==='search')S.scr='search';
+ else if(a==='new')S.scr='new';
+ else if(a==='newgroup'){S.scr='pickers';S.kind='group'}
+ else if(a==='sel')S.sel=S.sel.includes(v)?S.sel.filter(x=>x!==v):[...S.sel,v];
+ else if(a==='create'){S.msgs.family=[{t:'You made this group.'}];S.who='family';S.scr='chat'}
+ else if(a==='info')S.scr='info';
+ else if(a==='addp'){S.scr='pickers';S.kind='add'}
+ else if(a==='added'){S.members.push(...S.sel);S.scr='info'}
+ else if(a==='media')S.scr='media';
+ else if(a==='big'){S.pick=+v;S.scr='big'}
+ else if(a==='hold')S.menu=true;
+ else if(a==='reply'){S.menu=false;S.quote=S.msgs[S.who].at(-1).t}
+ else if(a==='msg'){$('#msg').focus();return}
+ else if(a==='send'){const t=$('#msg').value.trim();if(!t)return false;S.msgs[S.who].push({t,me:1,q:S.quote});S.quote='';$('#msg').blur()}
+ draw();
+ if(a==='search')$('#find').focus({preventScroll:true});
+ if(a==='reply')$('#msg').focus({preventScroll:true});
+}
+
+/* ---------- the guide ---------- */
+const cur=()=>g&&g.st[step], key=s=>s&&(s.k||s.t||s.h), target=()=>{const k=key(cur());return k?$(`#app [data-k="${k}"]`):null};
+function place(){
+ const r=$('#ring'),t=target(); if(!t){r.hidden=true;return}
+ const a=t.getBoundingClientRect(),b=$('#screen').getBoundingClientRect(),p=5;
+ const x=Math.max(3,a.left-b.left-$('#screen').clientLeft-p),y=Math.max(3,a.top-b.top-p),x2=Math.min(b.width-3,a.right-b.left+p),y2=Math.min(b.height-3,a.bottom-b.top+p);
+ Object.assign(r.style,{left:x+'px',top:y+'px',width:x2-x+'px',height:y2-y+'px',borderRadius:getComputedStyle(t).borderRadius==='50%'?'50%':'18px'}); r.hidden=false;
+}
+const strip=h=>h.replace(/<[^>]+>/g,'');
+function speak(t){ if(!('speechSynthesis' in window))return; try{speechSynthesis.cancel(); if(!loud)return; const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){} }
+function card(count,html,btns){ $('#count').textContent=count;$('#tx').innerHTML=html;$('#btns').innerHTML=btns; }
+function show(){
+ clearTimeout(timer); const s=cur();
+ if(!s)return finish();
+ card(`${g.n}: step ${step+1} of ${g.st.length}`,s.s,(s.t?'<button class="k" data-b="fill">Type it for me</button>':'')+`<button data-b="again">${ic('say')}Say again</button><button data-b="home">Stop</button>`);
+ const t=target(); if(t)t.scrollIntoView({block:'nearest'});
+ place(); speak(strip(s.s));
+ if(s.wait)timer=setTimeout(()=>{S.scr='ringing';draw();next()},2600);
+}
+function next(){step++;show()}
+function finish(){
+ $('#ring').hidden=true; done.add(g.id); store.set('done',[...done].join(',')); list();
+ const n=G[G.indexOf(g)+1];
+ card('Well done!',`You can do it: <b>${g.n}</b>`,'');
+ $('#tx').insertAdjacentHTML('beforeend',`<div style="font-size:.78em;margin-top:8px">Now open the real Messenger app and follow the same steps:<ol>${g.st.filter(s=>!s.wait).map(s=>`<li>${s.s}</li>`).join('')}</ol></div>`);
+ $('#btns').innerHTML=(n?`<button class="k" data-b="next">Next: ${n.n}</button>`:'')+'<button data-b="redo">Practise again</button><button data-b="home">All guides</button>';
+ $('#card').scrollTop=0; speak('Well done! You can do it. Now try it in the real Messenger app.');
+}
+function start(x){ g=x;step=0;S=fresh();document.body.className='play';draw();show(); }
+function home(){ clearTimeout(timer);g=null;S=fresh();document.body.className='home';draw();$('#ring').hidden=true;speak('');card('Practice phone','Choose something to learn from the list.',''); }
+function nudge(){ const r=$('#ring'); if(r.hidden)return; r.classList.remove('no');void r.offsetWidth;r.classList.add('no'); }
+$('#ring').addEventListener('animationend',e=>{if(e.animationName==='no')e.target.classList.remove('no')});
+
+$('#app').addEventListener('click',e=>{
+ const t=e.target.closest('[data-k]'),s=cur(); if(!s)return;
+ if(t&&s.k===t.dataset.k&&!t.disabled){ if(act(s.k)!==false)next(); }
+ else if(t&&s.t===t.dataset.k)return;
+ else if(t&&s.h===t.dataset.k&&e.detail===0){act(s.h);next()}      // keyboard or screen reader: Enter counts as holding
+ else{ if(e.target.matches('input'))e.target.blur(); nudge(); }
+});
+let press=0;
+const letGo=()=>{clearTimeout(press);press=0};
+$('#app').addEventListener('pointerdown',e=>{const s=cur(),t=e.target.closest('[data-k]');if(s&&s.h&&t&&t.dataset.k===s.h)press=setTimeout(()=>{press=0;act(s.h);next()},550)});
+for(const n of ['pointerup','pointercancel','pointerleave'])$('#app').addEventListener(n,()=>{if(press){letGo();nudge()}});
+$('#app').addEventListener('contextmenu',e=>e.preventDefault());
+$('#app').addEventListener('input',e=>{
+ const s=cur(); if(e.target.id==='find'){S.q=e.target.value;$('#res').innerHTML=results()}
+ if(!s||s.t!==e.target.id)return;
+ const v=e.target.value.trim().toLowerCase(); if(s.t==='find'?v==='ben':v.length>=2)next();
+});
+$('#app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='msg'&&cur()?.k==='send'){e.preventDefault();if(act('send')!==false)next()}});
+$('#app').addEventListener('scroll',place,true);
+$('#btns').addEventListener('click',e=>{
+ const b=e.target.closest('[data-b]')?.dataset.b,s=cur();
+ if(b==='again')speak(strip(s.s)),nudge();
+ if(b==='fill'){const i=$('#'+s.t);i.value=s.v;i.dispatchEvent(new Event('input',{bubbles:true}))}
+ if(b==='redo')start(g);
+ if(b==='next')location.hash=G[G.indexOf(g)+1].id;
+ if(b==='home')location.hash?location.hash='':home();
+});
+
+/* ---------- home list ---------- */
+function list(){
+ const w=$('#q').value.toLowerCase().split(/\s+/).filter(x=>x.length>2&&!['the','and','how','can','want','with','someone'].includes(x));
+ const m=G.filter(x=>!w.length||w.some(t=>(x.n+' '+x.w+' '+x.x).toLowerCase().includes(t)));
+ $('#list').innerHTML=m.map(x=>`<li><button data-g="${x.id}"><span class="dot">${ic(x.i)}</span><span class="n">${x.n}<small>${x.w}</small></span>${done.has(x.id)?`<span class="tick" role="img" aria-label="Learned">${ic('ok')}</span>`:''}</button></li>`).join('')||'<li><p>Nothing found. Try “call”, “photo” or “message”.</p></li>';
+}
+$('#list').addEventListener('click',e=>{const id=e.target.closest('[data-g]')?.dataset.g;if(!id)return;if(location.hash==='#'+id)start(G.find(x=>x.id===id));else location.hash=id});
+$('#q').addEventListener('input',list);
+const route=()=>{const x=G.find(x=>'#'+x.id===location.hash);x?start(x):home()};
+addEventListener('hashchange',route);
+const vbtn=()=>{$('#voice').innerHTML=ic(loud?'say':'mute');$('#voice').setAttribute('aria-pressed',loud)};
+$('#voice').onclick=()=>{loud=!loud;store.set('voice',loud?'on':'off');vbtn();speak(loud?'Voice is on.':'')};
+const big=on=>{document.documentElement.classList.toggle('big',on);$('#size').textContent=on?'A−':'A+';$('#size').setAttribute('aria-label',on?'Make the letters smaller':'Make the letters bigger')};
+$('#size').onclick=()=>{const on=!document.documentElement.classList.contains('big');store.set('big',on?1:'');big(on);place()};
+
+/* keep the practice phone above the keyboard */
+const wide=matchMedia('(min-width:860px)'),vv=window.visualViewport;
+function fit(){
+ const h=vv?vv.height:innerHeight,p=$('#play');
+ p.style.height=wide.matches?'':h+'px'; p.style.transform=!wide.matches&&vv&&vv.offsetTop?`translateY(${vv.offsetTop}px)`:'';
+ document.body.classList.toggle('tight',!wide.matches&&h<540); place();
+}
+if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+addEventListener('resize',fit);
+const ro=new ResizeObserver(place);ro.observe($('#screen'));
+big(!!store.get('big'));vbtn();list();route();fit();
+}
+</script>
+</body>
+</html>

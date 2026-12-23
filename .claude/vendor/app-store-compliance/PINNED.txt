@@ -1,0 +1,1 @@
+Pinned from https://github.com/mjmirza/app-store-compliance at ad37ccff08d6aeb3d0eb7eeb8ab4e8145412eade (v2.5.7). Trimmed: installers, monitors, tests and evals left out.

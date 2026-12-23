@@ -1,6 +1,6 @@
 {
   "name": "showme-desktop",
-  "version": "0.2.0",
+  "version": "0.3.4",
   "description": "ShowMe: say what you need, and a glowing circle shows you where to click on your real screen.",
   "main": "src/main.js",
   "private": true,
@@ -9,7 +9,9 @@
     "start": "electron .",
     "test": "node test/match.test.js && node test/phrases.test.js && node test/scam.test.js",
     "check": "node scripts/check-guides.js",
-    "dist": "electron-builder --mac --publish never"
+    "dist": "electron-builder --mac --publish never",
+    "release:check": "node scripts/release.js --check",
+    "release": "node scripts/release.js"
   },
   "dependencies": {
     "@huggingface/transformers": "3.8.1",
@@ -22,11 +24,19 @@
   "build": {
     "appId": "com.showme.desktop",
     "productName": "ShowMe",
+    "directories": {
+      "output": "${env.HOME}/ShowMe-builds/local"
+    },
+    "publish": null,
     "files": [
       "src/**",
       "helper/**",
       "assets/**",
-      "package.json"
+      "package.json",
+      "!node_modules/onnxruntime-node/bin/napi-v3/{linux,win32}/**",
+      "!node_modules/onnxruntime-node/bin/napi-v3/darwin/x64/**",
+      "!node_modules/uiohook-napi/prebuilds/!(darwin-arm64)/**",
+      "!node_modules/onnxruntime-web/**"
     ],
     "asarUnpack": [
       "helper/**"
@@ -44,6 +54,7 @@
       "category": "public.app-category.utilities",
       "icon": "build/icon.png",
       "identity": null,
+      "minimumSystemVersion": "13.5",
       "extendInfo": {
         "NSMicrophoneUsageDescription": "ShowMe listens when you tap the mic, so you can ask for help by talking.",
         "NSAppleEventsUsageDescription": "ShowMe reads button names on your screen to show you where to click."
@@ -52,6 +63,7 @@
     "dmg": {
       "title": "ShowMe"
     },
+    "beforePack": "scripts/build-helper.js",
     "afterPack": "scripts/adhoc-sign.js"
   }
 }

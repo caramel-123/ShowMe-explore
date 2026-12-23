@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The white ring of showme-app-icon.svg (GlowRing kit 2), the same share of the tile as on the Mac -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.2081" android:scaleY="0.2081" android:translateX="27.363" android:translateY="27.363">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M30,128a98,98 0 1,1 196,0a98,98 0 1,1 -196,0zM70,128a58,58 0 1,0 116,0a58,58 0 1,0 -116,0z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M120,114a22,22 0 1,1 44,0a22,22 0 1,1 -44,0z" />
+    </group>
+</vector>
