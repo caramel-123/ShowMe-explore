@@ -15,6 +15,8 @@ function visible(r, m) {
   const w = r.window; if (!w) return true;
   const cy = m.y + m.h / 2; return cy > w.y + 30 && cy < w.y + w.h;
 }
+// "Now drag the slider" steps have no button to look for: leave them out.
+GUIDES.forEach(g => { if (g.steps.some(s => s.app !== 'info')) g.steps = g.steps.filter(s => !(s.app === 'info' && s.act)); });
 (async () => {
   if (process.platform !== 'darwin') { console.log('Run this on the Mac.'); return; }
   const only = process.argv.slice(2);

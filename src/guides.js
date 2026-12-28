@@ -9,6 +9,16 @@
 
 const OPEN = { app: 'dock', find: ['System Settings'], area: 'any', say: 'Click the grey gear called System Settings in your Dock at the bottom of the screen.' };
 const side = (name, say) => ({ app: 'settings', find: [name], area: 'side', say: say || `On the left, click ${name}.` });
+// act: how to do it when it is not a plain click. ShowMe then shows a moving hint instead of the dot.
+//   kind: 'slide' (hold and drag) | 'swipe' (two fingers) | 'hold' (press and hold) | 'double' (double-click) | 'move' (just move the pointer)
+//   dir:  'right' | 'left' | 'up' | 'down'   (for slide, swipe and move)
+//   other: { when, dir, say } = use this direction instead if the question matches "when" (e.g. "too loud")
+//   label: words shown next to the moving dot, if not the usual ones
+const act = (st, kind, dir, other, label) => Object.assign(st, { act: { kind, dir, other, label } });
+// goal: how ShowMe can see that this step is finished (or was already set before you started).
+//   { on: true } the switch is on | { is: /text/ } the menu shows this | { dark: true } the Mac is in dark mode
+//   say: what ShowMe says when it is finished;  already: when it was set like that from the start
+const goal = (st, g) => Object.assign(st, { goal: g });
 // ctrl: true means circle the slider / switch / menu on that row, not the label text.
 const content = (find, say, ctrl) => ({ app: 'settings', find: [].concat(find), area: 'content', say, ctrl: !!ctrl });
 
@@ -18,25 +28,31 @@ const GUIDES = [
   { id: 'bt', name: 'Connect earphones or a speaker', kw: ['bluetooth', 'earphones', 'earbuds', 'headset', 'headphones', 'speaker', 'pair', 'airpods', 'mouse', 'keyboard', 'wireless mouse', 'wireless keyboard', 'connect a speaker', 'trackpad'],
     steps: [OPEN, side('Bluetooth'), content(['Nearby Devices', 'My Devices', 'Bluetooth'], 'Put your device in pairing mode. When its name shows here, click Connect next to it.')] },
   { id: 'battery', name: 'Make the battery last longer', kw: ['battery', 'battery saver', 'low power', 'power saving', 'dies fast', 'drains', 'drain', 'low battery', 'lowbat', 'charge', 'charging', 'dies', 'dies quickly', 'battery life'],
-    steps: [OPEN, side('Battery'), content(['Low Power Mode'], 'Next to Low Power Mode, pick Only on Battery. Your battery will last longer.', true)] },
+    steps: [OPEN, side('Battery'), goal(content(['Low Power Mode'], 'Next to Low Power Mode, pick Only on Battery. Your battery will last longer.', true),
+      { is: /battery|always/i, already: 'Low Power Mode is already on. You are all set!' })] },
   { id: 'bright', name: 'Make the screen brighter', kw: ['brightness', 'bright', 'brighter', 'dim', 'dimmer', 'screen too dark', 'too dark', 'cant see screen', 'glare'],
-    steps: [OPEN, side('Displays'), content(['Brightness'], 'Drag the Brightness slider to the right to make it brighter, or left to make it dimmer.', true)] },
+    steps: [OPEN, side('Displays'), act(content(['Brightness'], 'Drag the Brightness slider to the right to make it brighter, or left to make it dimmer.', true), 'slide', 'right',
+      { when: /dimmer|darker|too bright|less bright|glare|brightness down/i, dir: 'left', say: 'Drag the Brightness slider to the left to make it dimmer, or right to make it brighter.' })] },
   { id: 'text', name: 'Make the letters bigger', kw: ['font', 'font size', 'text size', 'letters', 'bigger letters', 'small letters', 'big text', 'cant read', 'hard to read', 'bigger text', 'text too small', 'small text', 'bigger words', 'words', 'small words'],
-    steps: [OPEN, side('Accessibility'), content(['Display'], 'Click Display.'), content(['Text size', 'Text Size'], 'Click Text size, then drag the slider to the right. The letters get bigger.')] },
+    steps: [OPEN, side('Accessibility'), content(['Display'], 'Click Display.'), content(['Text size', 'Text Size'], 'Click Text size.'),
+      act({ app: 'info', find: [], area: 'any', say: 'Now drag the slider to the right. The letters get bigger.' }, 'slide', 'right')] },
   { id: 'zoom', name: 'Zoom in on the screen', kw: ['zoom', 'magnify', 'magnifier', 'zoom in', 'make everything bigger', 'enlarge', 'screen bigger', 'make the screen bigger'],
-    steps: [OPEN, side('Accessibility'), content(['Zoom'], 'Click Zoom.'), content(['Use keyboard shortcuts to zoom', 'Use scroll gesture with modifier keys to zoom'], 'Turn this on. Then press Option, Command and the equals key together to zoom in.', true)] },
+    steps: [OPEN, side('Accessibility'), content(['Zoom'], 'Click Zoom.'), goal(content(['Use keyboard shortcuts to zoom', 'Use scroll gesture with modifier keys to zoom'], 'Turn this on. Then press Option, Command and the equals key together to zoom in.', true),
+      { on: true, say: 'Zoom is on! Now press Option, Command and the equals key together to zoom in.', already: 'Zoom is already on. Press Option, Command and the equals key together to zoom in.' })] },
   { id: 'volume', name: 'Make the sound louder', kw: ['volume', 'louder', 'loud', 'sound', 'cant hear', 'cannot hear', 'hear', 'quiet', 'mute', 'speaker volume'],
-    steps: [OPEN, side('Sound'), content(['Output volume', 'Output Volume'], 'Drag the Output volume slider to the right to make it louder.', true)] },
+    steps: [OPEN, side('Sound'), act(content(['Output volume', 'Output Volume'], 'Drag the Output volume slider to the right to make it louder.', true), 'slide', 'right',
+      { when: /too loud|quieter|softer|less loud|(volume|sound) down|lower the (volume|sound)/i, dir: 'left', say: 'Drag the Output volume slider to the left to make it quieter.' })] },
   { id: 'notif', name: 'Stop annoying alerts', kw: ['notification', 'notifications', 'alerts', 'pop up', 'popups', 'too many messages', 'annoying', 'spam', 'pop ups', 'popping', 'banners', 'banner'],
     steps: [OPEN, side('Notifications'), content(['Application Notifications', 'Show previews'], 'Click the app that bothers you below, then switch off Allow notifications.')] },
   { id: 'dark', name: 'Turn on dark mode', kw: ['dark mode', 'dark theme', 'night mode', 'black background', 'appearance'],
-    steps: [OPEN, side('Appearance'), content(['Dark'], 'Click Dark. The screen turns dark and is easier on the eyes at night.')] },
+    steps: [OPEN, side('Appearance'), goal(content(['Dark'], 'Click Dark. The screen turns dark and is easier on the eyes at night.'), { dark: true, already: 'Dark mode is already on. You are all set!' })] },
   { id: 'storage', name: 'Free up space', kw: ['storage', 'space', 'full', 'disk full', 'memory', 'not enough space', 'laptop is full', 'computer is full', 'slow', 'delete files'],
     steps: [OPEN, side('General'), content(['Storage'], 'Click Storage.'), content(['Recommendations', 'Documents', 'Applications'], 'Look at Recommendations, or click the i button next to a category to see what is big and remove what you do not need.')] },
   { id: 'update', name: 'Update your Mac', kw: ['update', 'software update', 'system update', 'upgrade', 'new version', 'latest', 'up to date', 'out of date'],
     steps: [OPEN, side('General'), content(['Software Update'], 'Click Software Update.'), content(['Update Now', 'Upgrade Now', 'Restart Now', 'Automatic updates'], 'If you see Update Now, click it. Keep your laptop plugged in.')] },
   { id: 'time', name: 'Fix the date and time', kw: ['time', 'date', 'clock', 'wrong time', 'time zone', 'timezone'],
-    steps: [OPEN, side('General'), content(['Date & Time'], 'Click Date and Time.'), content(['Set time and date automatically', 'Set time zone automatically using your current location'], 'Turn on Set time and date automatically.', true)] },
+    steps: [OPEN, side('General'), content(['Date & Time'], 'Click Date and Time.'), goal(content(['Set time and date automatically', 'Set time zone automatically using your current location'], 'Turn on Set time and date automatically.', true),
+      { on: true, already: 'Your Mac already sets the time by itself. You are all set!' })] },
   { id: 'lang', name: 'Change the language', kw: ['language', 'english', 'change language', 'translate', 'region'],
     steps: [OPEN, side('General'), content(['Language & Region'], 'Click Language and Region.'), content(['Preferred Languages'], 'Under Preferred Languages, click the plus button and pick your language.')] },
   { id: 'lock', name: 'Change your password', kw: ['password', 'change password', 'passcode', 'login password', 'new password'],
@@ -46,7 +62,7 @@ const GUIDES = [
   { id: 'wall', name: 'Change the wallpaper', kw: ['wallpaper', 'background', 'desktop picture', 'picture'],
     steps: [OPEN, side('Wallpaper'), content(['Add Photo...', 'Add Photo…', 'Add Folder or Album', 'Wallpaper'], 'Click any picture you like. It becomes your new background.')] },
   { id: 'mouse', name: 'Make the pointer bigger', kw: ['pointer', 'cursor', 'mouse pointer', 'cant find mouse', 'arrow too small', 'bigger cursor', 'arrow', 'bigger arrow'],
-    steps: [OPEN, side('Accessibility'), content(['Display'], 'Click Display.'), content(['Pointer size', 'Pointer'], 'Drag the Pointer size slider to the right. The arrow gets bigger.', true)] },
+    steps: [OPEN, side('Accessibility'), content(['Display'], 'Click Display.'), act(content(['Pointer size', 'Pointer'], 'Drag the Pointer size slider to the right. The arrow gets bigger.', true), 'slide', 'right')] },
 ];
 
 // A step with no button to find: ShowMe just shows and reads the instruction (used for phone-only tips).
@@ -56,7 +72,8 @@ const APPLE_ACCT = side('Apple Account', 'On the left, click your name at the to
 /* ---------- Security and Protection: scams target older people most ---------- */
 const SECURITY = [
   { id: 'sec_lock', name: 'Turn on a screen lock or fingerprint', kw: ['screen lock', 'lock my screen', 'lock the screen', 'auto lock', 'lock automatically', 'require password'],
-    steps: [OPEN, side('Lock Screen'), content(['Require password after screen saver begins or display is turned off', 'Require password'], 'Next to Require password, pick Immediately. Now nobody can use your Mac when you walk away.', true)] },
+    steps: [OPEN, side('Lock Screen'), goal(content(['Require password after screen saver begins or display is turned off', 'Require password'], 'Next to Require password, pick Immediately. Now nobody can use your Mac when you walk away.', true),
+      { is: /immediately/i, already: 'Your screen already locks right away. You are all set!' })] },
   { id: 'sec_finger', hidden: true, name: 'Add your fingerprint (Touch ID)', kw: ['fingerprint', 'touch id', 'finger print', 'thumbprint', 'finger'],
     steps: [OPEN, side('Touch ID & Password', 'On the left, click Touch ID and Password.'), content(['Add Fingerprint', 'Add Fingerprint…', 'Add Fingerprint...'], 'Click Add Fingerprint, then rest your finger on the top-right key again and again until it is done.')] },
   { id: 'sec_2fa', name: 'Turn on 2FA (a code sent to your phone when you log in)', kw: ['2fa', 'two factor', 'two-factor', 'verification code', 'two step', 'otp', 'security code', 'code when i log in', 'login code'],
@@ -64,7 +81,8 @@ const SECURITY = [
   { id: 'sec_calls', name: 'Block unknown callers and report spam', kw: ['block', 'unknown caller', 'unknown number', 'spam call', 'scam call', 'block number', 'report spam', 'robocall', 'scam calls', 'spam calls'],
     steps: [info('This one is on your phone. On iPhone: open Settings, then Apps, then Phone, and turn on Silence Unknown Callers. On Android: open the Phone app, tap the three dots, then Settings, then Blocked numbers, and turn on Unknown. To report a spam text, forward it to your phone company.')] },
   { id: 'sec_apps', name: 'Turn off install from unknown sources', kw: ['unknown sources', 'unknown apps', 'fake apps', 'unknown developer', 'install apps safely', 'app store only', 'virus', 'malware'],
-    steps: [OPEN, side('Privacy & Security'), content(['Allow applications from', 'Allow applications downloaded from'], 'Next to Allow applications from, pick App Store. This stops fake apps from getting in.', true)] },
+    steps: [OPEN, side('Privacy & Security'), goal(content(['Allow applications from', 'Allow applications downloaded from'], 'Next to Allow applications from, pick App Store. This stops fake apps from getting in.', true),
+      { is: /^\s*app store\s*$/i, already: 'It is already set to App Store only. You are all set!' })] },
   { id: 'sec_perm', name: 'Check which apps can see your camera, mic and location', kw: ['camera', 'microphone', 'mic', 'spying', 'who can see me', 'permissions', 'privacy', 'app permissions'],
     steps: [OPEN, side('Privacy & Security'), content(['Camera'], 'Click Camera.'), content(['Camera'], 'Switch off any app you do not know or do not use. Then go back and do the same for Microphone and Location Services.')] },
   { id: 'sec_pass', name: 'Make a strong password and use a password manager', kw: ['strong password', 'password manager', 'weak password', 'safe password', 'passwords app', 'hacked'],
@@ -132,7 +150,159 @@ const VIBE = [
 ];
 VIBE.forEach(g => { g.group = 'vibe'; });
 GUIDES.forEach(g => { if (!g.group) g.group = 'everyday'; });
-GUIDES.push(...SECURITY, ...VIBE);
+
+/* ---------- Websites: Messenger, Facebook, YouTube, Gmail ----------
+   To add one: list the steps with the helpers below. The names are what the website calls its buttons (English).
+   A name ending in * may have more words after it. Not seeing a button is fine: the card then shows Next. */
+const SITES = {
+  messenger: { name: 'Messenger', address: 'facebook.com/messages', url: /facebook\.com\/messages|messenger\.com/i, title: /messenger/i, byTitle: /^(https?:\/\/)?(www\.)?facebook\.com\/?$/i },
+  facebook: { name: 'Facebook', address: 'facebook.com', url: /facebook\.com/i, title: /facebook/i, notUrl: /facebook\.com\/messages|messenger\.com/i, notTitle: /messenger/i },
+  youtube: { name: 'YouTube', address: 'youtube.com', url: /(^|\/|\.)youtube\.com/i, title: /youtube$|youtube -/i },
+  gmail: { name: 'Gmail', address: 'mail.google.com', url: /mail\.google\.com/i, title: /gmail/i },
+};
+const onWeb = (go, find, say, more) => ({ app: 'browser', find: [].concat(find), area: 'any', say, web: { go, ...more } });
+const click = (find, say, more) => onWeb('click', find, say, more);
+const type = (find, say, more) => onWeb('type', find, say, { text: true, ...more }); // a box you type in
+const press = (key, say) => onWeb(key, [], say);                                     // 'enter', 'esc' or 'left'
+const look = (say, find, more) => onWeb('look', find || [], say, more);              // check something, then press Next
+const area = (where, say, more) => onWeb('area', [], say, { area: where, ...more }); // click the right one yourself: 'left', 'right' or 'page'
+const hover = (find, say, dir, more) => act(onWeb('hover', find, say, { icon: true, ...more }), 'move', dir || 'up', undefined, 'Move the pointer here');
+// The first steps of every website guide. ShowMe leaves out the ones you do not need.
+function openSite(site) {
+  return [
+    { ...DOCK_BROWSER, web: { go: 'front' } },
+    click(ADDRESS_BAR, 'Click the address bar at the top of the window.', { text: true, top: true }),
+    Object.assign(type(ADDRESS_BAR, `Type ${site.address}`, { top: true }), { prompt: site.address }),
+    press('enter', `Press Return on your keyboard to open ${site.name}.`),
+  ];
+}
+openSite.BAR = ADDRESS_BAR;
+
+const PERSON = area('left', 'On the left, click the name of the person. Already open? Press Next.');
+const ALLOW = say => click(['Allow while visiting the site', 'Allow this time', 'Allow'], say, { optional: true, next: true });
+const HANG_UP = click(['End call*', 'Leave call*', 'Hang up*', 'Leave', 'End'], 'You are in the call. When you want to stop, click the red button.', { quiet: true, icon: true });
+const MSG_BOX = ['Message', 'Message*', 'Aa', 'Write a message*', 'Type a message*'];
+const MSG_SEND = click(['Press Enter to send', 'Press Enter to send*', 'Send'], 'Click Send, the blue arrow. Pressing Return also works.', { enterToo: true, icon: true });
+const OPEN_PHOTO = click(['Open', 'Upload'], 'Click your photo, then click Open.');
+const MESSENGER = [
+  { id: 'ms_video', name: 'Video call my family', kw: ['video call', 'video call my', 'video call my family', 'videocall', 'video chat', 'facetime', 'see my family', 'call with video'],
+    steps: [PERSON, click(['Start a video call*', 'Video call*', 'Start video call*'], 'Click the video camera at the top right.', { icon: true }), ALLOW('If it asks for your camera and microphone, click Allow. If not, press Next.'), HANG_UP] },
+  { id: 'ms_voice', name: 'Make a voice call', kw: ['voice call', 'phone call', 'audio call', 'call my son', 'call my daughter', 'call my friend', 'call someone', 'make a call', 'messenger call'],
+    steps: [PERSON, click(['Start a voice call*', 'Start an audio call*', 'Voice call*', 'Audio call*', 'Start audio call*'], 'Click the phone at the top right.', { icon: true }), ALLOW('If it asks for your microphone, click Allow. If not, press Next.'), HANG_UP] },
+  { id: 'ms_answer', name: 'Answer a call', kw: ['answer a call', 'answer call', 'accept a call', 'accept the call', 'pick up the call', 'someone is calling', 'incoming call'],
+    steps: [click(['Accept', 'Accept*', 'Answer', 'Answer*', 'Join call*'], 'Wait until the call box appears. Then click Accept.', { quiet: true }), ALLOW('If it asks for your camera or microphone, click Allow. If not, press Next.')], done: 'You are in the call. Say hello!' },
+  { id: 'ms_send', name: 'Send a message', kw: ['messenger', 'how to use messenger', 'message my', 'want to message', 'send a message', 'send message', 'message my friend', 'message someone', 'chat with', 'write a message', 'messenger message', 'text my'],
+    steps: [PERSON, type(MSG_BOX, 'Click the message box at the bottom and type your message.', { near: 'low' }), MSG_SEND] },
+  { id: 'ms_photo', name: 'Send a photo', kw: ['send pic', 'send a pic', 'pic in messenger', 'send a photo', 'send photo', 'send a picture', 'send picture', 'send photos', 'send pictures', 'send an image', 'photo to my', 'picture to my'],
+    steps: [PERSON, click(['Attach a photo or video*', 'Attach a file*', 'Attach a photo*', 'Attach photo*', 'Choose a file*', 'Open more actions*'], 'Click the picture button beside the message box.', { icon: true, near: 'low' }), OPEN_PHOTO, MSG_SEND] },
+  { id: 'ms_find', name: 'Find a person', kw: ['find a person', 'find someone', 'search for a person', 'search messenger', 'look for a person', 'find my friend', 'find a friend'],
+    steps: [type(['Search Messenger*', 'Search', 'Search chats*'], 'Click Search at the top left and type the name.'), area('left', 'Click the name in the list.')] },
+  { id: 'ms_reply', name: 'Reply to one message', kw: ['reply to one message', 'reply to a message', 'reply to message', 'answer one message', 'reply to a chat', 'reply messenger'],
+    steps: [PERSON, look('Move the pointer over the message you want to answer.', [], { until: true }), click(['Reply', 'Reply to*'], 'Click the reply arrow next to the message.', { icon: true, near: 'cursor' }), type(MSG_BOX, 'Type your reply in the box at the bottom.', { near: 'low' }), MSG_SEND] },
+  { id: 'ms_group', name: 'Make a family group chat', kw: ['group chat', 'family group', 'create a group chat', 'create group', 'family group chat', 'group message', 'make a group', 'gc'],
+    steps: [click(['New message', 'New message*', 'Write a new message*', 'Compose', 'Create a new message*'], 'Click the new message button at the top left. It looks like a pencil.', { icon: true }),
+      look('Type a name, then click the person. Do this for each person in your family. Then press Next.'), type(MSG_BOX, 'Click the message box at the bottom and type a message.', { near: 'low' }), MSG_SEND], done: 'Your group chat is ready. Everyone you chose can see it.' },
+  { id: 'ms_media', name: 'See photos someone sent', kw: ['photos someone sent', 'see photos', 'pictures someone sent', 'see pictures', 'old photos in chat', 'photos they sent', 'photos sent to me', 'media and files'],
+    steps: [PERSON, click(['Conversation information*', 'Conversation info*', 'Chat info*'], 'Click the i button at the top right.', { icon: true }), click(['Media and files', 'Media, files and links', 'Media & files', 'Media, files & links', 'Media', 'Media*'], 'Click Media and files.'), area('right', 'Click a photo to make it bigger.')] },
+  { id: 'ms_smiley', name: 'Send a smiley', kw: ['smiley', 'send a smiley', 'emoji', 'send an emoji', 'smiley face', 'happy face', 'sticker'],
+    steps: [PERSON, click(['Choose an emoji*', 'Emoji*'], 'Click the smiley in the message box at the bottom.', { icon: true, near: 'low' }), look('Click the face you like. Then press Next.'), MSG_SEND] },
+  { id: 'ms_react', name: 'Put a heart on a message', kw: ['heart on a message', 'put a heart', 'send a heart', 'react to a message', 'react', 'like a message'],
+    steps: [PERSON, look('Move the pointer over the message you like.', [], { until: true }), click(['React', 'React*'], 'Click the small smiley next to the message.', { icon: true, near: 'cursor' }), look('Click the heart.')], done: 'They can see your heart on the message.' },
+  { id: 'ms_unsend', name: 'Take back a message', kw: ['take back a message', 'unsend', 'unsend a message', 'delete a message', 'remove a message', 'wrong message', 'sent by mistake'],
+    steps: [PERSON, look('Move the pointer over your message.', [], { until: true }), click(['More', 'More actions*'], 'Click the three dots next to your message.', { icon: true, near: 'cursor' }), click(['Unsend', 'Unsend*', 'Remove'], 'Click Unsend.'),
+      click(['Remove', 'Unsend'], 'Choose Unsend for everyone. Then click Remove.')], done: 'Your message is gone. They may have read it already.' },
+];
+
+const FB_HOME = { find: ['Home', 'Facebook'], say: 'First go to the main page: click Home at the top.' };
+const FB_WHO = look('Check who can see it. It says Friends, Public or Only me, under your name. Press Next when it is right.', ['Edit privacy*', 'Edit audience*'], { icon: true });
+const FB_POST = click(['Post'], 'Click Post. If you only see Next, click Next first.', { alt: { find: ['Next'], say: 'Click Next first. Then Post appears.' } });
+const FB_SEARCH = [type(['Search Facebook*'], 'Click Search Facebook at the top and type the person\'s name.'), press('enter', 'Press Return on your keyboard.')];
+const FB_ME = [click(['Your profile', 'Your profile*', 'Account controls and settings*', 'Account'], 'Click your small round picture at the top right.', { icon: true }), area('right', 'Click your name at the top of the list to open your page.')];
+const FACEBOOK = [
+  { id: 'fb_photo', name: 'Post a photo', kw: ['post a photo', 'post photo', 'post a picture', 'post picture', 'upload a photo', 'upload photo', 'put a photo on facebook', 'share my photo', 'facebook photo'],
+    steps: [click(['Photo/video', 'Photo/Video', 'Photo'], 'Click Photo/video near the top.', { alt: FB_HOME }), look('Click Add photos. Choose your photo, then click Open. Press Next when you see your photo.', ['Add photos/videos*', 'Add photos*']), FB_WHO, FB_POST] },
+  { id: 'fb_write', name: 'Write a post', kw: ['write a post', 'make a post', 'write on facebook', 'post on facebook', 'post something', 'facebook post', 'status', 'update my status'],
+    steps: [click(['What\'s on your mind*'], 'Click the box that says: What\'s on your mind?', { alt: FB_HOME }), type(['What\'s on your mind*', 'Create a public post*', 'Write something*'], 'Type what you want to say.'), FB_WHO, FB_POST] },
+  { id: 'fb_like', name: 'Like a post', kw: ['like a post', 'like post', 'like a photo', 'like a picture', 'thumbs up', 'press like', 'facebook like', 'unlike'],
+    steps: [look('Slide two fingers up to find the post you like. Then press Next.'), click(['Like'], 'Click Like below the post.', { near: 'middle' })], done: 'You liked it! Click Like again if you change your mind.' },
+  { id: 'fb_comment', name: 'Comment on a post', kw: ['comment on a post', 'comment', 'write a comment', 'leave a comment', 'facebook comment'],
+    steps: [look('Slide two fingers up to find the post. Then press Next.'), click(['Leave a comment*', 'Comment'], 'Click Comment below the post.', { near: 'middle' }), type(['Write a comment*', 'Comment as*', 'Write a public comment*', 'Write an answer*'], 'Type your comment.', { near: 'middle' }), press('enter', 'Press Return to send your comment.')] },
+  { id: 'fb_share', name: 'Share a post', kw: ['share a post', 'share post', 'share this post', 'facebook share', 'share on facebook', 'share something'],
+    steps: [look('Slide two fingers up to find the post. Then press Next.'), click(['Send this to friends or post it on your profile*', 'Share'], 'Click Share below the post.', { near: 'middle' }), FB_WHO, click(['Share now', 'Share now*'], 'Click Share now.')] },
+  { id: 'fb_bday', name: 'Wish someone a happy birthday', kw: ['happy birthday', 'birthday', 'greet someone', 'birthday greeting', 'bday'],
+    steps: [...FB_SEARCH, area('page', 'Click the person\'s name to open their page.'), click(['Write something*', 'Write something to*', 'What\'s on your mind*'], 'Click the box to write on their page.'), type(['Write something*', 'Write something to*', 'What\'s on your mind*'], 'Type your birthday greeting.'), FB_POST] },
+  { id: 'fb_add', name: 'Add a friend', kw: ['add a friend', 'add friend', 'add someone', 'friend someone', 'send a friend request', 'new friend'],
+    steps: [...FB_SEARCH, look('Look at the photo. Is it really them? Press Next when you are sure.'), click(['Add friend', 'Add friend*'], 'Click Add friend next to the right person.', { single: true, many: 'There is more than one person. Click Add friend next to the right one.' })] },
+  { id: 'fb_accept', name: 'Accept a friend request', kw: ['accept a friend request', 'friend request', 'friend requests', 'accept friend', 'confirm friend', 'someone added me'],
+    steps: [click(['Friends', 'Friends*'], 'Click Friends.'), look('Find a person you really know. If you do not know them, leave it. Press Next.'), click(['Confirm', 'Confirm*'], 'Click Confirm next to that person.', { single: true, many: 'Only click Confirm next to the person you know.' })] },
+  { id: 'fb_pic', name: 'Change my profile picture', kw: ['profile picture', 'change my profile picture', 'profile photo', 'change my picture on facebook', 'new profile picture', 'dp'],
+    steps: [...FB_ME, click(['Update profile picture*', 'Profile picture actions*'], 'Click the small camera on your photo.', { icon: true }), click(['Choose profile picture*'], 'If you see Choose profile picture, click it.', { optional: true, next: true }),
+      click(['Upload photo', 'Upload photo*'], 'Click Upload photo to use a picture from your Mac.'), OPEN_PHOTO, click(['Save'], 'Click Save.')] },
+  { id: 'fb_delete', name: 'Delete my post', kw: ['delete my post', 'delete a post', 'delete post on facebook', 'remove my post', 'delete post', 'take down my post', 'erase my post'],
+    steps: [...FB_ME, look('Slide two fingers up to find your post. Then press Next.'), click(['Actions for this post*'], 'Click the three dots at the top right of your post.', { icon: true, single: true, many: 'Click the three dots on the post you want to delete.' }),
+      click(['Move to trash*', 'Move to bin*', 'Move to recycle bin*', 'Delete post*'], 'Click Move to trash.'), click(['Move', 'Delete'], 'Click Move to confirm.')] },
+];
+
+const PLAYER = ['YouTube Video Player'];
+const VIDEO = area('page', 'Click the video you want to watch.', { until: true });
+const OVER = hover(PLAYER, 'Move the pointer over the video. Buttons appear at the bottom.', 'up', { minW: 400 });
+const YT_MENU = { find: ['Guide'], say: 'Click the three lines at the top left first. Then the list opens.' };
+const YOUTUBE = [
+  { id: 'yt_find', name: 'Find a video', kw: ['want to watch a video', 'find music', 'find songs', 'find a video', 'search youtube', 'search for a video', 'look for a video', 'watch a video', 'youtube', 'watch youtube', 'find a song', 'watch something'],
+    steps: [type(['Search'], 'Click the Search box at the top and type what you want to watch.'), press('enter', 'Press Return on your keyboard.'), area('page', 'Click the video you want to watch.')], done: 'Enjoy your video!' },
+  { id: 'yt_pause', name: 'Pause and play', kw: ['pause', 'pause the video', 'pause and play', 'stop the video', 'play the video', 'pause video', 'pause youtube'],
+    steps: [VIDEO, click(PLAYER, 'Click the middle of the video to pause it.', { minW: 400 }), click(PLAYER, 'Click the middle again to play it.', { minW: 400 })] },
+  { id: 'yt_full', name: 'Make it full screen', kw: ['full screen', 'fullscreen', 'make the video bigger', 'video bigger', 'bigger video', 'whole screen', 'video too small', 'exit full screen'],
+    steps: [VIDEO, OVER, click(['Full screen*', 'Fullscreen*'], 'Click the square at the bottom right corner of the video.', { icon: true }), press('esc', 'The video fills the screen. To go back, press the Esc key at the top left of your keyboard.')] },
+  { id: 'yt_cc', name: 'Turn on captions', kw: ['captions', 'caption', 'subtitles', 'subtitle', 'words on the video', 'cc', 'read what they say', 'closed captions'],
+    steps: [VIDEO, OVER, click(['Subtitles/closed captions*', 'Subtitles*', 'Closed captions*', 'Captions*'], 'Click CC at the bottom of the video.', { icon: true })], done: 'Captions are on. Click CC again to turn them off.' },
+  { id: 'yt_loud', name: 'Make the video louder', kw: ['video louder', 'youtube too quiet', 'youtube quiet', 'youtube louder', 'youtube volume', 'video volume', 'video sound', 'video too quiet', 'cant hear the video', 'cannot hear the video', 'make the video louder'],
+    steps: [VIDEO, OVER, hover(['Mute*', 'Unmute*'], 'Move the pointer onto the speaker at the bottom of the video.', 'down'), act(onWeb('slide', ['Volume', 'Volume*'], 'Drag the small slider to the right to make it louder.', { icon: true }), 'slide', 'right')] },
+  { id: 'yt_back', name: 'Go back a little', kw: ['go back a little', 'rewind', 'rewind the video', 'go back in the video', 'replay the last part', 'missed what they said', 'back 5 seconds', 'go back a few seconds'],
+    steps: [VIDEO, press('left', 'Press the left arrow key. The video goes back 5 seconds.')], done: 'Press the left arrow key again to go back more.' },
+  { id: 'yt_slow', name: 'Slow the video down', kw: ['slow the video down', 'slow down the video', 'video too fast', 'talking too fast', 'playback speed', 'slower video', 'video slower', 'talk too fast', 'video speed'],
+    steps: [VIDEO, OVER, click(['Settings'], 'Click the gear at the bottom of the video.', { icon: true, near: 'low' }), click(['Playback speed', 'Playback speed*'], 'Click Playback speed.'), click(['0.75', '0.75*'], 'Click 0.75. If you see a slider, move it left to 0.75.')], done: 'The video is slower now. Pick Normal in the same place to change it back.' },
+  { id: 'yt_skip', name: 'Skip an ad', kw: ['skip an ad', 'skip ad', 'skip the ad', 'skip ads', 'advertisement', 'commercial', 'stop the ads', 'youtube ads'],
+    steps: [click(['Skip', 'Skip ad*'], 'Wait a few seconds. When Skip appears at the bottom right of the video, click it. Some ads cannot be skipped.', { quiet: true })] },
+  { id: 'yt_sub', name: 'Follow a channel', kw: ['follow a channel', 'subscribe', 'subscribe to a channel', 'follow channel', 'subscription', 'subscriptions', 'youtube channel'],
+    steps: [area('page', 'Open a video from that channel. Already open? Press Next.'), click(['Subscribe', 'Subscribe to*'], 'Click Subscribe below the video.'), click(['Subscriptions'], 'Click Subscriptions on the left to see its videos.', { alt: YT_MENU })] },
+  { id: 'yt_again', name: 'Watch a video again', kw: ['watch a video again', 'watch again', 'watch history', 'video i watched', 'videos i watched', 'last video', 'youtube history', 'watched before'],
+    steps: [click(['History'], 'Click History on the left.', { alt: YT_MENU }), area('page', 'Find the video and click it.')], done: 'Enjoy your video!' },
+  { id: 'yt_share', name: 'Send a video to someone', kw: ['share a video', 'send a video', 'send this video', 'share this video', 'share the video', 'send the video', 'video to my friend'],
+    steps: [VIDEO, click(['Share'], 'Click Share below the video.'), click(['Copy'], 'Click Copy.')], done: 'Copied! Now go to your message, and press Command and V to paste it.' },
+];
+
+const EMAIL = say => area('page', say || 'Click the email to open it. Already open? Press Next.');
+const TO = type(['To recipients', 'To recipients*', 'To'], 'Type the person\'s email in the To box.');
+const BODY = ['Message Body', 'Message Body*'];
+const GM_SEND = click(['Send', 'Send (*'], 'Check the name and the message. Then click the blue Send button.', { near: 'low' });
+const GM_NEW = [click(['Compose'], 'Click Compose at the top left.'), TO, type(['Subject'], 'Type a short title in the Subject box.'), type(BODY, 'Type your message in the big box.')];
+const GMAIL = [
+  { id: 'gm_read', name: 'Read an email', kw: ['read an email', 'read my email', 'check my email', 'open my email', 'read email', 'open an email', 'email', 'gmail', 'inbox', 'check email', 'read my mail'],
+    steps: [click(['Inbox', 'Inbox*'], 'Click Inbox on the left.'), EMAIL('Click the email you want to read.'), click(['Back to Inbox', 'Back to*'], 'When you finish reading, click the back arrow at the top.', { icon: true })] },
+  { id: 'gm_reply', name: 'Reply to an email', kw: ['reply to an email', 'reply email', 'answer an email', 'reply to email', 'write back', 'respond to an email', 'answer email'],
+    steps: [EMAIL(), click(['Reply'], 'Click Reply at the bottom.', { near: 'low' }), type(BODY, 'Type your answer.'), GM_SEND] },
+  { id: 'gm_new', name: 'Write a new email', kw: ['write an email', 'write a new email', 'send an email', 'send email', 'new email', 'compose', 'email my', 'email someone', 'make an email'],
+    steps: [...GM_NEW, GM_SEND] },
+  { id: 'gm_open', name: 'Open an attachment', kw: ['open an attachment', 'open attachment', 'attachment', 'see the file in my email', 'open the file in my email', 'view attachment'],
+    steps: [EMAIL(), click(['Preview attachment*'], 'Click the file at the bottom of the email.'), click(['Close', 'Back', 'Close*'], 'When you finish, click the back arrow at the top left.', { icon: true, quiet: true })] },
+  { id: 'gm_save', name: 'Save an attachment', kw: ['save a photo from an email', 'photo from an email', 'save the photo in my email', 'save an attachment', 'save attachment', 'download attachment', 'download an attachment', 'download the file in my email', 'save the file in my email', 'download the photo in my email'],
+    steps: [EMAIL(), hover(['Preview attachment*', 'Download attachment*'], 'Move the pointer over the file at the bottom of the email.', 'up', { icon: false }), click(['Download attachment*', 'Download*'], 'Click the download arrow on the file.', { icon: true })], done: 'Saved! You can find it in your Downloads folder.' },
+  { id: 'gm_photo', name: 'Attach a photo', kw: ['email a picture to my', 'picture by email', 'attach a photo', 'attach photo', 'attach a picture', 'attach a file', 'email a photo', 'email a picture', 'send a photo by email', 'photo in an email', 'paperclip'],
+    steps: [...GM_NEW, click(['Attach files*'], 'Click the paperclip at the bottom.', { icon: true }), OPEN_PHOTO, look('Wait until your photo has loaded. Then press Next.'), GM_SEND] },
+  { id: 'gm_find', name: 'Find an old email', kw: ['find an old email', 'find an email', 'search my email', 'old email', 'search email', 'look for an email', 'find email', 'lost email'],
+    steps: [type(['Search mail*', 'Search in mail*', 'Search in emails*'], 'Click Search mail at the top. Type a name or a word.'), press('enter', 'Press Return on your keyboard.'), area('page', 'Click the email you want.')] },
+  { id: 'gm_fwd', name: 'Forward an email', kw: ['forward an email', 'forward email', 'forward', 'send this email to someone', 'pass on an email'],
+    steps: [EMAIL(), click(['Forward'], 'Click Forward at the bottom.', { near: 'low' }), TO, GM_SEND] },
+  { id: 'gm_del', name: 'Delete an email', kw: ['delete an email', 'delete email', 'delete emails', 'remove an email', 'throw away an email', 'erase an email', 'delete my email'],
+    steps: [EMAIL('Click the email you want to delete.'), click(['Delete'], 'Click the trash can at the top.', { icon: true })], done: 'Deleted. You can still get it back from Trash for 30 days.' },
+  { id: 'gm_undel', name: 'Get back a deleted email', kw: ['get back a deleted email', 'deleted email', 'recover email', 'recover an email', 'restore an email', 'undelete', 'deleted an email by mistake', 'email trash', 'get back email'],
+    steps: [click(['Trash', 'Bin'], 'Click Trash on the left.', { alt: { find: ['More labels', 'More'], say: 'Click More on the left first. Then Trash appears.' } }), EMAIL('Click the email you want back.'), click(['Move to', 'Move to*'], 'Click the folder button at the top.', { icon: true }), click(['Inbox'], 'Click Inbox in the small list.', { near: 'middle' })], done: 'Your email is back in your Inbox.' },
+];
+const WEB = [];
+Object.entries({ messenger: MESSENGER, facebook: FACEBOOK, youtube: YOUTUBE, gmail: GMAIL }).forEach(([site, list]) => list.forEach(g => { g.group = g.site = site; WEB.push(g); }));
+
+GUIDES.push(...SECURITY, ...VIBE, ...WEB);
 
 /* ---------- "Is this a scam?" (simple warning signs, explained in plain words) ---------- */
 const SCAM_SIGNS = [
@@ -229,4 +399,4 @@ function screenCheck(text) {
   return { reasons, key: best.join(','), say: `Careful. What is on your screen looks like a scam. ${reasons.join(' ')} Do not click, reply, or share any code.` };
 }
 
-module.exports = { GUIDES, match, command, norm, scamCheck, screenCheck, SCAM_TRIGGER };
+module.exports = { GUIDES, SITES, openSite, match, command, norm, scamCheck, screenCheck, SCAM_TRIGGER };

@@ -21,7 +21,7 @@ object Engine {
     val consent = listOf("ShowMe needs the phone's <b>Accessibility</b> permission. It uses it to:",
         "• read the <b>names and places of buttons</b> on the screen you are learning. This can include names and messages that are showing.",
         "• notice when you have tapped or typed, so it can show the next step.",
-        "<b>It only does this while a guide is running, and only in Settings, Messenger and YouTube.</b> Nothing is saved or sent. ShowMe has no internet access, and it never taps for you.")
+        "<b>It only does this while a guide is running, and only in Settings, Messenger, Facebook, YouTube and Gmail.</b> Nothing is saved or sent. ShowMe has no internet access, and it never taps for you.")
     val turnOn = listOf("Tap the yellow button below.", "Find <b>ShowMe</b>. It may be under <b>Installed apps</b> or <b>Downloaded apps</b>.", "Turn it on and tap <b>Allow</b>.", "Come back here.")
     const val turnOnButton = "Open Accessibility settings"
     fun settings(c: Context) = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)

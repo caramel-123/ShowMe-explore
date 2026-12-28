@@ -11,6 +11,6 @@ const cases = {
 let fail = 0;
 for (const [t, want] of Object.entries(cases)) { const g = match(t); const got = g ? g.id : null; if (got !== want) { fail++; console.log('FAIL', JSON.stringify(t), 'got', got, 'want', want); } }
 assert.strictEqual(command('next'), 'next'); assert.strictEqual(command('say again'), 'again'); assert.strictEqual(command('stop'), 'stop');
-for (const g of GUIDES) { assert(g.steps.length >= 1, g.id); for (const s of g.steps) assert(s.say && (s.find.length || s.app === 'info'), g.id); }
+for (const g of GUIDES) { assert(g.steps.length >= 1, g.id); for (const s of g.steps) assert(s.say && (s.find.length || s.app === 'info' || s.web), g.id); }
 console.log(`${Object.keys(cases).length - fail}/${Object.keys(cases).length} phrases matched, ${GUIDES.length} guides`);
 process.exit(fail ? 1 : 0);

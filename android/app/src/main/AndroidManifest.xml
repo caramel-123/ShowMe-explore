@@ -4,6 +4,8 @@
     <queries>
         <package android:name="com.facebook.orca" />
         <package android:name="com.google.android.youtube" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.google.android.gm" />
         <package android:name="com.showme.practicechat" />
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>

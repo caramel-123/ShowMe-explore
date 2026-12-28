@@ -1,10 +1,10 @@
 // ShowMe desktop (macOS): a see-through overlay that puts a glowing circle on the real button,
 // a small floating ShowMe panel, voice in (Whisper, runs on the laptop) and voice out (macOS "say").
-const { app, BrowserWindow, screen, ipcMain, shell, systemPreferences, globalShortcut, Tray, nativeImage, Menu, clipboard } = require('electron');
+const { app, BrowserWindow, screen, ipcMain, shell, systemPreferences, globalShortcut, Tray, nativeImage, Menu, clipboard, nativeTheme } = require('electron');
 const { execFile, execFileSync, spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
-const { GUIDES, match, command, scamCheck, screenCheck, SCAM_TRIGGER } = require('./guides');
+const { GUIDES, SITES, openSite, match, command, scamCheck, screenCheck, SCAM_TRIGGER } = require('./guides');
 
 const SETTINGS_ID = 'com.apple.systempreferences';
 const DOCK_ID = 'com.apple.dock';
@@ -94,7 +94,9 @@ function showChip(rect, text) {
 ipcMain.on('chip-size', (_e, w, h) => { if (chip && !chip.isDestroyed()) { const b = chip.getBounds(); chip.setBounds({ x: b.x, y: b.y, width: Math.min(240, w), height: h }); } });
 ipcMain.on('chip-copy', () => { const s = guide && guide.steps[step]; const t = s && (s.prompt || s.copy); if (t) clipboard.writeText(t); });
 
+let cardNow = null;
 function showCard(t) {
+  cardNow = t;
   if (!card || card.isDestroyed()) return;
   if (!t) { card.hide(); return; }
   card.webContents.send('card', t);
@@ -322,8 +324,17 @@ function pick(res, s) {
   list.sort((a, b) => (a.i - b.i) || ((b.exact ? 1 : 0) - (a.exact ? 1 : 0)) || (a.y - b.y));
   const m = list[0];
   const r = (s.ctrl && m.ctrl) ? m.ctrl : m; // circle the slider/switch itself when we found one
-  return { x: r.x, y: r.y, w: r.w, h: r.h };
+  return { x: r.x, y: r.y, w: r.w, h: r.h, ctrl: r !== m, frac: r !== m ? r.frac : undefined, val: r !== m ? r.val : undefined }; // frac: where a slider's knob is now (0 to 1)
 }
+// The button is on this page but scrolled out of view: which way do the fingers go to bring it back?
+function outOfView(res, s) {
+  const w = res && res.window; if (!w || !w.w || s.app !== 'settings' || !res.matches) return null;
+  const split = w.x + Math.min(280, w.w * 0.36), left = s.area === 'side';
+  const m = res.matches.filter(m => m.exact && (m.x + m.w / 2 < split) === left).sort((a, b) => a.i - b.i)[0]; if (!m) return null;
+  const cy = m.y + m.h / 2;
+  return cy >= w.y + w.h ? 'up' : cy <= w.y + 30 ? 'down' : null;
+}
+function scrollArea(w, s) { const split = Math.min(280, w.w * 0.36); return s.area === 'side' ? { x: w.x, y: w.y + 60, w: split, h: w.h - 80 } : { x: w.x + split, y: w.y + 60, w: w.w - split, h: w.h - 80 }; }
 
 const namesOf = s => s.find.map(n => (s.ctrl ? '@' : '') + n);
 async function locate(s) {
@@ -395,7 +406,11 @@ function openSettings() {
 }
 
 /* ---------- guide flow ---------- */
-function startGuide(g) {
+function startGuide(g, asked) {
+  if (g.site && !g.ready) { startSiteGuide(g, asked); return; } // website guides first check which page is open
+  // "too loud" needs the slider to go the other way than "louder"
+  if (asked) g = { ...g, steps: g.steps.map(s => { const o = s.act && s.act.other; return o && o.when.test(asked) ? { ...s, say: o.say, act: { ...s.act, dir: o.dir } } : s; }) };
+  resetWatch();
   if (alertOn) { alertOn = false; clearTimeout(alertTimer); toPanel('alert', false); toOverlays('scam', []); }
   guide = g; step = 0; misses = 0; openedSettings = false; lastTarget = null; found = false; sig = null; fsig = null; pre1 = null;
   const n = g.steps.length;
@@ -405,7 +420,55 @@ function startGuide(g) {
   sayLater(g.steps[0].say);
 }
 
+// The guide is finished: say so, with a green tick for a few seconds.
+function finish(msg) {
+  stopGuide(msg);
+  const done = { title: 'Finished', level: 'ok', say: msg };
+  showCard(done);
+  setTimeout(() => { if (!guide && cardNow === done) showCard(null); }, 6000);
+}
+
+/* ---------- did you finish this step? ---------- */
+let watch = {}; // how the control looked when the step began, and how it looks now
+function resetWatch() { clearTimeout(slidDone); dragFrom0 = null; infoDrag = null; settleUntil = 0; watch = {}; }
+const isSlide = s => !!(s.act && s.act.kind === 'slide');
+const canWatch = s => !!(s.goal || (isSlide(s) && s.app !== 'info'));
+// null = cannot tell, false = not yet, true = finished
+function goalReached(s, rect) {
+  const g = s.goal; if (!g) return null;
+  if (g.dark) return !!nativeTheme.shouldUseDarkColors;
+  const v = rect && rect.val; if (v === undefined || v === null || v === '') return null;
+  if (g.on) return /^(1|true|on)$/i.test(String(v).trim());
+  return typeof v === 'string' ? g.is.test(v) : null;
+}
+// Looks at the control now. Returns { done, msg } when finished, or { note } to show extra help.
+function checkDone(s, rect) {
+  const first = watch.s !== s; if (first) watch = { s, letGo: watch.letGo };
+  if (s.goal) {
+    const r = goalReached(s, rect); watch.known = r !== null;
+    if (r) return { done: true, msg: first ? s.goal.already || 'This is already set. You are all set!' : s.goal.say };
+    return {};
+  }
+  if (!isSlide(s) || s.app === 'info') return {};
+  const let_go = watch.letGo; watch.letGo = false;
+  const f = rect && rect.frac;
+  if (typeof f !== 'number') return let_go ? { done: true } : {}; // the slider does not say where it is: moving it is enough
+  const up = s.act.dir === 'right' || s.act.dir === 'up', prev = watch.prev; watch.prev = f;
+  if (watch.start === undefined) {
+    watch.start = f;
+    if (up ? f >= 0.98 : f <= 0.02) return { done: true, msg: `The slider is already all the way to the ${s.act.dir}. You are all set!` };
+    return let_go ? { done: true } : {};
+  }
+  const moved = (f - watch.start) * (up ? 1 : -1);
+  // After you let go, a small move counts. Otherwise (arrow keys, volume keys) wait until it moved clearly and stopped,
+  // because the Mac also changes the brightness a little by itself.
+  if (let_go ? moved >= 0.02 : moved >= 0.1 && prev === f) return { done: true };
+  if (moved <= -0.02 && let_go) return { note: `That went the other way. Hold the round knob and drag it to the ${s.act.dir}.` };
+  return {};
+}
+
 function stopGuide(msg) {
+  resetWatch();
   pendingSay = null; clearTimeout(sayTimer);
   guide = null; step = 0;
   toOverlays('target', null);
@@ -416,17 +479,23 @@ function stopGuide(msg) {
   if (msg) { toPanel('status', msg); say(msg); }
 }
 
-let lastTarget = null;
-function pushStep(extra, rect) {
+let lastTarget = null, lastAct = null;
+// act: a hint for this moment only (scroll, move the pointer); otherwise the step's own act is used.
+function pushStep(extra, rect, act) {
   if (!guide) return;
   const info = { name: guide.name, step, total: guide.steps.length, say: guide.steps[step].say, extra: extra || '' };
   toPanel('guide', info);
-  if (rect !== undefined) lastTarget = rect;
+  if (rect !== undefined) { lastTarget = rect; lastAct = act || null; }
   if (rect && pendingSay) flushSay();
   if (rect && process.env.SHOWME_DEBUG && shownAt) console.log('[showme] circle shown', Date.now() - shownAt, 'ms after the step began');
   // The numbered circle + instruction always show on screen; the circle sits on the real button when we find it.
   const cur = guide.steps[step];
   const t = { rect: lastTarget, num: step + 1, say: info.say, extra: info.extra, total: info.total, prompt: cur.prompt || '', manual: cur.app === 'info' };
+  // Last step, and ShowMe cannot see by itself that you are finished: offer a Done button.
+  if (step === guide.steps.length - 1 && !(canWatch(cur) && watch.known !== false)) t.manual = true;
+  if (cur.web) t.manual = webManual(cur);
+  const how = lastAct || (offTrack ? null : cur.act);
+  if (how) t.act = { kind: how.kind, dir: how.dir, label: how.label, ctrl: !!(lastTarget && lastTarget.ctrl), frac: lastTarget ? lastTarget.frac : undefined };
   toOverlays('target', t);
   showCard(t);
   showChip(offTrack ? null : t.rect, cur.prompt || cur.copy || '');
@@ -440,8 +509,9 @@ async function probeFocus(s) { const r = await find(bundleOf(s), ['_'], 'probe')
 let fsig = null, pre1 = null, shownAt = 0; // how the field looked when the circle appeared (for click-to-continue steps)
 
 function advance(rect) {
-  shownAt = Date.now(); step += 1; misses = 0; offTrack = false; lastTarget = rect || null; found = !!rect; sig = null; fsig = null; pre1 = null; lastFull = Date.now();
-  if (step >= guide.steps.length) { stopGuide('All done. You did it!'); return; }
+  shownAt = Date.now(); step += 1; misses = 0; offTrack = false; lastTarget = rect || null; lastAct = null; resetWatch(); found = !!rect; sig = null; fsig = null; pre1 = null; lastFull = Date.now();
+  if (step >= guide.steps.length) { finish(guide.done || 'All done. You did it!'); return; }
+  if (guide.steps[step].web || canWatch(guide.steps[step])) lastFull = 0; // see right away if it is already set
   pushStep('', lastTarget);
   sayLater(guide.steps[step].say);
 }
@@ -456,16 +526,17 @@ function hiddenDock(rect) {
   if (rect) { const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2; if (cx > b.x && cx < b.x + b.width - 2 && cy > b.y && cy < b.y + b.height - 2) return null; } // it is out
   else if (a.x > b.x || a.width < b.width || a.y + a.height < b.y + b.height) return null; // always showing
   if (!dockEdge) { try { dockEdge = String(execFileSync('defaults', ['read', 'com.apple.dock', 'orientation'], { stdio: ['ignore', 'pipe', 'ignore'] })).trim(); } catch (e) { dockEdge = 'bottom'; } }
-  if (dockEdge === 'left') return { side: 'left edge', rect: { x: b.x + 2, y: b.y + b.height / 2 - 200, w: 12, h: 400 } };
-  if (dockEdge === 'right') return { side: 'right edge', rect: { x: b.x + b.width - 14, y: b.y + b.height / 2 - 200, w: 12, h: 400 } };
-  return { side: 'bottom', rect: { x: b.x + b.width / 2 - 220, y: b.y + b.height - 16, w: 440, h: 10 } };
+  if (dockEdge === 'left') return { side: 'left edge', dir: 'left', rect: { x: b.x + 2, y: b.y + b.height / 2 - 200, w: 12, h: 400 } };
+  if (dockEdge === 'right') return { side: 'right edge', dir: 'right', rect: { x: b.x + b.width - 14, y: b.y + b.height / 2 - 200, w: 12, h: 400 } };
+  return { side: 'bottom', dir: 'down', rect: { x: b.x + b.width / 2 - 220, y: b.y + b.height - 16, w: 440, h: 10 } };
 }
 
 async function tick() {
-  if (!guide || ticking) return;
+  if (!guide || ticking || dragFrom0 || Date.now() < settleUntil) return; // do not disturb while you drag
   ticking = true;
   try {
     if (guide.steps[step].app !== 'info' && !canSee()) { found = false; if (misses++ % 25 === 0) pushStep(NO_PERMISSION, null); toPanel('setup', 'accessibility'); return; }
+    if (guide.steps[step].web) { await webTick(guide.steps[step]); return; }
     const s = guide.steps[step], nx0 = guide.steps[step + 1], nx = nx0 && nx0.app !== 'info' && !((s.prompt || s.waitNext) && !s.auto) ? nx0 : undefined; // steps where you type or paste wait for Next
     if (s.app === 'info') { if (!lastTarget && misses === 0) { misses = 1; pushStep('', null); } return; } // nothing to point at
     // Click-to-continue: as soon as you click the circled field, paste into it, or press Send, go to the next circle.
@@ -496,7 +567,7 @@ async function tick() {
     }
     // Fast path: the circle is already showing. Just do a quick check whether the page changed (you clicked),
     // and only then search for the next button. A full re-check still runs every few seconds.
-    if (found && !nx && Date.now() - lastFull < 6000) return; // circle is showing and we wait for Next: re-check now and then
+    if (found && !nx && Date.now() - lastFull < (canWatch(s) ? 2500 : 6000)) return; // circle is showing and we wait for Next: re-check now and then
     if (found && nx && Date.now() - lastFull < 2500) {
       const p = await probe(nx);
       if (!guide || guide.steps[step] !== s) return;
@@ -513,6 +584,7 @@ async function tick() {
     const both = await locateBoth(s, nx);
     lastFull = Date.now();
     if (!guide || guide.steps[step] !== s) return; // the guide changed while we were looking
+    if (dragFrom0 || Date.now() < settleUntil) { lastFull = 0; return; } // you started dragging meanwhile: look again after
     const cur = both.cur;
     // ShowMe never clicks or opens anything itself. If Settings is closed, it just tells you to open it.
     if (s.app === 'browser' && cur.res.error === 'not_running') { pushStep('First open Safari or Chrome from your Dock.', null); return; }
@@ -528,7 +600,7 @@ async function tick() {
     if (nx && both.next && both.next.rect) { advance(both.next.rect); tick0(); return; }
     if (s.app === 'dock') {
       const h = hiddenDock(cur.rect);
-      if (h) { found = false; offTrack = false; pushStep(`Your Dock is hidden. Move the pointer to the ${h.side} of the screen and it slides out. Then click it.`, h.rect); return; }
+      if (h) { found = false; offTrack = false; pushStep(`Your Dock is hidden. Move the pointer to the ${h.side} of the screen and it slides out. Then click it.`, h.rect, { kind: 'move', dir: h.dir }); return; }
     }
     // Address bar not reported by the browser: circle the top middle of the browser window, where it always is.
     if (!cur.rect && s.fallbackTop && cur.res.ok && cur.res.window && cur.res.window.w > 200) {
@@ -536,26 +608,29 @@ async function tick() {
       cur.rect = { x: w.x + w.w * 0.22, y: w.y + (cur.res.matches && cur.res.matches.length ? 8 : 44), w: w.w * 0.56, h: 30 };
     }
     if (cur.rect && (s.app === 'settings' || s.app === 'browser')) {
-      // Is another app's window lying on top of the button? Then first show how to tuck that window away.
+      // Is another app's window lying on top of the button? Then wait with the dot.
       const f = await find('--front', ['_']);
       if (!guide || guide.steps[step] !== s) return;
       const mine = s.app === 'settings' ? f.bid === SETTINGS_ID : BROWSER_IDS.test(f.bid || '');
       const own = /electron|showme/i.test((f.bid || '') + ' ' + (f.name || ''));
       const c = cur.rect, cx = c.x + c.w / 2, cy = c.y + c.h / 2, w = f.win;
       if (f.ok && !mine && !own && w && cx >= w.x && cx <= w.x + w.w && cy >= w.y && cy <= w.y + w.h) {
-        found = false; offTrack = true;
-        const where = s.app === 'settings' ? 'System Settings' : 'your browser';
-        pushStep(`${f.name || 'Another window'} is covering ${where}. Click the yellow button at its top left to tuck it away.`,
-          f.min || { x: w.x + 8, y: w.y + 4, w: 60, h: 22 });
+        found = false; offTrack = false; pushStep('', null); // keep the dot off the other window; it comes back when the button can be seen
         return;
       }
     }
     if (cur.rect) {
+      const d = checkDone(s, cur.rect);
+      if (d.done) { console.log('[showme] finished:', s.find[0]); if (nx0) advance(null); else finish(d.msg || 'All done. You did it!'); return; }
+      if (d.note) { found = true; sig = pre; offTrack = false; pushStep(d.note, cur.rect); say(d.note); return; }
       misses = 0; if (!found) fsig = null; found = true; sig = pre; offTrack = false;
       pushStep('', cur.rect);
     } else {
       found = false;
       misses += 1;
+      // It is on this page, just scrolled out of view: show the two-finger swipe.
+      const far = outOfView(cur.res, s);
+      if (far) { offTrack = false; pushStep(`You need to scroll to see it. Slide two fingers ${far} on the trackpad, or turn the mouse wheel ${far === 'up' ? 'down' : 'up'}.`, scrollArea(cur.res.window, s), { kind: 'swipe', dir: far }); return; }
       // You went somewhere else (tapped another thing or went back): circle the Back button so you can return.
       if (misses >= 2 && (s.app === 'settings' || s.app === 'browser') && cur.res.ok) {
         const b = await locate({ app: s.app, find: BACK_NAMES, back: true });
@@ -570,6 +645,168 @@ async function tick() {
   } finally { ticking = false; }
 }
 const tick0 = () => setTimeout(tick, 50);
+
+/* ---------- guides inside websites (Messenger, Facebook, YouTube, Gmail) ----------
+   Web pages change a lot, so these steps have their own rules (step.web, written in guides.js):
+   go: 'click' the button, 'type' in a box, press 'enter' / 'esc' / 'left', 'hover' over something, 'slide' a slider,
+       click somewhere in an 'area' of the page, 'look' at something and press Next, or bring the browser to the 'front'.
+   When ShowMe cannot find a button, the card gets a Next button, so nobody gets stuck. ShowMe never clicks or sends anything. */
+let wb = {}, siteAsk = 0; // wb: what we know about the web step you are on
+const webNow = s => (wb.s === s ? wb : (wb = { s }));
+const inside = (x, y, r, pad = 0) => !!r && x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
+const webLook = q => find('--web', [JSON.stringify(q)]);
+const isOwn = r => /electron|showme/i.test((r.frontBid || '') + ' ' + (r.frontName || ''));
+function webManual(s) {
+  if (['type', 'area', 'look'].includes(s.web.go) || s.web.next || step === guide.steps.length - 1) return true;
+  return s.web.go !== 'front' && (misses >= 3 || !hookOn); // cannot find it, or cannot notice your clicks
+}
+// Is this website already open in the browser window you see?
+function siteIsOpen(site, r) {
+  if (!r || !r.ok) return false;
+  const bar = (r.matches || []).find(m => typeof m.val === 'string'), url = bar ? bar.val.trim() : '', title = r.title || '';
+  if (site.notUrl && site.notUrl.test(url) || site.notTitle && site.notTitle.test(title)) return false;
+  if (/^\S+\.\S+$/.test(url) && !(site.byTitle && site.byTitle.test(url))) return site.url.test(url);
+  return site.title.test(title);
+}
+const barLook = () => webLook({ groups: [{ n: openSite.BAR, text: true, top: true }], need: [0], quick: true });
+async function startSiteGuide(g, asked) {
+  const me = ++siteAsk;
+  if (guide) stopGuide();
+  const r = canSee() ? await barLook() : null;
+  if (me !== siteAsk || guide) return; // you asked for something else meanwhile
+  const open = r && r.ok && r.window && (r.front || isOwn(r)), first = openSite(SITES[g.site]);
+  startGuide({ ...g, ready: true, steps: open ? (siteIsOpen(SITES[g.site], r) ? g.steps : first.slice(1).concat(g.steps)) : first.concat(g.steps), own: g.steps }, asked);
+}
+// Go to the next step (or skip one when you already did it).
+function webGo(n = 1) {
+  if (!guide) return;
+  const s = guide.steps[step], to = guide.steps[step + n], w = webNow(s);
+  let r = null;
+  if (to && to.web && n === 1 && to.find.length) r = String(to.find) === String(s.find) ? lastTarget : w.nextRect || null;
+  step += n - 1; advance(r); tick0();
+}
+const webSoon = (s, n, ms = 0) => setTimeout(() => { if (guide && guide.steps[step] === s) webGo(n); }, ms);
+const BUTTONISH = /Button|Link|MenuItem|CheckBox|Tab|Slider|Text(Area|Field)|ComboBox/;
+// All the places this step's button can be seen, best one first.
+function webList(ms, s, win) {
+  const o = s.web, c = screen.getCursorScreenPoint(), mid = m => [m.x + m.w / 2, m.y + m.h / 2];
+  const far = m => { const [x, y] = mid(m); return o.near === 'cursor' ? Math.hypot(x - c.x, y - c.y) : o.near === 'low' ? -y : o.near === 'middle' && win ? Math.hypot(x - win.x - win.w / 2, y - win.y - win.h / 2) : y; };
+  const list = ms.filter(m => !(o.minW && m.w < o.minW)).sort((a, b) => ((b.exact ? 1 : 0) - (a.exact ? 1 : 0)) || (BUTTONISH.test(b.role) - BUTTONISH.test(a.role)) || (a.i - b.i) || (far(a) - far(b)));
+  return list.filter((m, k) => !list.slice(0, k).some(p => inside(...mid(m), p) || inside(...mid(p), m))); // a button and the words on it are one thing
+}
+const asRect = m => ({ x: m.x, y: m.y, w: m.w, h: m.h, frac: m.frac, ctrl: m.frac !== undefined });
+// Words on the page, read like a picture: much faster than asking the browser, but only for buttons with words on them.
+async function webOcr(s) {
+  const o = await readPictures(null);
+  if (!o || !o.ok || !o.lines || !BROWSER_IDS.test(o.bid || '')) return [];
+  const tidy = x => String(x).toLowerCase().replace(/[‘’]/g, "'").replace(/[.…]+$/, '').trim(), out = [];
+  o.lines.filter(l => !onOwnWindow(l) && (!o.win || l.y > o.win.y + 75)).forEach(l => s.find.forEach((n, i) => {
+    const want = tidy(n.replace(/\*$/, '')), t = tidy(l.t);
+    if (t === want || (/\*$/.test(n) && want.length > 7 && t.startsWith(want))) out.push({ i, exact: t === want, role: '', x: l.x, y: l.y, w: l.w, h: l.h });
+  }));
+  return out;
+}
+const WEB_HELP = 'I can\'t see this button yet. If the website asks you to sign in, do that first. You can also do this step yourself, then press Next.';
+async function webTick(s) {
+  const o = s.web, w = webNow(s), same = () => guide && guide.steps[step] === s, nx = guide.steps[step + 1];
+  if (o.go === 'front') { await frontTick(s); return; }
+  if (o.go === 'hover' && found && lastTarget) {
+    const c = screen.getCursorScreenPoint();
+    if (!inside(c.x, c.y, lastTarget)) w.over = 0; else if (!w.over) w.over = Date.now(); else if (Date.now() - w.over > 250) { webGo(); return; }
+  }
+  if (o.go === 'type' && w.typed && Date.now() - w.typed > 4000) { webGo(); return; } // you stopped typing
+  if (Date.now() - lastFull < (found ? 3000 : s.find.length || o.until ? 700 : 2500)) return;
+  const nextFind = nx && nx.web && nx.find.length ? nx : null, wantNext = nextFind && (o.until || o.optional || w.typed || misses > 0 || !w.looked);
+  const groups = [{ n: s.find, text: o.text, top: o.top }, { n: o.alt ? o.alt.find : [] }, { n: nextFind ? nextFind.find : [], text: nextFind && nextFind.web.text, top: nextFind && nextFind.web.top }];
+  const need = o.until || o.optional || w.typed ? (s.find.length ? [0, 2] : [2]) : s.find.length ? [0] : [];
+  if (!wantNext) { groups[2].n = []; if (need.includes(2)) need.splice(need.indexOf(2), 1); }
+  const ax = webLook({ groups: groups.some(g => g.n.length) ? groups : [], need });
+  // Show the dot early if the words can be read from the picture; the browser's own answer replaces it.
+  let quick = null, answered = false;
+  const pic = s.find.length && !o.text && !o.icon && !o.single && !o.minW ? webOcr(s).catch(() => []).then(l => {
+    const best = webList(l, s, w.win); if (!best.length) return; quick = best;
+    if (answered || !same() || found) return;
+    w.rects = best; misses = 0; found = true; pushStep('', asRect(best[0]));
+  }) : null;
+  const r = await ax; answered = true;
+  if (!same()) return;
+  lastFull = Date.now();
+  if (r.error === 'not_running') { found = false; pushStep('First open Safari or Chrome from your Dock.', null); return; }
+  if (r.error === 'not_trusted' || r.error === 'no_automation') { found = false; pushStep('', null); toPanel('setup', r.error === 'not_trusted' ? 'accessibility' : 'automation'); return; }
+  if (r.error === 'not_mac') { toPanel('setup', 'mac'); return; }
+  toPanel('setup', null);
+  if (r.ok && !r.front && !isOwn(r)) { found = false; w.rects = null; w.win = null; pushStep('', null); return; } // you are in another app: wait
+  const all = r.matches || [], of = g => all.filter(m => m.g === g);
+  if (r.window) w.win = r.window;
+  let list = webList(of(0).filter(m => !m.out), s, r.window);
+  if (!list.length && pic) { await Promise.race([pic, new Promise(res => setTimeout(res, 1500))]); if (!same()) return; if (quick) list = quick; }
+  const next = nextFind ? webList(of(2).filter(m => !m.out), nextFind, r.window) : [];
+  const first = !w.looked; w.looked = true; if (first) w.early = next.length > 0; // was the next button there from the start?
+  w.nextRect = next.length && !nextFind.web.single ? asRect(next[0]) : null;
+  if (next.length && (o.until || (!list.length && (o.optional || (o.go === 'click' && !w.early && !first))))) { webGo(); return; }
+  w.rects = list.length ? list : null;
+  if (!list.length && o.top && r.window && r.window.w > 200) list = w.rects = [{ x: r.window.x + r.window.w * 0.22, y: r.window.y + 44, w: r.window.w * 0.56, h: 30 }]; // the address bar is always there
+  if (list.length) {
+    misses = 0; found = true;
+    if (o.single && list.length > 1) { pushStep(o.many || '', null); return; } // several people or posts: you choose, any of them counts
+    const rect = asRect(list[0]);
+    if (isSlide(s)) { const d = checkDone(s, rect); if (d.done) { webGo(); return; } if (d.note) { pushStep(d.note, rect); say(d.note); return; } }
+    pushStep('', rect); return;
+  }
+  found = false; misses += 1;
+  if (!s.find.length) { pushStep('', null); return; }
+  const alt = webList(of(1).filter(m => !m.out), { web: {} }, r.window)[0];
+  if (alt) { pushStep(o.alt.say, asRect(alt)); return; }
+  const off = of(0).filter(m => m.out && !(o.minW && m.w < o.minW) && r.window && m.y < r.window.y + r.window.h + 8000 && m.y > r.window.y - 8000).sort((a, b) => Math.abs(a.y) - Math.abs(b.y))[0];
+  if (off && !o.icon) { const u = off.out === 'up', v = r.window; pushStep(`You need to scroll to see it. Slide two fingers ${off.out} on the trackpad, or turn the mouse wheel ${u ? 'down' : 'up'}.`, { x: v.x + v.w * 0.25, y: v.y + 90, w: v.w * 0.5, h: v.h - 120 }, { kind: 'swipe', dir: off.out }); return; }
+  if (misses === 3 && !o.quiet && !o.optional) console.log('[showme] not found on the web page:', guide.id, 'step', step + 1, s.find.join(' | '));
+  pushStep(misses >= 3 && !o.quiet && !o.optional ? WEB_HELP : '', null);
+}
+// Step "open the browser": done as soon as Safari or Chrome is the app in front.
+async function frontTick(s) {
+  if (Date.now() - lastFull < 500) return;
+  const same = () => guide && guide.steps[step] === s, r = await barLook();
+  if (!same()) return;
+  lastFull = Date.now();
+  if (r.error === 'not_trusted' || r.error === 'no_automation') { pushStep('', null); toPanel('setup', r.error === 'not_trusted' ? 'accessibility' : 'automation'); return; }
+  toPanel('setup', null);
+  if (r.ok && r.front) {
+    if (!r.window) { pushStep('Hold Command and press N to open a window.', null); return; }
+    if (siteIsOpen(SITES[guide.site], r)) guide = { ...guide, steps: [s, ...guide.own] }; // the website is already there
+    webGo(); return;
+  }
+  const res = await find(DOCK_ID, s.find); if (!same()) return;
+  const rect = pick(res, s), h = hiddenDock(rect);
+  if (h) { found = false; pushStep(`Your Dock is hidden. Move the pointer to the ${h.side} of the screen and it slides out. Then click it.`, h.rect, { kind: 'move', dir: h.dir }); return; }
+  found = !!rect; misses = rect ? 0 : misses + 1;
+  pushStep(!rect && misses >= 4 ? 'Can\'t find it in the Dock? Open Safari or Chrome any way you like, and I will carry on.' : '', rect);
+}
+const AREA = { left: [0, 0.42], right: [0.5, 1], page: [0.14, 1] };
+function webClick(x, y) {
+  const s = guide.steps[step], w = webNow(s), go = s.web.go, nx = guide.steps[step + 1];
+  if (onShowMe(x, y) || onOwnWindow({ x, y, w: 0, h: 0 })) return;
+  if (go === 'click') { if (found && !offTrack && (w.rects || [lastTarget]).some(r => inside(x, y, r, 10))) webSoon(s, 1); return; }
+  if (go === 'area') { const a = AREA[s.web.area], v = w.win; if (v && x > v.x + v.w * a[0] && x < v.x + v.w * a[1] && y > v.y + 80 && y < v.y + v.h) webSoon(s, 1, 300); return; }
+  if (go === 'type' && w.typed && w.nextRect && inside(x, y, w.nextRect, 6)) webSoon(s, nx.web.go === 'click' ? 2 : 1); // already on to the next thing
+}
+function webKey(e, K) {
+  if (panel && !panel.isDestroyed() && panel.isFocused()) return; // typing to ShowMe itself
+  const s = guide.steps[step], w = webNow(s), go = s.web.go, nx = guide.steps[step + 1], enter = e.keycode === K.Enter || e.keycode === K.NumpadEnter;
+  if (go === 'enter' && enter) webSoon(s, 1);
+  else if (go === 'esc' && e.keycode === K.Escape) webSoon(s, 1);
+  else if (go === 'left' && e.keycode === K.ArrowLeft) webSoon(s, 1);
+  else if (go === 'click' && s.web.enterToo && enter) webSoon(s, 1);
+  else if (go === 'type') {
+    if (enter) { if (w.typed && !e.shiftKey && nx && nx.web && (nx.web.go === 'enter' || nx.web.enterToo)) webSoon(s, 2); return; }
+    if ([K.Shift, K.ShiftRight, K.Ctrl, K.CtrlRight, K.Alt, K.AltRight, K.Meta, K.MetaRight, K.Tab, K.Escape].includes(e.keycode) || (e.metaKey && e.keycode !== K.V)) return;
+    if (!w.typed) lastFull = Math.min(lastFull, Date.now() - 2400); // start looking for the next button
+    w.typed = Date.now(); // only when you typed, never what you typed
+  }
+}
+function webScroll() { // the page moved, so the dot must look for its place again
+  const s = guide.steps[step]; if (!s.web || !found || !s.find.length || s.web.top || isSlide(s)) return;
+  found = false; wb.rects = null; lastFull = 0; settleUntil = Date.now() + 300; lastTarget = null; pushStep('', null);
+}
 
 /* ---------- instant reaction to your click or key press ---------- */
 // ShowMe only LISTENS for clicks and keys (it never clicks or types anything itself).
@@ -586,22 +823,50 @@ function moveOn() {
 function onShowMe(x, y) { // a click on ShowMe's own card or copy box does not count
   return [card, chip].some(w => { if (!w || w.isDestroyed() || !w.isVisible()) return false; const b = w.getBounds(); return x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height; });
 }
+// Slide steps: pressing the slider is only the start. The step is done when you let go after moving it.
+let dragFrom0 = null, slidDone = null, settleUntil = 0, infoDrag = null;
+// Look at the control again soon (after a click or after letting go of a slider).
+function lookAgain(ms) { settleUntil = Date.now() + ms; lastFull = 0; clearTimeout(slidDone); slidDone = setTimeout(tick, ms + 20); }
 let hookOn = false;
 function startHook() {
   if (hookOn || process.platform !== 'darwin') return;
   try {
     const { uIOhook, UiohookKey } = require('uiohook-napi');
+    uIOhook.on('wheel', () => { if (guide) webScroll(); });
     uIOhook.on('mousedown', e => {
+      if (guide) {
+        const s = guide.steps[step];
+        if (s.web && !isSlide(s)) { webClick(e.x, e.y); return; }
+        if (s.app === 'info' && isSlide(s) && !onShowMe(e.x, e.y)) { clearTimeout(slidDone); infoDrag = { x: e.x, y: e.y, step }; return; }
+        // Switches and menus: any click may have changed it, so look again instead of guessing.
+        if (s.goal && found && watch.known) { if (!onShowMe(e.x, e.y)) lookAgain(700); return; }
+      }
       if (!guide || !found || !lastTarget || offTrack) return;
       const s = guide.steps[step];
       if (s.app === 'info' || s.prompt || s.key) return; // paste and Enter steps move on with the keyboard instead
       if (onShowMe(e.x, e.y)) return;
       const r = lastTarget, pad = 14;
-      if (e.x >= r.x - pad && e.x <= r.x + r.w + pad && e.y >= r.y - pad && e.y <= r.y + r.h + pad) setTimeout(moveOn, 0);
+      if (e.x >= r.x - pad && e.x <= r.x + r.w + pad && e.y >= r.y - pad && e.y <= r.y + r.h + pad) {
+        if (isSlide(s)) { clearTimeout(slidDone); dragFrom0 = { x: e.x, y: e.y, step }; toOverlays('target', null); return; } // hide the hint while you drag
+        setTimeout(moveOn, 0);
+      }
+    });
+    uIOhook.on('mouseup', e => {
+      const k = infoDrag; infoDrag = null;
+      if (k && guide && step === k.step) { // a slider ShowMe cannot see: a drag the right way inside System Settings counts
+        const s = guide.steps[step], dx = e.x - k.x, dy = e.y - k.y, along = { right: dx, left: -dx, up: -dy, down: dy }[s.act.dir], side = Math.abs(s.act.dir === 'right' || s.act.dir === 'left' ? dy : dx);
+        if (along >= 12 && along > side) slidDone = setTimeout(async () => { const f = await find('--front', ['_']); if (guide && guide.steps[step] === s && !infoDrag && f.bid === SETTINGS_ID) advance(null); }, 1200);
+        return;
+      }
+      const d = dragFrom0; dragFrom0 = null;
+      if (!d || !guide || step !== d.step) return;
+      if (Math.hypot(e.x - d.x, e.y - d.y) >= 6) { watch.letGo = true; lookAgain(900); } // a moment to try again, then check where the knob is
+      else { lastFull = 0; pushStep('', lastTarget); } // only a click: show the hint again
     });
     uIOhook.on('keydown', e => {
       if (!guide) return;
       const s = guide.steps[step];
+      if (s.web) { webKey(e, UiohookKey); return; }
       if (s.prompt && e.metaKey && e.keycode === UiohookKey.V) setTimeout(moveOn, 150); // pasted
       else if ((s.key === 'enter' || s.enterToo) && (e.keycode === UiohookKey.Enter || e.keycode === UiohookKey.NumpadEnter)) setTimeout(moveOn, 0);
     });
@@ -666,8 +931,8 @@ function handleText(text) {
     return;
   }
   const g = match(text);
-  if (g) { if (learnLocked(g)) return; countQuestion(); startGuide(g); return; }
-  const msg = 'Sorry, I did not catch that. Try saying Wi-Fi, battery, bigger letters, or louder sound.';
+  if (g) { if (learnLocked(g)) return; countQuestion(); startGuide(g, text); return; }
+  const msg = 'Sorry, I did not catch that. Try saying Wi-Fi, bigger letters, video call, or send an email.';
   toPanel('status', msg); say(msg);
 }
 

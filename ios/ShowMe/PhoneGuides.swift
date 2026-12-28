@@ -38,15 +38,6 @@ let phoneGuides: [Guide] = [
     Guide(id: "time", name: "Fix the date and time", about: "When the clock is wrong", icon: "clock", group: .care, words: "clock hour day oras petsa", steps: [open, general, tap("Tap **Date & Time**.", "date & time", icon: "clock"), act("Turn on **Set Automatically**.", "set automatically", icon: "clock.fill")]),
 ]
 
-let youtubeGuides: [Guide] = [
-    Guide(id: "yt-find", name: "Find a video", about: "Search for a song or a show", icon: "magnifyingglass", group: .youtube, words: "youtube search watch music song palabas", steps: [
-        Step(say: "Tap the **magnifying glass** at the top right.", spot: .topRight, icon: "magnifyingglass"), act("Type what you want to **watch**.", icon: "keyboard"), Step(say: "Tap **search** on the keyboard, then tap a **video**.", spot: .list)]),
-    Guide(id: "yt-full", name: "Make a video full screen", about: "See it bigger", icon: "arrow.up.left.and.arrow.down.right", group: .youtube, words: "youtube bigger large whole", steps: [
-        Step(say: "Tap a **video** to open it.", spot: .list), Step(say: "Tap the **middle of the video** once.", spot: .video), Step(say: "Tap the **square** at the bottom right of the video.", spot: .video, icon: "viewfinder")]),
-    Guide(id: "yt-cc", name: "Turn on captions", about: "Read what people say", icon: "captions.bubble", group: .youtube, words: "youtube subtitles words read hear cc", steps: [
-        Step(say: "Tap a **video** to open it.", spot: .list), Step(say: "Tap the **middle of the video** once.", spot: .video), Step(say: "Tap **CC** at the top of the video.", spot: .video, icon: "captions.bubble.fill", look: ["cc"])]),
-]
-
 /// Finds guides for what someone typed. Small spelling mistakes are fine: "brighness" finds brightness.
 enum Search {
     private static let skip: Set = ["how", "the", "and", "can", "want", "with", "you", "what", "for", "are", "adjust", "change", "make", "turn", "set", "fix", "phone", "iphone", "help", "please", "need", "paano", "ang", "mga", "yung", "cant", "dont", "not", "working", "too", "put", "get", "use"]

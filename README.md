@@ -9,7 +9,7 @@ My parents and lolas get stuck on simple things: connecting to Wi-Fi, making the
 | | What it is | Where |
 |---|---|---|
 | **Web demo (this explorable)** | A pretend Mac that runs in your browser. Ask for help, follow the yellow circle, then try the "Is this a scam?" quiz. | `index.html` |
-| **ShowMe for Mac (the real app)** | Circles the *real* buttons in your Mac's System Settings. It **must be installed** and can't run in a browser, so the web demo shows how it works. | `src/`, `helper/`, `package.json` |
+| **ShowMe for Mac (the real app)** | Circles the *real* buttons in your Mac's System Settings, and in Messenger, YouTube, Facebook and Gmail in Safari or Chrome. It **must be installed** and can't run in a browser, so the web demo shows how it works. | `src/`, `helper/`, `package.json` |
 
 ## What you can explore in the web demo
 - **13 guides**: Wi-Fi, earphones, battery, brightness, bigger letters, bigger pointer, louder sound, annoying alerts, dark mode, wallpaper, updates, plus a **Security and protection** group (screen lock, camera permissions, blocking fake apps).

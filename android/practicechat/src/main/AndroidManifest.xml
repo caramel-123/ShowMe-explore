@@ -4,5 +4,8 @@
         <activity android:name=".ChatActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
+        <activity android:name=".AppActivity" android:label="Facebook" android:exported="true" android:launchMode="singleTask" android:taskAffinity="com.showme.practiceapp" android:windowSoftInputMode="adjustResize">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity>
     </application>
 </manifest>

@@ -29,13 +29,15 @@ struct Step { let say: String; var spot: Spot? = nil; var icon: String? = nil; v
 
 enum Group: String, CaseIterable {
     case screen = "Screen and sound", connect = "Internet and battery", care = "Take care of your iPhone"
-    case calls = "Messenger: calls", messages = "Messenger: messages and photos", people = "Messenger: people and groups", youtube = "YouTube"
-    var color: Color { switch self { case .screen: return Look.sun; case .connect, .calls, .messages, .people: return Look.amber; case .care, .youtube: return Look.orange } }
+    case calls = "Messenger: calls", messages = "Messenger: messages and photos", people = "Messenger: people and groups", facebook = "Facebook", youtube = "YouTube", email = "Email (Gmail)"
+    var color: Color { switch self { case .screen, .facebook: return Look.sun; case .connect, .calls, .messages, .people, .email: return Look.amber; case .care, .youtube: return Look.orange } }
+    /// The app a group belongs to. Nothing: the iPhone itself.
+    var app: (name: String, icon: String)? { switch self { case .screen, .connect, .care: return nil; case .calls, .messages, .people: return ("Messenger", "bubble.left.fill"); case .facebook: return ("Facebook", "person.2.fill"); case .youtube: return ("YouTube", "play.rectangle.fill"); case .email: return ("Email (Gmail)", "envelope.fill") } }
 }
 
 struct Guide: Identifiable { let id: String, name: String, about: String, icon: String, group: Group, words: String, steps: [Step]
     /// The app to open. Apple lets no app open a page of Settings, so those guides start from the Home Screen.
-    var app: (name: String, url: URL)? { switch group { case .screen, .connect, .care: return nil; case .youtube: return ("YouTube", URL(string: "youtube://")!); default: return ("Messenger", URL(string: "fb-messenger://")!) } }
+    var app: (name: String, url: URL)? { switch group { case .screen, .connect, .care: return nil; case .youtube: return ("YouTube", URL(string: "youtube://")!); case .facebook: return ("Facebook", URL(string: "fb://")!); case .email: return ("Gmail", URL(string: "googlegmail://")!); default: return ("Messenger", URL(string: "fb-messenger://")!) } }
 }
 
 private func person(_ t: String) -> Step { Step(say: t, spot: .chats) }
@@ -45,7 +47,7 @@ private let send = Step(say: "Tap the **arrow** beside the box to send it.", spo
 private let end = Step(say: "When you are done talking, tap the **red button**.", spot: .endCall, icon: "phone.down.fill", more: "If you can't see it, tap the screen once.")
 private let name = Step(say: "Tap the **name** at the very top.", spot: .title, icon: "person.crop.circle")
 
-let guides: [Guide] = phoneGuides + messengerGuides + youtubeGuides
+let guides: [Guide] = phoneGuides + (messengerGuides + moreMessenger).filter { $0.group == .calls } + (messengerGuides + moreMessenger).filter { $0.group == .messages } + messengerGuides.filter { $0.group == .people } + facebookGuides + youtubeGuides + emailGuides
 
 private let messengerGuides: [Guide] = [
     Guide(id: "video-call", name: "Video call my family", about: "See and talk to each other", icon: "video", group: .calls, words: "camera see face facetime", steps: [

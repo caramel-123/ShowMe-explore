@@ -73,16 +73,32 @@ class MainActivity : Activity() {
         Engine.extras(this, page) { draw(true) }
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; page.addView(list); rows()
         if (Engine.report.isNotEmpty()) big("A button was not found. See report", false) { showReport() }
-        para("<small>ShowMe is not made by your phone’s maker, Messenger or YouTube. Buttons can look a little different on your phone. Talking uses your phone's own voice typing.</small>", Ui.SUB)
+        para("<small>ShowMe is not made by your phone’s maker, Messenger, Facebook, YouTube or Google. Buttons can look a little different on your phone. Talking uses your phone's own voice typing.</small>", Ui.SUB)
     }
     private fun found() = Search.find(bar.text)
     private fun rows() {
-        list.removeAllViews(); val done = prefs.getStringSet("done", emptySet())!!; val all = found(); var group = ""
+        list.removeAllViews(); val done = prefs.getStringSet("done", emptySet())!!; val all = found(); var group = ""; var app = ""
         for (g in all) {
-            if (all.size == GUIDES.size && g.group.label != group) { group = g.group.label; list.addView(Ui.text(this, group, 15f, Ui.SUB, true), gap(18)) }
+            val whole = all.size == GUIDES.size // nothing is being searched
+            // Help with the phone itself is always in sight. Every app is one row that opens.
+            if (whole && g.group.app.isNotEmpty()) {
+                if (g.group.app != app) { if (app.isEmpty()) list.addView(Ui.text(this, "Apps", 15f, Ui.SUB, true), gap(18)); app = g.group.app; list.addView(AppRow(app, g.place), gap(8)) }
+                if (app !in open) continue
+            }
+            if (whole && g.group.label != group) { group = g.group.label; if (group != app) list.addView(Ui.text(this, group.removePrefix("$app: ").replaceFirstChar { it.uppercase() }, 15f, Ui.SUB, true), gap(if (app.isEmpty()) 18 else 12)) }
             list.addView(GuideRow(this, g, g.id in done, false) { bar.start(g) }, gap(8))
         }
         if (all.isEmpty()) list.addView(Ui.text(this, "Nothing found. Try “brightness”, “wifi” or “call”.", 18f, Ui.WHITE), gap(16))
+    }
+
+    /** The apps whose guides are showing now. */
+    private val open = HashSet<String>()
+    private fun AppRow(app: String, place: Place) = LinearLayout(this).apply {
+        val on = app in open; val n = GUIDES.count { it.group.app == app }; gravity = Gravity.CENTER_VERTICAL; background = Ui.box(dp(16).toFloat(), if (on) Ui.LINE else Ui.CARD); setPadding(dp(14), dp(14), dp(14), dp(14)); minimumHeight = dp(76)
+        addView(android.widget.ImageView(context).apply { setImageResource(when (place.name) { "Messenger" -> R.drawable.ic_chat; "Facebook" -> R.drawable.ic_group; "YouTube" -> R.drawable.ic_play; else -> R.drawable.ic_mail }); setColorFilter(Ui.INK); background = Ui.box(dp(12).toFloat(), Ui.SUN); setPadding(dp(11), dp(11), dp(11), dp(11)) }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        addView(LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; addView(Ui.text(context, app, 19f, Ui.WHITE, true)); addView(Ui.text(context, "$n things to learn", 16f, Ui.SUB)) }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(14) })
+        addView(Ui.text(context, "›", 28f, Ui.SUB, true).apply { rotation = if (on) 90f else 0f; gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(30), dp(40)))
+        contentDescription = "$app. $n things to learn. ${if (on) "Close" else "Open"}"; isClickable = true; setOnClickListener { if (on) open -= app else open += app; rows() }
     }
 
     @Deprecated("Deprecated in Java")

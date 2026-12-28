@@ -4,7 +4,8 @@ import android.graphics.RectF
 
 /** What to show now. `box`: exactly where to tap, in screen pixels. `spot`: about where, when there are no words to find. */
 /** `swipe`: the thing is not on the screen yet, and a moving arrow shows which way to swipe. 1 = up. */
-class Aim(val step: Int, val say: String, val more: String = "", val pic: Int = 0, val box: RectF? = null, val spot: Spot? = null, val done: Boolean = false, val swipe: Int = 0)
+/** `up`: where the card goes when something slides up from the bottom. 0 = the bottom, as always. 1 = the top. 2 = under the video. */
+data class Aim(val step: Int, val say: String, val more: String = "", val pic: Int = 0, val box: RectF? = null, val spot: Spot? = null, val done: Boolean = false, val swipe: Int = 0, val up: Int = 0)
 
 /**
  * Follows a guide by looking at the page, not by counting taps. Every look answers again: which step belongs to this page?
@@ -14,6 +15,10 @@ abstract class Flow(val dp: (Int) -> Int) {
     abstract val size: Int
     var at = 0; protected set
     protected var miss = 0
+    /** Height of the phone's own bar at the top, in pixels. */
+    /** The page is right, but the thing to tap was not found on it. */
+    var lost = false
+    var top = 0
     abstract fun first(): Aim
     /** Nothing: the page is not clear yet, keep what is shown. */
     abstract fun see(l: Look, keys: Int): Aim?
@@ -26,7 +31,7 @@ abstract class Flow(val dp: (Int) -> Int) {
         return if (c != null && c.second - c.first in dp(28)..dp(84)) RectF(x - dp(30).toFloat(), c.first.toFloat(), x + dp(30).toFloat(), c.second.toFloat()) else icon(l) }
 
     companion object {
-        fun of(g: Guide, dp: (Int) -> Int): Flow = ROUTES[g.id]?.let { SettingsFlow(it, dp) } ?: ChatFlow(g, dp)
+        fun of(g: Guide, dp: (Int) -> Int): Flow = ROUTES[g.id]?.let { SettingsFlow(it, dp) } ?: if (AppFlow.knows(g)) AppFlow(g, dp) else ChatFlow(g, dp)
     }
 }
 
@@ -102,32 +107,40 @@ class SettingsFlow(private val stops: List<Stop>, dp: (Int) -> Int) : Flow(dp) {
     private fun next(k: Int) = if (stops[k].names.isEmpty()) aim(k, null) else aim(k, null, "Swipe up on the list to see more.", swipe = 1)
 }
 
-/* ---------- Messenger and YouTube ---------- */
+/* ---------- Messenger ---------- */
 
-private enum class Page { HOME, CHATS, CHAT, GALLERY, DETAILS, NEW, PICK, SEARCH, MEDIA, CALL, TUBE, FIND, WATCH }
+private enum class Page { HOME, CHATS, CHAT, GALLERY, DETAILS, NEW, PICK, SEARCH, MEDIA, CALL, MENU, PHOTO, CAMERA, TALK }
 
 class ChatFlow(private val g: Guide, dp: (Int) -> Int) : Flow(dp) {
     private val app = g.place.name
     private val opens = g.id != "answer-call"
-    private val steps = (if (opens) listOf(Step(Kind.TAP, "Tap <b>$app</b> on your Home Screen.", listOf(app.lowercase()), pic = g.group.let { R.drawable.ic_chat }.takeIf { app != "YouTube" } ?: R.drawable.ic_video)) else emptyList()) + g.steps
+    private val steps = (if (opens) listOf(Step(Kind.TAP, "Tap <b>$app</b> on your Home Screen.", listOf(app.lowercase()), pic = R.drawable.ic_chat)) else emptyList()) + g.steps
     override val size = steps.size
     private var last: Page? = null; private var header = ""
     private var typed = ""; private var picks = 0; private var pickedAt = 0L; private var held = false; private var stay = 0
+    /** How low the message box is while the smileys are open. */
+    private var writes = 0
 
     override fun first() = aim(0)
     override fun tapped() { if (last == Page.PICK) { picks++; pickedAt = android.os.SystemClock.uptimeMillis() } }
-    private fun aim(k: Int, box: RectF? = null, more: String = "", swipe: Int = 0): Aim { at = k; return Aim(k, steps[k].say, more, steps[k].pic, box, if (box == null) steps[k].spot else null, swipe = swipe) }
+    /** Menus that slide up from the bottom, where the card would hide them. */
+    private val up = if (g.id == "mute-chat") 1..4 else if (g.id == "save-photo" || g.id == "smiley") 3..4 else 9..9
+    private fun aim(k: Int, box: RectF? = null, more: String = "", swipe: Int = 0): Aim { at = k; return Aim(k, steps[k].say, more, steps[k].pic, box, if (box == null) steps[k].spot else null, swipe = swipe, up = if (k in up) 1 else 0) }
 
     private fun hint(l: Look) = l.any("message", "aa", "message...", "type a message", "write a message")
     private fun page(l: Look, keys: Int): Page? {
         val top = l.lines.filter { l.isTitle(it) }.map { it.t }; fun t(vararg n: String) = n.any { it in top }
-        if (app == "YouTube") return when {
-            l.row(listOf("youtube")) != null && !l.has("shorts", "subscriptions") -> Page.HOME
-            l.has("subscribe", "subscribed") && l.has("share", "comments", "remix", "save", "download") || l.lines.any { it.t.matches(Regex("\\d+:\\d\\d / \\d+:\\d\\d(:\\d\\d)?")) } -> Page.WATCH
-            keys > 0 || l.has("search youtube") -> Page.FIND
-            l.has("shorts", "subscriptions") -> Page.TUBE
-            else -> null }
         val box = hint(l)
+        when (g.id) {
+            "react", "unsend", "mute-chat" -> if (g.id != "mute-chat" && l.lines.count { it.t in listOf("reply", "copy", "forward", "delete", "unsend", "remove", "more", "pin", "edit", "bump", "translate") } >= 2 || l.has("delete for everyone", "unsend for everyone", "delete for you", "unsend for you") ||
+                g.id == "mute-chat" && last in listOf(Page.CHATS, Page.MENU) && (l.has("mute", "mute notifications") || l.lines.any { it.t.contains("until i") || it.t.contains("for 1 hour") || it.t.contains("15 minutes") })) return Page.MENU
+            "voice-message" -> if (box == null && at >= 2 && last in listOf(Page.CHAT, Page.TALK) && l.lines.any { it.box.top > l.h * .6f && it.t.matches(Regex("\\d+:\\d\\d")) }) return Page.TALK
+            // With a face in the message box its word Message is gone.
+            "smiley" -> if (box == null && at >= 3 && last == Page.GALLERY && header in top) return Page.GALLERY
+            // The camera and a big photo have no words of their own that are always there. They come right after the chat, and its message box is gone.
+            "take-photo" -> if (box == null && at >= 2 && (last == Page.CAMERA || last == Page.CHAT && miss >= 2 || l.has("send"))) return Page.CAMERA
+            "save-photo" -> if (box == null && at >= 2 && (last == Page.PHOTO || last == Page.CHAT && (miss >= 2 || l.has("save")))) return Page.PHOTO
+        }
         return when {
             t("new message") && l.has("to:", "to", "group chat", "create group chat", "create a group chat", "suggested") -> Page.NEW
             t("new group", "create group", "new group chat", "add people", "add members", "add participants", "add to group", "choose people") -> Page.PICK
@@ -153,9 +166,12 @@ class ChatFlow(private val g: Guide, dp: (Int) -> Int) : Flow(dp) {
         // A call has no words of its own. After the chat, an unknown page that stays is the call.
         if (p == null) { miss++; if ((g.id == "video-call" || g.id == "voice-call") && (last == Page.CHAT && at == 2 && miss >= 3 || last == Page.CALL)) p = Page.CALL } else miss = 0
         if (p == Page.CHAT && last != Page.CHAT) header = l.lines.firstOrNull { l.isTitle(it) && it.box.left > dp(40) && it.t.length > 1 }?.t.orEmpty()
+        // A person and then Done were tapped so fast that the last step never came up
+        if (g.id == "add-to-group" && last == Page.PICK && picks >= 2 && at >= 4 && (p == Page.DETAILS || p == Page.CHAT)) return finish()
         if (p != Page.PICK) picks = 0
         val was = last; if (p != null) { stay = if (p == last) stay + 1 else 0; last = p }
 
+        if (g.id == "smiley" && p == Page.GALLERY) hint(l)?.let { writes = it.box.centerY() }
         // What is in the box just above the keyboard
         val bar = if (p == Page.CHAT && keys > 0 && hint(l) == null) l.lines.lastOrNull { it.box.bottom <= l.h - keys && it.box.top > l.h - keys - dp(76) } else null
         val before = typed; if (p == Page.CHAT) typed = bar?.t.orEmpty()
@@ -171,9 +187,11 @@ class ChatFlow(private val g: Guide, dp: (Int) -> Int) : Flow(dp) {
             "send-photo", "find-person" -> if (p == Page.CHAT) return finish()
             "add-to-group" -> if (p == Page.DETAILS || p == Page.CHAT) return finish()
             "see-photos" -> if (p == null && miss >= 2 || p == Page.GALLERY) return finish()
-            "yt-find" -> if (p == Page.WATCH) return finish()
-            "yt-full" -> if (l.w > l.h) return finish()
-            "yt-cc" -> if (l.lines.any { it.t.contains("captions") || it.t.contains("subtitles") }) return finish()
+            "take-photo", "voice-message" -> if (p == Page.CHAT) return finish()
+            "smiley" -> if (hint(l) != null && (p == Page.CHAT || p == Page.GALLERY)) return finish()
+            "react", "unsend" -> if (was == Page.MENU && p != Page.MENU) return finish()
+            "save-photo" -> if (l.lines.any { it.t == "saved" || it.t.startsWith("saved to") || it.t.startsWith("photo saved") || it.t.startsWith("image saved") }) return finish()
+            "mute-chat" -> if (p == Page.CHATS) return finish()
         }
         if (p == null) return if (at == 0 && miss >= 2) aim(0, more = "Swipe up to see all your apps. Then look for $app.", swipe = 1) else if (miss < 5) null else if (at == 0) null else aim(at, more = "Can't see it? Go back, or open $app again.")
         if (p == Page.HOME) return aim(0, l.row(listOf(app.lowercase()))?.second?.let { icon(l, it) })
@@ -187,14 +205,24 @@ class ChatFlow(private val g: Guide, dp: (Int) -> Int) : Flow(dp) {
             "find-person" -> listOf(p == Page.CHATS, p == Page.SEARCH && asks(l), p == Page.SEARCH && !asks(l))
             "group-chat" -> { val made = at >= 4; listOf(p == Page.CHATS, p == Page.NEW, p == Page.PICK && !chosen(), p == Page.PICK && chosen()) + writing(p, keys).map { it && made } }
             "add-to-group" -> listOf(p == Page.CHATS, p == Page.CHAT, p == Page.DETAILS, p == Page.PICK && !chosen(), p == Page.PICK && chosen())
-            "yt-find" -> listOf(p == Page.TUBE && at < 3, p == Page.FIND && l.has("search youtube"), p == Page.FIND && !l.has("search youtube") || p == Page.TUBE && at == 3)
-            "yt-full", "yt-cc" -> { val tools = l.lines.any { it.t.matches(Regex("\\d+:\\d\\d / \\d+:\\d\\d(:\\d\\d)?")) }; listOf(p == Page.TUBE, p == Page.WATCH && !tools, p == Page.WATCH && tools) }
+            "take-photo" -> listOf(p == Page.CHATS, p == Page.CHAT, p == Page.CAMERA && send == null, p == Page.CAMERA && send != null)
+            "voice-message" -> listOf(p == Page.CHATS, p == Page.CHAT, p == Page.TALK)
+            "smiley" -> listOf(p == Page.CHATS, p == Page.CHAT && at < 3, p == Page.GALLERY && hint(l) != null, p == Page.GALLERY && hint(l) == null || p == Page.CHAT && at >= 3 && hint(l) == null)
+            "react" -> listOf(p == Page.CHATS, p == Page.CHAT, p == Page.MENU)
+            "save-photo" -> listOf(p == Page.CHATS, p == Page.CHAT, p == Page.PHOTO)
+            "unsend" -> { val all = l.has("delete for everyone", "unsend for everyone", "delete for you", "unsend for you"); listOf(p == Page.CHATS, p == Page.CHAT, p == Page.MENU && !all, p == Page.MENU && all) }
+            "mute-chat" -> { val long = l.lines.any { it.t.contains("until i") || it.t.contains("for 1 hour") || it.t.contains("15 minutes") || it.t.contains("24 hours") }; listOf(p == Page.CHATS, p == Page.MENU && !long, p == Page.MENU && long) }
             else -> emptyList()
         }
         val k = if (fits.getOrElse(at) { false }) at else (at + 1 until size).firstOrNull { fits[it] } ?: (at - 1 downTo 0).firstOrNull { fits[it] }
         // A page of this app that has nothing to do with the guide
         if (k == null) return if (stay < 2) null else Aim(at, "This is a different page. <b>Go back</b>.", "Then I will show you the next step.")
-        return aim(k, exact(k, l, keys, bar) ?: example(steps[k].spot, l, keys))
+        if (g.id == "save-photo" && k == 2) return aim(k, l.photo(top + dp(60), l.h - dp(120), dp(56)), more = "Swipe down to see older photos.").also { lost = it.box == null }.let { if (it.box == null) it.copy(spot = null) else it }
+        val box = exact(k, l, keys, bar) ?: example(steps[k].spot, l, keys)
+        // The page of one person has no Add. That is where you come out after tapping a person instead of the group.
+        if (g.id == "add-to-group") lost = k == 3 && box == null
+        if (g.id == "add-to-group" && k == 3 && box == null && stay >= 1) return aim(k, null, more = "No Add here? Then this is one person. Go back and tap your group.")
+        return aim(k, box)
     }
     private fun writing(p: Page, keys: Int) = listOf(p == Page.CHAT && keys == 0 && typed.isEmpty(), p == Page.CHAT && keys > 0 && typed.isEmpty(), p == Page.CHAT && typed.isNotEmpty())
     private fun asks(l: Look) = l.lines.any { it.box.top < l.h * .2 && (it.t == "search" || it.t == "ask meta ai or search") }
@@ -212,6 +240,8 @@ class ChatFlow(private val g: Guide, dp: (Int) -> Int) : Flow(dp) {
     private fun exact(k: Int, l: Look, keys: Int, bar: Line?): RectF? { val s = steps[k]
         return when {
             s.names === BOX -> hint(l)?.let { h -> RectF((h.box.left - dp(16)).toFloat(), (h.box.top - dp(13)).toFloat(), maxOf(h.box.right + dp(16), l.w - dp(70)).toFloat(), (h.box.bottom + dp(13)).toFloat()) } ?: bar?.let { RectF((it.box.left - dp(16)).toFloat(), (it.box.top - dp(13)).toFloat(), (l.w - dp(70)).toFloat(), (it.box.bottom + dp(13)).toFloat()) }
+            g.id == "smiley" && k == size - 1 && writes > 0 -> RectF((l.w - dp(48)).toFloat(), (writes - dp(22)).toFloat(), (l.w - dp(2)).toFloat(), (writes + dp(22)).toFloat())
+            g.id == "mute-chat" && k == size - 1 -> l.lines.firstOrNull { it.t.contains("1 hour") || it.t.contains("8 hours") }?.let { tight(l, it) }
             s.names === SEND && l.any("send") != null -> tight(l, l.any("send")!!)
             s.names === SEND && bar != null -> RectF((l.w - dp(60)).toFloat(), (bar.box.exactCenterY() - dp(27)), (l.w - dp(2)).toFloat(), bar.box.exactCenterY() + dp(27))
             // The phone and the camera at the top right, in this order, right of the name
@@ -220,7 +250,7 @@ class ChatFlow(private val g: Guide, dp: (Int) -> Int) : Flow(dp) {
                 val all = l.icons(from, y - dp(11), y + dp(11), dp(9)).filter { it.left > from + 3 && it.width() in dp(7)..dp(58) }; val which = if (g.id == "voice-call") 0 else 1
                 val it = if (all.size >= 3) all[all.size - 3 + which] else if (all.size == 2) all[which] else null
                 it?.let { r -> RectF(r.exactCenterX() - dp(18), y - dp(18).toFloat(), r.exactCenterX() + dp(18), y + dp(18).toFloat()) } }
-            s.spot == Spot.PICTURE || s.spot == Spot.NEW || s.kind != Kind.TAP -> null
+            s.spot == Spot.PICTURE || s.spot == Spot.NEW || s.spot == Spot.CAMERA || s.spot == Spot.MIC || s.spot == Spot.SMILE || s.spot == Spot.SHUTTER || s.kind != Kind.TAP -> null
             s.spot == Spot.SEARCH -> l.any("ask meta ai or search", "search")?.let { RectF(dp(8).toFloat(), (it.box.top - dp(14)).toFloat(), (l.w - dp(8)).toFloat(), (it.box.bottom + dp(14)).toFloat()) }
             else -> l.row(s.names)?.second?.let { tight(l, it) } ?: s.names.firstNotNullOfOrNull { l.any(it) }?.let { tight(l, it) }
         } }

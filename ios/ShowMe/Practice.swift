@@ -21,14 +21,18 @@ struct Stop { let id: String, page: String }
     @Published var quoting = false
     @Published var picked = 0
     @Published var video = 0
+    @Published var mail = 0
+    /// What the person posted on the practice Facebook, and wrote below a post.
+    @Published var posts: [(text: String, photo: Int?)] = []
+    @Published var comments: [String] = []
     var spoke: (String) -> Void = { _ in }
 
     init(_ g: Guide) { guide = g; route = (Routes.all[g.id] ?? []).map { let p = $0.split(separator: "@").map(String.init); return Stop(id: p[0], page: p[1]) }; path = Self.first(g) }
-    private static func first(_ g: Guide) -> [String] { g.id == "answer-call" ? ["incoming"] : g.group == .youtube ? ["yt"] : g.app == nil ? [] : ["chats"] }
+    private static func first(_ g: Guide) -> [String] { g.id == "answer-call" ? ["incoming"] : g.group == .youtube ? ["yt"] : g.group == .facebook ? ["fb"] : g.group == .email ? ["gm"] : g.app == nil ? [] : ["chats"] }
 
     var here: String { path.last ?? "home" }
-    /// Messenger, YouTube and calls are dark here. Settings is light until Dark is chosen.
-    var dark: Bool { on.contains("dark") || ["yt", "ytsearch", "ytplay", "call", "incoming", "chats", "search", "info", "newmsg", "newgroup", "addpeople", "mphotos", "mpreview", "media", "bigphoto", "home"].contains(here) || here.hasPrefix("chat.") }
+    /// Messenger, YouTube and calls are dark here. Settings, Facebook and Gmail are light until Dark is chosen.
+    var dark: Bool { on.contains("dark") || ["yt", "ytsearch", "ytplay", "ytgear", "ytspeed", "ytshare", "ythistory", "camera", "call", "incoming", "chats", "search", "info", "newmsg", "newgroup", "addpeople", "mphotos", "mpreview", "media", "bigphoto", "home"].contains(here) || here.hasPrefix("chat.") }
     /// Who the chat or the call is with.
     var who: String { String((path.last { $0.hasPrefix("chat.") } ?? "chat.ana").dropFirst(5)) }
     var finished: Bool { index >= route.count }
@@ -36,7 +40,7 @@ struct Stop { let id: String, page: String }
     static func same(_ a: String, _ b: String) -> Bool {
         if a == b { return true }
         if a.hasPrefix("chat."), b.hasPrefix("chat.") { return a != "chat.family" && b != "chat.family" }
-        return ["photo.", "pick.", "vid.", "lang."].contains { a.hasPrefix($0) && b.hasPrefix($0) }
+        return ["photo.", "pick.", "vid.", "lang.", "mail.", "face.", "mutefor."].contains { a.hasPrefix($0) && b.hasPrefix($0) }
     }
     /// What the ring is on. Someone who wandered off is led back. Nothing: they are in another app.
     var target: (id: String, step: Int)? {
@@ -63,6 +67,23 @@ struct Stop { let id: String, page: String }
         case "end": if here == "call" { path.removeLast() } else { return } // a declined call rings again, or there is nothing to practise
         case "accept": path = ["chats", "chat.ana", "call"]
         case "reply": menu = false; quoting = true
+        case "sendvoice": on.remove("mic"); sent.append(("Voice message  0:04", nil, false))
+        case "heart": menu = false; on.insert("heart")
+        case "unsendall": on.remove("unsend"); on.remove("minemenu"); sent.removeAll()
+        case "mutechat": on.remove("chatmenu"); on.insert("mutetimes")
+        case "nomenu": on.remove("chatmenu"); on.remove("mutetimes")
+        case "shutter": picked = 5; path.append("mpreview")
+        case "pause": on.insert("paused")
+        case "play": on.remove("paused")
+        case "minus", "plus": level["speed"] = min(2, max(0.25, (level["speed"] ?? 1) + (id == "plus" ? 0.05 : -0.05))); if id == "minus", (level["speed"] ?? 1) > 0.76 { return }
+        case "share.mess", "sharenow": path.removeLast()
+        case "sendcomment": guard !text("comment").isEmpty else { return }; comments.append(text("comment")); typed["comment"] = ""
+        case "post": guard !text("fbtext").isEmpty || on.contains("fbphoto") else { return }; posts.append((text("fbtext"), on.contains("fbphoto") ? picked : nil)); typed["fbtext"] = ""; on.remove("fbphoto"); path.removeLast()
+        case "saveface": on.insert("face"); path = ["fb", "fbme"]
+        case "move": on.insert("gone"); path = ["fb", "fbme"]
+        case "gmsend": path.removeLast()
+        case "gmdelete": on.insert("gmgone"); path.removeLast()
+        case "primary": on.insert("gmback"); path = ["gm", "gmmenu", "gmtrash"]
         case "send": guard !text("msg").isEmpty else { return }; sent.append((text("msg"), nil, quoting)); typed["msg"] = ""; quoting = false
         case "sendphoto": sent.append(("", picked, false)); path.removeLast(2)
         case "create": guard picks else { return }; path = ["chats", "chat.family"]
@@ -71,10 +92,15 @@ struct Stop { let id: String, page: String }
         case "add": on.insert("wall"); path = ["settings", "wallpaper"]
         case "video", "voice": path.append("call")
         default:
-            if id.hasPrefix("photo."), let n = Int(id.dropFirst(6)) { picked = n; path.append(here == "gallery" ? "wpreview" : here == "mphotos" ? "mpreview" : "bigphoto") }
-            else if id.hasPrefix("vid."), let n = Int(id.dropFirst(4)) { video = n; on.remove("middle"); on.remove("full"); on.remove("cc"); path.append("ytplay") }
+            if id.hasPrefix("photo."), let n = Int(id.dropFirst(6)), here == "fbphotos" { picked = n; if path.contains("fbface") { path.append("fbcrop") } else { on.insert("fbphoto"); path.removeLast() } }
+            else if id.hasPrefix("photo."), let n = Int(id.dropFirst(6)), here == "gmphotos" { picked = n; on.insert("gmphoto"); path.removeLast(2) }
+            else if id.hasPrefix("mail."), let n = Int(id.dropFirst(5)) { mail = n; path.append("gmopen") }
+            else if id.hasPrefix("face."), let n = Int(id.dropFirst(5)) { typed["msg", default: ""] += Pages.faces[n]; on.remove("smile") }
+            else if id.hasPrefix("mutefor.") { on.remove("mutetimes"); on.insert("muted") }
+            else if id.hasPrefix("photo."), let n = Int(id.dropFirst(6)) { picked = n; path.append(here == "gallery" ? "wpreview" : here == "mphotos" ? "mpreview" : "bigphoto") }
+            else if id.hasPrefix("vid."), let n = Int(id.dropFirst(4)) { video = n; on.remove("middle"); on.remove("full"); on.remove("cc"); on.remove("paused"); path.append("ytplay") }
             else if id.hasPrefix("lang.") { on = on.filter { !$0.hasPrefix("lang.") }; on.insert(id) }
-            else if Pages.all[id] != nil || Pages.drawn.contains(id) { path.append(id); if id.hasPrefix("chat.") { sent = []; menu = false; quoting = false } }
+            else if Pages.all[id] != nil || Pages.drawn.contains(id) { path.append(id); if id.hasPrefix("chat.") { sent = guide.id == "unsend" ? [("See you tomorrow, Ben!", nil, false)] : []; menu = false; quoting = false } }
             else if on.contains(id) { on.remove(id) } else { on.insert(id) }
         }
         if right && !(id.hasPrefix("pick.") && !on.contains(id)) { done() } else if path != before && astray != nil { spoke(words.plain) } // a wrong turn
@@ -100,13 +126,27 @@ enum Routes {
         "reply": ["chat.ana@chats", "bubble@chat.ana", "reply@chat.ana", "msg.typed@chat.ana", "send@chat.ana"], "see-photos": ["chat.ana@chats", "info@chat.ana", "media@info", "photo.0@media"],
         "find-person": ["search@chats", "find@search", "chat.ben@search"], "group-chat": ["newmsg@chats", "newgroup@newmsg", "pick.ana@newgroup", "create@newgroup", "msg@chat.family", "msg.typed@chat.family", "send@chat.family"],
         "add-to-group": ["chat.family@chats", "info@chat.family", "addpeople@info", "pick.rosa@addpeople", "added@addpeople"],
+        "take-photo": ["chat.ana@chats", "camera@chat.ana", "shutter@camera", "sendphoto@mpreview"], "voice-message": ["chat.ana@chats", "mic@chat.ana", "sendvoice@chat.ana"],
+        "smiley": ["chat.ana@chats", "smile@chat.ana", "face.1@chat.ana", "send@chat.ana"], "react": ["chat.ana@chats", "bubble@chat.ana", "heart@chat.ana"], "save-photo": ["chat.ana@chats", "photo.0@chat.ana", "savephoto@bigphoto"],
+        "unsend": ["chat.ana@chats", "mine@chat.ana", "unsend@chat.ana", "unsendall@chat.ana"], "mute-chat": ["holdchat@chats", "mutechat@chats", "mutefor.1@chats"],
+        "yt-play": ["vid.0@yt", "middle@ytplay", "pause@ytplay", "play@ytplay"], "yt-loud": ["vid.0@yt", "volume@ytplay"], "yt-back": ["vid.0@yt", "back10@ytplay"],
+        "yt-slow": ["vid.0@yt", "middle@ytplay", "ytgear@ytplay", "ytspeed@ytgear", "minus@ytspeed"], "yt-skip": ["vid.0@yt", "skip@ytplay"], "yt-sub": ["vid.0@yt", "sub@ytplay"], "yt-again": ["ythistory@yt", "vid.1@ythistory"], "yt-share": ["vid.0@yt", "ytshare@ytplay", "share.mess@ytshare"],
+        "fb-photo": ["fbpost@fb", "fbphotos@fbpost", "photo.1@fbphotos", "post@fbpost"], "fb-post": ["fbpost@fb", "fbtext@fbpost", "post@fbpost"], "fb-like": ["like@fb"], "fb-comment": ["fbcomments@fb", "comment@fbcomments", "sendcomment@fbcomments"], "fb-share": ["fbshare@fb", "sharenow@fbshare"],
+        "fb-birthday": ["fbsearch@fb", "fbfind@fbsearch", "fbana@fbsearch", "fbpost@fbana", "fbtext@fbpost", "post@fbpost"], "fb-add": ["fbsearch@fb", "fbfind@fbsearch", "fbana@fbsearch", "addfriend@fbana"], "fb-accept": ["fbfriends@fb", "confirm@fbfriends"],
+        "fb-profile": ["fbme@fb", "fbface@fbme", "fbphotos@fbface", "photo.2@fbphotos", "saveface@fbcrop"], "fb-delete": ["fbme@fb", "fbdots@fbme", "fbsure@fbdots", "move@fbsure"],
+        "gm-read": ["mail.0@gm", "back@gmopen"], "gm-reply": ["mail.0@gm", "gmreply@gmopen", "gmbody@gmreply", "gmsend@gmreply"], "gm-write": ["gmwrite@gm", "gmto@gmwrite", "gmsubject@gmwrite", "gmbody@gmwrite", "gmsend@gmwrite"],
+        "gm-photo": ["gmwrite@gm", "gmto@gmwrite", "gmclip@gmwrite", "gmphotos@gmclip", "photo.1@gmphotos", "gmsend@gmwrite"], "gm-open": ["mail.0@gm", "gmfile@gmopen"], "gm-save": ["mail.0@gm", "gmfile@gmopen", "gmsave@gmfile"],
+        "gm-find": ["gmsearch@gm", "gmfind@gmsearch", "mail.0@gmsearch"], "gm-forward": ["mail.0@gm", "gmforward@gmopen", "gmto@gmforward", "gmsend@gmforward"], "gm-delete": ["mail.0@gm", "gmdelete@gmopen"],
+        "gm-undo": ["gmmenu@gm", "gmtrash@gmmenu", "mail.4@gmtrash", "gmdots@gmopen", "gmmove@gmdots", "primary@gmmove"],
         "yt-find": ["ytsearch@yt", "ytfind@ytsearch", "vid.0@ytsearch"], "yt-full": ["vid.0@yt", "middle@ytplay", "full@ytplay"], "yt-cc": ["vid.0@yt", "middle@ytplay", "cc@ytplay"],
     ]
 }
 
 enum Pages {
     /// Pages that are drawn by hand in PracticeScreens.swift.
-    static let drawn: Set = ["chats", "search", "chat.ana", "chat.ben", "chat.rosa", "chat.family", "call", "incoming", "mpreview", "bigphoto", "wpreview", "yt", "ytsearch", "ytplay"]
+    static let drawn: Set = ["chats", "search", "chat.ana", "chat.ben", "chat.rosa", "chat.family", "call", "incoming", "mpreview", "bigphoto", "wpreview", "yt", "ytsearch", "ytplay", "ytgear", "ytspeed", "ytshare", "ythistory", "camera",
+        "fb", "fbshare", "fbcomments", "fbpost", "fbsearch", "fbana", "fbfriends", "fbme", "fbface", "fbdots", "fbsure", "fbcrop", "gm", "gmmenu", "gmsearch", "gmtrash", "gmopen", "gmdots", "gmmove", "gmwrite", "gmreply", "gmforward", "gmclip", "gmfile"]
+    static let faces = ["😀", "😂", "😍", "😊", "👍", "🎉", "🌹", "🙏", "❤️", "😢", "😮", "😎"]
     private static func r(_ id: String, _ icon: String?, _ tint: Color, _ t: String, _ v: String? = nil, _ k: Kind = .nav) -> Row { Row(id: id, icon: icon, tint: tint, title: t, value: v, kind: k) }
     private static func c(_ id: String, _ t: String, _ v: String? = nil, _ k: Kind = .nav) -> Row { Row(id: id, title: t, value: v, kind: k) }
     static let all: [String: Page] = [
@@ -119,7 +159,7 @@ enum Pages {
         "sounds": Page(title: "Sounds & Haptics", groups: [[c("ringtone", "Ringtone and Alerts", nil, .slider), c("withbuttons", "Change with Buttons", nil, .toggle)], [c("x.ring", "Ringtone", "Reflection", .text), c("x.tone", "Text Tone", "Note", .text)]]),
         "wallpaper": Page(title: "Wallpaper", groups: [[c("x.cur", "Current", "Blue", .text)], [c("wpicker", "Add New Wallpaper", nil, .button)]]),
         "wpicker": Page(title: "Add New Wallpaper", groups: [[r("gallery", "photo.on.rectangle", .blue, "Photos"), r("x.people", "person.fill", .indigo, "People", nil, .text), r("x.weather", "cloud.sun.fill", .teal, "Weather", nil, .text)]]),
-        "gallery": Page(title: "Photos", groups: [[c("photos", "", nil, .photos)]]), "mphotos": Page(title: "Your photos", groups: [[c("photos", "", nil, .photos)]]), "media": Page(title: "Media", groups: [[c("photos", "", nil, .photos)]]),
+        "gallery": Page(title: "Photos", groups: [[c("photos", "", nil, .photos)]]), "mphotos": Page(title: "Your photos", groups: [[c("photos", "", nil, .photos)]]), "media": Page(title: "Media", groups: [[c("photos", "", nil, .photos)]]), "fbphotos": Page(title: "Photos", groups: [[c("photos", "", nil, .photos)]]), "gmphotos": Page(title: "Photos", groups: [[c("photos", "", nil, .photos)]]),
         "wifi": Page(title: "Wi-Fi", groups: [[c("wifi.on", "Wi-Fi", nil, .toggle)], [c("wifipass", "HomeWiFi", "Locked"), c("x.cafe", "Cafe Guest", nil, .text), c("x.neigh", "Neighbor_5G", "Locked", .text)]]),
         "wifipass": Page(title: "HomeWiFi", top: ("join", "Join"), groups: [[c("pass", "Any letters will do here", nil, .field)]]),
         "bluetooth": Page(title: "Bluetooth", groups: [[c("bt.on", "Bluetooth", nil, .toggle)], [c("buds", "My Earphones", "Not Connected", .check), c("x.spk", "Kitchen Speaker", "Not Connected", .text)]]),

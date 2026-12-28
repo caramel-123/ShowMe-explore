@@ -42,6 +42,11 @@ import SwiftUI
         case "pass": p.typed[id] = "hello"; p.did(id)
         case "find": p.typed[id] = "Be"; p.did(id)
         case "ytfind": p.typed["yt"] = "song"; p.did(id)
+        case "fbfind", "fbtext", "comment", "gmsubject", "gmbody", "gmfind": p.typed[id] = "An"; p.did(id)
+        case "gmto": p.typed[id] = "ana@example.com"; p.did(id)
+        case "mine": p.on.insert("minemenu"); p.did(id)
+        case "holdchat": p.on.insert("chatmenu"); p.did(id)
+        case "minus": for _ in 0..<5 { p.tap(id) }
         case "keypad": p.typed[id] = "123456"; p.did(id)
         case "bubble": p.menu = true; p.did(id)
         case "brightness", "size", "ringtone": p.level[id] = 0.9; p.did(id)

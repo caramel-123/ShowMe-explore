@@ -82,7 +82,7 @@ class CardService : Service() {
         if (g == null || eye == null || !Engine.ready(this)) { stopSelf(); return START_NOT_STICKY }
         main.removeCallbacksAndMessages(null); guide = g; open = true; live = this; aside = false; BubbleService.live?.refresh(); build()
         WindowActivity.live?.finishAndRemoveTask(); hidden = 0; out = 0; high = true; asked = false; toasts = false; aim = null; before = setting(); latest = before; still = 0
-        flow = Flow.of(g, ::dp); card?.visibility = View.VISIBLE; show(flow!!.first()); eye.watch(::windows, ::glow, ::saw); main.postDelayed(watch, 1000)
+        flow = Flow.of(g, ::dp).also { it.top = bars().first }; card?.visibility = View.VISIBLE; show(flow!!.first()); eye.watch(::windows, ::glow, ::saw); main.postDelayed(watch, 1000)
         return START_NOT_STICKY
     }
     override fun onDestroy() {
@@ -100,8 +100,11 @@ class CardService : Service() {
         if (f is SettingsFlow) { f.away = hides && !gone && out >= 3; f.deep = gone && hidden >= 2 }
         val a = f.see(l, keys)
         if (resources.getBoolean(R.bool.practice)) Log.d("ShowMeSees", "${guide?.id} at=${f.at} aim=${a?.step} '${a?.say}' keys=$keys box=${a?.box?.let { "${it.left.toInt()},${it.top.toInt()},${it.right.toInt()},${it.bottom.toInt()}" }} | " + l.lines.joinToString(" / ") { (if (l.isTitle(it)) "#" else "") + it.t }.take(600))
-        if (a != null) { show(a, l); unsure = 0 }
-        // Not clear yet, and a page that stands still sends nothing new: look again a few times.
+        if (a != null) show(a, l)
+        // A few typed letters are too small to notice as a new page, so with the keyboard open it looks again and again.
+        if (keys > 0) { main.removeCallbacks(later); main.postDelayed(later, 1500) }
+        if (a != null && !f.lost) unsure = 0
+        // Not clear yet, or the thing to tap was not found. A page that stands still sends nothing new: look again a few times.
         else if (unsure++ < 8) { main.removeCallbacks(more); main.postDelayed(more, 420) }
     }
     private var unsure = 0
@@ -162,6 +165,8 @@ class CardService : Service() {
     /** Looks whether the setting itself changed and then stayed the same, so a slider can be moved in peace. */
     private val watch = object : Runnable { override fun run() {
         val f = flow ?: return; val now = setting(); still = if (now == latest) still + 1 else 0; latest = now
+        // Already as loud as it can go: then pressing the button changes nothing, so say it.
+        if (guide?.id == "yt-loud" && f is AppFlow && f.note == null && f.at == f.size - 1 && now == before && now == getSystemService(AudioManager::class.java).getStreamMaxVolume(AudioManager.STREAM_MUSIC)) { f.note = "The sound is <b>already as loud</b> as it can go."; SightService.live?.again() }
         if (now != null && now != before && f.at >= f.size - 2 && still >= 2) show(Aim(f.size, "", done = true)) else main.postDelayed(this, 700)
     } }
     private fun setting(): Any? = try { val r = contentResolver; val a = getSystemService(AudioManager::class.java)
@@ -169,6 +174,7 @@ class CardService : Service() {
             "bright" -> Settings.System.getInt(r, Settings.System.SCREEN_BRIGHTNESS)
             "text" -> Settings.System.getFloat(r, Settings.System.FONT_SCALE, 1f)
             "volume" -> a.getStreamVolume(AudioManager.STREAM_RING)
+            "yt-loud" -> a.getStreamVolume(AudioManager.STREAM_MUSIC)
             "dark" -> getSystemService(UiModeManager::class.java).nightMode
             "wall" -> WallpaperManager.getInstance(this).getWallpaperId(WallpaperManager.FLAG_SYSTEM)
             "wifi" -> getSystemService(ConnectivityManager::class.java).let { it.getNetworkCapabilities(it.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
@@ -230,19 +236,21 @@ class CardService : Service() {
             else -> null
         }
         fun covers(y: Int, high: Int) = button != null && y < button.bottom && button.top < y + high
-        // Messenger has its message box at the very bottom. It stays free: the person needs it, and it tells ShowMe that this is a chat.
-        val lift = if (flow is ChatFlow && a.step > 0) dp(62) else 0
+        // Apps have their own buttons at the very bottom, and Messenger its message box. They stay free: the person needs them, and they tell ShowMe which page this is.
+        val lift = if (flow !is SettingsFlow && a.step > 0) dp(62) else 0
         val cp = c.layoutParams as LayoutParams; cp.height = cardHigh; val bp = b.layoutParams as LayoutParams; val low = (if (keys > 0) h - keys else h - nb - barHigh) - lift - cardHigh
-        val lost = a.step == 0 && a.box == null
+        val lost = a.step == 0 && a.box == null; val under = (h * .455f).toInt(); val away = a.up > 0
         if (cardDrag?.used != true || covers(cp.y, cardHigh)) { cp.x = 0; cp.y = when {
             lost -> if (high) top else low
             spot == Spot.MESSAGES -> top
+            a.up == 2 && !covers(under, cardHigh + barHigh) -> under
+            a.up > 0 && !covers(top, cardHigh) -> top
             !covers(low, cardHigh) -> low
             button!!.top > top + cardHigh -> top
             else -> (button.bottom + dp(4)).toInt() } }
         // On the Home Screen the bar stays with the card, so it never hides the row of apps at the bottom.
         if (barDrag?.used != true || covers(bp.y, barHigh)) { bp.x = 0; bp.y = h - nb - barHigh - lift
-            if (lost && high || covers(bp.y, barHigh)) bp.y = if (!covers(cp.y + cardHigh - dp(8), barHigh) && cp.y < h / 2) cp.y + cardHigh - dp(8) else (button!!.top - barHigh).toInt()
+            if (lost && high || away && cp.y < h / 2 || covers(bp.y, barHigh)) bp.y = if (!covers(cp.y + cardHigh - dp(8), barHigh) && cp.y < h / 2) cp.y + cardHigh - dp(8) else (button!!.top - barHigh).toInt()
             if (bp.y < cp.y + cardHigh - dp(10) && cp.y < bp.y + barHigh - dp(10)) bp.y = cp.y - barHigh + dp(8) }
         c.visibility = if (pip) View.GONE else View.VISIBLE; b.visibility = if (keys > 0) View.GONE else View.VISIBLE // the keyboard needs the room
         wm.updateViewLayout(c, cp); wm.updateViewLayout(b, bp)
@@ -253,6 +261,7 @@ class CardService : Service() {
         arrow?.let { s -> s.visibility = if (a.swipe != 0 && at == null && !pip) View.VISIBLE else View.GONE
             if (a.swipe != 0) { val upper = cp.y < h / 2; val from = if (upper) maxOf(cp.y + cardHigh, if (bp.y < h / 2) bp.y + barHigh else 0) else sb; val to = if (upper) (if (bp.y > h / 2) bp.y else h - nb) else minOf(cp.y, bp.y); val free = (from + to) / 2; wm.updateViewLayout(s, (s.layoutParams as LayoutParams).apply { x = w / 2 - dp(45); y = free - dp(110) }) } }
         if (at != null) { val (cx, cy) = Ui.spot(at); wm.updateViewLayout(r, (r.layoutParams as LayoutParams).apply { width = dp(40); height = dp(40); x = cx.toInt() - dp(20); y = cy.toInt() - dp(20) }) }
+        if (resources.getBoolean(R.bool.practice)) Log.d("ShowMeDot", "${guide?.id}|${a.step}|" + (at?.let { Ui.spot(it) }?.let { "${it.first.toInt()},${it.second.toInt()}" } ?: "none") + "|card ${cp.y}-${cp.y + cardHigh}|bar ${bp.y}-${bp.y + barHigh}")
     }
     private fun speak(t: String, always: Boolean = false) { waiting = t; if (ttsReady && (always || getSharedPreferences("showme", 0).getBoolean("voice", true))) tts?.speak(t, TextToSpeech.QUEUE_FLUSH, null, "step") }
     private fun dp(v: Int) = Ui.dp(this, v)

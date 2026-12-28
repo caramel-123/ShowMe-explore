@@ -61,6 +61,13 @@ class Look(all: List<Line>, val w: Int, val h: Int, private val bmp: Bitmap, pri
         fun far(p: Int) = abs((p shr 16 and 255) - (ref shr 16 and 255)) + abs((p shr 8 and 255) - (ref shr 8 and 255)) + abs((p and 255) - (ref and 255)) > 60
         while (y > to) { val f = far(color(x, y)) || far(color(x - 12, y)) || far(color(x + 12, y)); if (f) { if (bottom < 0) bottom = y; top = y } else if (bottom >= 0 && bottom - y > 18) break; y -= 3 }
         return if (bottom > 0 && top > 0) top to bottom else null }
+    /** The lowest photo between these heights: a big block on the page with hardly any words in it. */
+    fun photo(from: Int, to: Int, high: Int): RectF? { var best: RectF? = null
+        for (x in listOf(w * 3 / 10, w / 2, w * 7 / 10)) { var start = -1; var y = from
+            while (y <= to) { val bg = color(w / 200, y); val c = color(x, y); val far = y < to && listOf(16, 8, 0).sumOf { abs((c shr it and 255) - (bg shr it and 255)) } > 40
+                if (far) { if (start < 0) start = y } else { if (start >= 0 && y - start >= high && lines.count { it.box.centerY() in start..y && it.box.left < x && it.box.right > x } < 3 && (best == null || y > best.bottom)) best = RectF((x - high / 2).toFloat(), start.toFloat(), (x + high / 2).toFloat(), y.toFloat()); start = -1 }
+                y += 6 } }
+        return best }
     fun color(x: Int, y: Int) = bmp.getPixel((x / scale).toInt().coerceIn(0, bmp.width - 1), (y / scale).toInt().coerceIn(0, bmp.height - 1))
     fun cut(r: RectF): Bitmap? { val l = (r.left / scale).toInt().coerceIn(0, bmp.width - 2); val t = (r.top / scale).toInt().coerceIn(0, bmp.height - 2); val cw = (r.width() / scale).toInt().coerceAtMost(bmp.width - l); val ch = (r.height() / scale).toInt().coerceAtMost(bmp.height - t); return if (cw > 8 && ch > 8) Bitmap.createBitmap(bmp, l, t, cw, ch) else null }
 }

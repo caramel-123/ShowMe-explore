@@ -40,6 +40,7 @@ function find1(argv) {
   if (bundle === '--screen') return readScreen(out, null); // only ever the app in front (what you are looking at)
   if (bundle === '--ocr') return ocr(out, argv[1].split(',').map(Number));
   if (bundle === '--front') return frontInfo(out);
+  if (bundle === '--web') return webFind(out, JSON.parse(argv[1]));
   // A name starting with @ means: circle the control (slider, switch, menu) on the same row as this label.
   const raw = argv[1].split('|').filter(Boolean);
   const ctrlFlags = raw.map(x => x.startsWith('@'));
@@ -112,6 +113,21 @@ function find1(argv) {
   const flat = (a, d) => { const o = []; if (Array.isArray(a)) walk(a, d, [], o); return o; };
   const CTRL = ['AXSlider', 'AXCheckBox', 'AXSwitch', 'AXPopUpButton', 'AXComboBox', 'AXMenuButton', 'AXIncrementor', 'AXRadioGroup'];
   const nodeAt = (root, path) => { let el = root; path.forEach(j => { el = el.uiElements[j]; }); return el; };
+  // Where a slider's knob is now, 0 (left) to 1 (right). Undefined if the slider does not say.
+  // What a control says about itself. Asks the whole group at once, or just this one if the group cannot answer.
+  const ask1 = (spec, dd, k, prop, par) => {
+    const a = safe(() => spec[prop]());
+    if (Array.isArray(a)) { const f = a.flat(dd); if (f.length > k && f[k] !== null && f[k] !== undefined) return f[k]; }
+    let el = null;
+    if (dd === 0) el = par.uiElements[k];
+    else { let n = k; const groups = safe(() => spec.role()) || []; for (let i = 0; i < groups.length; i++) { const g = groups[i], c = Array.isArray(g) ? g.length : 1; if (n < c) { el = par.uiElements[i].uiElements[n]; break; } n -= c; } }
+    return el ? safe(() => el[prop]()) : undefined;
+  };
+  const knob = (spec, dd, k, par) => {
+    const one = prop => { const x = ask1(spec, dd, k, prop, par); return x === null || x === undefined ? NaN : Number(x); };
+    const v = one('value'), lo = one('minimumValue'), hi = one('maximumValue');
+    return hi > lo && v >= lo && v <= hi ? (v - lo) / (hi - lo) : undefined;
+  };
   // Look around the label (its row) for a control at the same height, to the right of it.
   const findCtrl = (root, path, ps, sz) => {
     const cy = ps[1] + sz[1] / 2;
@@ -126,9 +142,13 @@ function find1(argv) {
           if (CTRL.indexOf(r) < 0 || !pp[k] || !ss[k] || ss[k][0] <= 0 || ss[k][1] <= 0) return;
           const dy = Math.abs(pp[k][1] + ss[k][1] / 2 - cy);
           if (dy > Math.max(30, sz[1]) || pp[k][0] + ss[k][0] < ps[0]) return;
-          if (!best || dy < best.dy) best = { dy, role: r, x: pp[k][0], y: pp[k][1], w: ss[k][0], h: ss[k][1] };
+          if (!best || dy < best.dy) best = { dy, k, role: r, x: pp[k][0], y: pp[k][1], w: ss[k][0], h: ss[k][1] };
         });
-        if (best) return best;
+        if (best) { // also say how it is set now, so ShowMe knows when you are finished
+          if (best.role === 'AXSlider') best.frac = knob(spec, dd, best.k, par);
+          else { const v = ask1(spec, dd, best.k, 'value', par); if (['string', 'number', 'boolean'].includes(typeof v)) best.val = v; }
+          return best;
+        }
       }
     }
     return null;
@@ -185,6 +205,74 @@ function find1(argv) {
   }
 ('\n') + '\n' + out({ ok: true, window: win, matches, ms: Date.now() - t0, seen });
   return out({ ok: true, window: win, matches });
+}
+
+// Websites: look for buttons inside the page of the web browser you are using.
+// q = { groups: [{ n: ['Reply', 'Send (*'], text, top }], need: [0], quick }
+//   A name ending in * may have more words after it. text: only boxes you can type in. top: also look at the browser's own bar.
+//   The search stops as soon as every group in "need" is found.
+// Answer: which browser, whether it is in front, its window and page title, and the matches. "out" = scrolled out of view (up or down).
+const WEB_READY = {};
+function webFind(out, q) {
+  const se = Application('System Events'), t0 = Date.now();
+  const safe = f => { try { return f(); } catch (e) { return undefined; } };
+  const BROWSERS = ['com.apple.Safari', 'com.google.Chrome', 'company.thebrowser.Browser', 'com.microsoft.edgemac', 'com.brave.Browser'];
+  let fp;
+  try { fp = se.processes.whose({ frontmost: true })[0]; fp.name(); }
+  catch (e) { const m = String(e && e.message || e); return out({ error: /-1743|authori/i.test(m) ? 'no_automation' : /assistive|1719|25211/i.test(m) ? 'not_trusted' : 'helper_failed' }); }
+  const frontBid = safe(() => fp.bundleIdentifier()) || '', frontName = safe(() => fp.name()) || '';
+  let p = null, bid = '';
+  if (BROWSERS.indexOf(frontBid) >= 0) { p = fp; bid = frontBid; }
+  else for (const b of BROWSERS) { const l = se.processes.whose({ bundleIdentifier: b }); if (safe(() => l.length)) { p = l[0]; bid = b; break; } }
+  if (!p) return out({ error: 'not_running', frontBid, frontName });
+  const front = bid === frontBid, id = bid + ':' + safe(() => p.unixId());
+  // Chrome-style browsers only share what is inside web pages when asked to (once is enough).
+  if (!WEB_READY[id]) { WEB_READY[id] = 1; try { p.attributes.byName('AXManualAccessibility').value = true; } catch (e) {} try { p.attributes.byName('AXEnhancedUserInterface').value = true; } catch (e) {} }
+  const box = el => { const a = safe(() => el.position()), b = safe(() => el.size()); return a && b ? { x: a[0], y: a[1], w: b[0], h: b[1] } : null; };
+  const count = safe(() => p.windows.length) || 0;
+  const base = { ok: true, bid, front, frontBid, frontName };
+  if (!count) return out(Object.assign(base, { window: null, title: '', matches: [] }));
+  const roots = [p.windows[0]], w0 = box(roots[0]);
+  let main = w0, title = safe(() => roots[0].name()) || '';
+  // A small question box ("Allow camera?") can be a window of its own: look at the page behind it too.
+  if (count > 1 && w0 && (w0.w < 520 || w0.h < 300)) { roots.push(p.windows[1]); main = box(roots[1]) || w0; title = safe(() => roots[1].name()) || title; }
+  const clean = s => norm(String(s == null ? '' : s).replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"'));
+  const groups = (q.groups || []).map(g => ({ text: !!g.text, top: !!g.top, n: g.n.map(x => { const star = /\*$/.test(x); return { t: clean(x.replace(/\*$/, '')), star }; }) }));
+  const got = groups.map(() => false), need = q.need || [], matches = [], TYPE = /AXTextArea|AXTextField|AXComboBox|AXSearchField/;
+  const walk = (a, d, path, o) => { if (!Array.isArray(a)) return; if (d === 0) { a.forEach((v, i) => o.push({ v, path: path.concat(i) })); return; } a.forEach((x, i) => walk(x, d - 1, path.concat(i), o)); };
+  const flat = (a, d) => { const o = []; walk(a, d, [], o); return o; };
+  const limit = q.quick ? 1500 : 5000, deep = q.quick ? 9 : 60, done = () => need.length > 0 && need.every(i => got[i]);
+  for (const root of roots) {
+    const win = box(root) || main; if (!win || !groups.length) break;
+    let spec = root.uiElements;
+    for (let d = 0; d < deep && Date.now() - t0 < limit && !done(); d++) {
+      const names = safe(() => spec.name()); if (!Array.isArray(names)) break;
+      const nm = flat(names, d); if (!nm.length) break;
+      const de = flat(safe(() => spec.description()), d), same = de.length === nm.length; // icon buttons keep their name in the description
+      nm.forEach((it, k) => {
+        const texts = [it.v, same ? de[k].v : ''].filter(x => typeof x === 'string' && x).map(clean);
+        if (!texts.length || matches.length > 60) return;
+        groups.forEach((g, gi) => {
+          let i = -1, exact = false;
+          g.n.forEach((n, j) => { if (i >= 0 || !n.t) return; if (texts.some(t => t === n.t)) { i = j; exact = true; } else if (n.star && texts.some(t => t.startsWith(n.t))) i = j; });
+          if (i < 0) return;
+          let el = root; it.path.forEach(j => { el = el.uiElements[j]; });
+          const role = safe(() => el.role()) || ''; if (g.text && !TYPE.test(role)) return;
+          const b = box(el); if (!b || b.w < 4 || b.h < 4) return; // hidden
+          const cx = b.x + b.w / 2, cy = b.y + b.h / 2, m = Object.assign({ g: gi, i, exact, role }, b);
+          if (cx < win.x || cx > win.x + win.w) return;
+          if (root === roots[0] && !g.top && win.h > 300 && cy >= win.y && cy < win.y + 75) return; // tabs and address bar, not the page
+          if (cy < win.y || cy < win.y + 75 && win.h > 300 && !g.top) m.out = 'down'; else if (cy > win.y + win.h) m.out = 'up';
+          if (role === 'AXSlider') { const v = Number(safe(() => el.value())), lo = Number(safe(() => el.minimumValue())), hi = Number(safe(() => el.maximumValue())); if (hi > lo && v >= lo && v <= hi) m.frac = (v - lo) / (hi - lo); }
+          if (g.top) { const v = safe(() => el.value()); if (typeof v === 'string') m.val = v.slice(0, 300); }
+          matches.push(m); if (!m.out) got[gi] = true;
+        });
+      });
+      spec = spec.uiElements;
+    }
+    if (done()) break;
+  }
+  return out(Object.assign(base, { window: main, title, matches, ms: Date.now() - t0 }));
 }
 
 // Scam Alert: read the words in the front window (stays on this Mac; nothing is saved or sent).

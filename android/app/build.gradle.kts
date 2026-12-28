@@ -2,7 +2,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "com.showme.phone"
     compileSdk = 34
-    defaultConfig { applicationId = "com.showme.phone"; minSdk = 26; targetSdk = 34; versionCode = 10; versionName = "0.7.1" }
+    defaultConfig { applicationId = "com.showme.phone"; minSdk = 26; targetSdk = 34; versionCode = 11; versionName = "0.8.0" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     // For trying it on your own phone. The Play Store needs your own upload key instead.

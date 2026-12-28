@@ -12,10 +12,9 @@ class Place(val pkg: String?, private vararg val pages: String, private val row:
             // The same note Settings' own search uses: scroll to this row and light it up. Phones that do not know it ignore it.
             if (row.isNotEmpty()) { putExtra(":settings:fragment_args_key", row); putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", row) }) }
         }
-    val name get() = when (pkg) { null -> "Settings"; "com.google.android.youtube" -> "YouTube"; else -> "Messenger" }
+    val name get() = when (pkg) { null -> "Settings"; "com.google.android.youtube" -> "YouTube"; "com.facebook.katana" -> "Facebook"; "com.google.android.gm" -> "Gmail"; else -> "Messenger" }
 }
 val MESSENGER = Place("com.facebook.orca")
-private val YOUTUBE = Place("com.google.android.youtube")
 private fun display(row: String) = Place(null, Settings.ACTION_DISPLAY_SETTINGS, row = row)
 
 private fun tap(say: String, vararg names: String, hint: String = "You may need to scroll down.") = Step(Kind.TAP, say, names.toList(), hint, spot = Spot.LIST)
@@ -71,21 +70,6 @@ val PHONE_GUIDES = listOf(
         choose("Tap the <b>language</b> you want.")), Group.CARE, Place(null, Settings.ACTION_LOCALE_SETTINGS)),
     Guide("time", "Fix the date and time", "When the clock is wrong", R.drawable.ic_clock, "clock hour day oras petsa", listOf(
         tap("Turn on <b>Set time automatically</b>.", "set time automatically", "automatic date and time", "use network-provided time")), Group.CARE, Place(null, Settings.ACTION_DATE_SETTINGS, row = "auto_time")),
-)
-
-val YOUTUBE_GUIDES = listOf(
-    Guide("yt-find", "Find a video", "Search for a song or a show", R.drawable.ic_find, "youtube search watch music song palabas", listOf(
-        Step(Kind.TAP, "Tap the <b>magnifying glass</b> at the top right.", listOf("search", "search youtube"), "Look at the top right.", spot = Spot.TOP_RIGHT, pic = R.drawable.ic_find),
-        Step(Kind.TYPE, "Type what you want to <b>watch</b>.", listOf("search youtube", "search")),
-        choose("Tap the <b>search</b> button on the keyboard, then tap a <b>video</b>.")), Group.YOUTUBE, YOUTUBE),
-    Guide("yt-full", "Make a video full screen", "See it bigger", R.drawable.ic_video, "youtube bigger large whole", listOf(
-        choose("Tap a <b>video</b> to open it."),
-        Step(Kind.AREA, "Tap the <b>middle of the video</b> once.", spot = Spot.VIDEO),
-        Step(Kind.TAP, "Tap the <b>square</b> at the bottom right of the video.", listOf("enter fullscreen", "enter full screen", "full screen"), "Look at the bottom right of the video.", spot = Spot.VIDEO)), Group.YOUTUBE, YOUTUBE),
-    Guide("yt-cc", "Turn on captions", "Read what people say", R.drawable.ic_text, "youtube subtitles words read hear cc", listOf(
-        choose("Tap a <b>video</b> to open it."),
-        Step(Kind.AREA, "Tap the <b>middle of the video</b> once.", spot = Spot.VIDEO),
-        Step(Kind.TAP, "Tap <b>CC</b> at the top of the video.", listOf("captions", "turn on captions", "cc"), "Look at the top right of the video.", spot = Spot.VIDEO)), Group.YOUTUBE, YOUTUBE),
 )
 
 /** Finds guides for what someone typed or said. Small spelling mistakes are fine: "brighness" finds brightness. */

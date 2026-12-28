@@ -1,6 +1,6 @@
 {
   "name": "showme-desktop",
-  "version": "0.3.4",
+  "version": "0.4.0",
   "description": "ShowMe: say what you need, and a glowing circle shows you where to click on your real screen.",
   "main": "src/main.js",
   "private": true,
@@ -8,6 +8,7 @@
     "postinstall": "node scripts/build-helper.js",
     "start": "electron .",
     "test": "node test/match.test.js && node test/phrases.test.js && node test/scam.test.js",
+    "test:flow": "node test/flow.test.js",
     "check": "node scripts/check-guides.js",
     "dist": "electron-builder --mac --publish never",
     "release:check": "node scripts/release.js --check",

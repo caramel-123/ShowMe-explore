@@ -21,7 +21,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 import java.util.Locale
 
 /**
- * Draws the dot and the step card on top of Messenger.
+ * Draws the dot and the step card on top of the app the guide is about.
  * It reads button names only while a guide is running and only in the apps listed in res/xml/guide_service.xml.
  * It never taps, types or scrolls for the person, and nothing it reads is saved or sent.
  */
@@ -55,7 +55,7 @@ class GuideService : AccessibilityService() {
     override fun onInterrupt() { tts?.stop() }
 
     /* ---------- start, stop, next ---------- */
-    fun open(g: Guide): Intent? = g.place.intent(this) ?: if (g.place === MESSENGER && resources.getBoolean(R.bool.practice)) packageManager.getLaunchIntentForPackage(PRACTICE) else null
+    fun open(g: Guide): Intent? = (if (resources.getBoolean(R.bool.practice) && g.place.name in listOf("Facebook", "Gmail")) Intent().setClassName(PRACTICE, "$PRACTICE.AppActivity").putExtra("app", g.place.name.lowercase()) else null) ?: g.place.intent(this) ?: if (g.place === MESSENGER && resources.getBoolean(R.bool.practice)) packageManager.getLaunchIntentForPackage(PRACTICE) else null
 
     fun begin(g: Guide) {
         stop(); guide = g; openApp(); go(0)
@@ -134,7 +134,7 @@ class GuideService : AccessibilityService() {
         ensure(); place(target)
         // A long list: stop the line above the card.
         val c = card; ring?.show(target?.let { t -> if (c != null && !cardTop && t.height() > resources.displayMetrics.heightPixels * .4) Rect(t).apply { val at = IntArray(2); c.getLocationOnScreen(at); if (at[1] > this.top + dp(80)) this.bottom = minOf(this.bottom, at[1] - dp(14)) } else t })
-        say(head, if (lost && s.hint.isNotEmpty()) s.hint else s.say, "Next")
+        say(head, s.say, "Next", if (lost) s.hint else "")
         trace()
     }
     /** Test version only: where the circle is, so a test can tap there. */
@@ -203,10 +203,11 @@ class GuideService : AccessibilityService() {
         val c = card ?: return; if (want == cardTop) return
         cardTop = want; val p = c.layoutParams as LayoutParams; p.gravity = if (want) Gravity.TOP else Gravity.BOTTOM; p.y = dp(if (want) 44 else 28); wm.updateViewLayout(c, p)
     }
-    private fun say(head: String, html: String, btn: String) {
-        ensure(); if (html == shown) return
-        shown = html; val s = guide?.steps?.getOrNull(step)
-        card?.let { it.set(if (head == "Well done!") "✓" else "${step + 1}", head, html, "", if (head == "Well done!") 0 else s?.pic ?: 0, if (btn != "Next") btn else if (s?.many == true || s?.wait == true) "Done ✓" else ""); (it.layoutParams as LayoutParams).let { p -> p.height = it.tall(p.width); wm.updateViewLayout(it, p) }; speak(it.spoken) }
+    /** `more` is the extra tip under the step. It comes when the button can't be found, and only the tip is read aloud then. */
+    private fun say(head: String, html: String, btn: String, more: String = "") {
+        ensure(); if (html + more == shown) return
+        val tip = more.isNotEmpty() && shown == html; shown = html + more; val s = guide?.steps?.getOrNull(step)
+        card?.let { it.set(if (head == "Well done!") "✓" else "${step + 1}", head, html, more, if (head == "Well done!") 0 else s?.pic ?: 0, if (btn != "Next") btn else if (s?.many == true || s?.wait == true) "Done ✓" else ""); (it.layoutParams as LayoutParams).let { p -> p.height = it.tall(p.width); wm.updateViewLayout(it, p) }; speak(if (tip) more else it.spoken) }
     }
     private fun speak(t: String) { if (ttsReady && getSharedPreferences("showme", 0).getBoolean("voice", true)) tts?.speak(t, TextToSpeech.QUEUE_FLUSH, null, "step") }
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
