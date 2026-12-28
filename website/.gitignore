@@ -1,0 +1,3 @@
+# The app files are too big for Git. Copy them from dist/ (see README).
+downloads/
+.vercel
