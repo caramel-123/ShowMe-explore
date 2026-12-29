@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#000"><script>
+const fs=require('fs'),{spawn}=require('child_process'),{ipcRenderer}=require('electron');const job=JSON.parse(decodeURIComponent(location.hash.slice(1)));const say=s=>ipcRenderer.send('say',s);
+(async()=>{try{
+  const f=new FontFace('Quicksand','url('+job.font+')',{weight:'300 700'});await f.load();document.fonts.add(f);
+  if(job.sheet){const cv=document.createElement('canvas');cv.width=1500;cv.height=2000;require('./look.js').sheet(cv.getContext('2d'),1500,2000,job.t||.5);fs.writeFileSync(job.out,Buffer.from(cv.toDataURL('image/jpeg',.9).split(',')[1],'base64'));return ipcRenderer.send('done')}
+  const {Story}=require('./story.js');const s=new Story(job);const {W,H,fps}=s;const run=async(args,times)=>{const p=spawn('/opt/homebrew/bin/ffmpeg',['-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgba','-s',W+'x'+H,'-r',String(fps),'-i','-',...args]);let err='';p.stderr.on('data',d=>err+=d);const t0=Date.now();for(let i=0;i<times.length;i++){const b=s.frame(times[i],i);if(!p.stdin.write(Buffer.from(b)))await new Promise(r=>p.stdin.once('drain',r));if(i%150===149){const q=(Date.now()-t0)/1000;say(`${i+1}/${times.length} ${(q/(i+1)*1000).toFixed(0)} ms each`);await new Promise(r=>setTimeout(r))}}p.stdin.end();await new Promise(r=>p.on('close',r));if(err)say(err)};
+  if(job.stills)await run(['-vf',`scale=${job.small||270}:-1,tile=${job.cols||6}x${Math.ceil(job.stills.length/(job.cols||6))}:padding=6:color=gray`,'-frames:v','1','-q:v','3',job.out],job.stills);
+  else{const a=Math.round((job.from||0)*fps),b=Math.round((job.to||s.len)*fps);await run(['-c:v','libx264','-preset','medium','-crf',String(job.crf||19),'-maxrate','9M','-bufsize','18M','-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-movflags','+faststart',job.out],Array.from({length:b-a},(_,i)=>(a+i)/fps))}
+  ipcRenderer.send('done')}catch(e){say(String(e.stack||e));ipcRenderer.send('fail')}})();
+</script>

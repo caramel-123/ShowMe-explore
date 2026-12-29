@@ -36,6 +36,12 @@ svg.w,svg.o,svg.p,svg.y{background:none}
 
 /* the middle */
 main{position:relative;z-index:1;width:min(520px,100%);margin:auto;padding:34px 20px 40px}
+/* the way back to the first page */
+.home{display:inline-flex;align-items:center;gap:10px;min-height:52px;margin:0 0 22px;padding:0 24px 0 18px;border-radius:26px;background:#fff;color:var(--dark);font-weight:700;font-size:1.1rem;text-decoration:none;transition:transform .35s var(--spring)}
+.home svg{width:24px;height:24px;color:#F57F00;transition:transform .35s var(--spring)}
+.home:hover svg{transform:translateX(-4px)}
+.home:active{transform:scale(.97)}
+.home:focus-visible{outline:4px solid var(--dark);outline-offset:3px}
 h1{margin:0 0 6px}
 h1 svg{width:min(280px,72%);height:auto;margin:auto;fill:#fff}
 h1 .pupil{--reach:1}
@@ -81,6 +87,7 @@ ul{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:11px}
 <div class="side left" aria-hidden="true">{{LEFT}}</div>
 <div class="side right" aria-hidden="true">{{RIGHT}}</div>
 <main>
+<a class="home" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to Showme</a>
 <h1><svg viewBox="26 26 775 204" role="img" aria-label="Showme"><path fill-rule="evenodd" d="M30 128a98 98 0 1 1 196 0a98 98 0 1 1-196 0ZM70 128a58 58 0 1 0 116 0a58 58 0 1 0-116 0Z"/><circle class="pupil" cx="128" cy="128" r="22"/>{{WORDS}}</svg></h1>
 <p class="tag">Show the step, learn by doing</p>
 <ul>
