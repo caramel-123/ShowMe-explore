@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showme: all our links</title>
+<meta name="description" content="Download Showme and follow us on Facebook, Instagram, YouTube, X and LinkedIn.">
+<link rel="canonical" href="https://getshowme.vercel.app/links">
+<meta property="og:title" content="Showme: all our links">
+<meta property="og:description" content="Show the step, learn by doing.">
+<meta property="og:url" content="https://getshowme.vercel.app/links">
+<meta property="og:image" content="https://getshowme.vercel.app/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FF9A24">
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Quicksand;src:url(../fonts/quicksand.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--dark:#33210A;--soft:#6B4A1B;--t:25vw;--spring:cubic-bezier(.3,1.5,.5,1);--ease:cubic-bezier(.2,.8,.2,1)}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:112.5%;background:#FFC21F;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:clip;color:var(--dark);font:600 1rem/1.3 Quicksand,ui-rounded,"Trebuchet MS",sans-serif;background:url(../img/grain.png),linear-gradient(172deg,#FF931A,#FFA825 45%,#FFCB1C)}
+.away{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+svg{display:block}
+
+/* the squares */
+.band,.side{display:grid;pointer-events:auto}
+.band{grid-template-columns:repeat(4,1fr);grid-auto-rows:var(--t)}
+.side{display:none}
+.t{display:grid;place-items:center;overflow:hidden;background-image:url(../img/grain.png),var(--back)}
+.t svg{width:74%;height:74%;overflow:visible;transition:transform .9s var(--spring);transform:rotate(var(--turn,0deg))}
+.w{--back:linear-gradient(#fff,#fff)}.o{--back:linear-gradient(135deg,#FFB637,#FF8F12)}.p{--back:linear-gradient(135deg,#FFF1B5,#FFD93B)}
+svg.w{fill:#fff}svg.o{fill:url(#sun)}svg.p,svg.y{fill:url(#butter)}
+svg.w,svg.o,svg.p,svg.y{background:none}
+.pupil{transform:translate(calc(var(--ex,.55)*28px),calc(var(--ey,-.55)*28px));transition:transform .25s var(--ease)}
+
+/* the middle */
+main{position:relative;z-index:1;width:min(520px,100%);margin:auto;padding:34px 20px 40px}
+h1{margin:0 0 6px}
+h1 svg{width:min(280px,72%);height:auto;margin:auto;fill:#fff}
+h1 .pupil{--reach:1}
+.tag{margin:0 0 26px;color:#fff;text-align:center;font-weight:700;font-size:1.42rem;line-height:1.2;text-wrap:balance}
+ul{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.row{display:flex;align-items:stretch;min-height:70px;overflow:hidden;border-radius:20px;background:linear-gradient(90deg,transparent 60px,#fff 60px);color:var(--dark);text-decoration:none;transition:transform .35s var(--spring)}
+.row:hover{transform:scale(1.025)}
+.row:active{transform:scale(.975)}
+.row:focus-visible{outline:4px solid var(--dark);outline-offset:3px}
+.tile{flex:none;width:70px;display:grid;place-items:center;background-image:url(../img/grain.png),var(--back)}
+.tile.o{color:#fff}.tile.p{color:#F57F00}
+.tile svg{width:34px;height:34px;transition:transform .5s var(--spring)}
+.row:hover .tile svg{transform:rotate(-8deg) scale(1.12)}
+.words{flex:1;min-width:0;align-self:center;padding:10px 4px 10px 18px}
+.words b{display:block;font-weight:700;font-size:1.2rem;line-height:1.2}
+.words span{color:var(--soft);font-size:.95rem;overflow-wrap:anywhere}
+.spot{flex:none;align-self:center;width:20px;height:20px;margin:0 22px 0 8px;border-radius:50%;background:#FFE9A6}
+.first,.first .tile{min-height:88px}
+.first .tile{width:88px}
+.first .tile svg{width:42px;height:42px}
+.first .words b{font-size:1.4rem}
+/* the Showme dot: it goes to the link you are on */
+.dot{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#FF8A00;pointer-events:none;transition:transform .55s var(--ease)}
+.dot::before{content:"";position:absolute;inset:0;border-radius:50%;background:#FF8A00}
+.dot.beat::before{animation:beat 1.2s ease-out 3}
+@keyframes beat{from{transform:scale(1);opacity:.55}to{transform:scale(3);opacity:0}}
+
+@media (min-width:980px){
+  :root{--t:min((100vw - 620px)/6,150px)}
+  .band{display:none}
+  .side{display:grid;position:fixed;top:0;grid-template-columns:repeat(3,var(--t));grid-auto-rows:var(--t);height:100%;overflow:hidden}
+  .left{left:0}.right{right:0}
+}
+@media (max-width:430px){.words{padding-left:15px}.spot{margin:0 16px 0 4px}.first .tile{width:74px}.first .words b{font-size:1.25rem}.first .words span{font-size:.92rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="away" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="sun" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFB637"/><stop offset="1" stop-color="#FF8A00"/></linearGradient>
+<linearGradient id="butter" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFF1B5"/><stop offset="1" stop-color="#FFD02E"/></linearGradient></defs>{{SYMBOLS}}</svg>
+<div class="band" aria-hidden="true">{{TOP}}</div>
+<div class="side left" aria-hidden="true">{{LEFT}}</div>
+<div class="side right" aria-hidden="true">{{RIGHT}}</div>
+<main>
+<h1><svg viewBox="26 26 775 204" role="img" aria-label="Showme"><path fill-rule="evenodd" d="M30 128a98 98 0 1 1 196 0a98 98 0 1 1-196 0ZM70 128a58 58 0 1 0 116 0a58 58 0 1 0-116 0Z"/><circle class="pupil" cx="128" cy="128" r="22"/>{{WORDS}}</svg></h1>
+<p class="tag">Show the step, learn by doing</p>
+<ul>
+{{ROWS}}
+</ul>
+</main>
+<div class="band" aria-hidden="true">{{BOTTOM}}</div>
+<script>
+(() => {
+  const list = document.querySelector('ul'), rows = [...document.querySelectorAll('.row')];
+  const still = matchMedia('(prefers-reduced-motion:reduce)');
+
+  // the dot
+  const dot = document.createElement('i'); dot.className = 'dot'; let on = rows[0];
+  const place = () => {
+    const a = list.getBoundingClientRect(), row = on.closest('li').getBoundingClientRect(), spot = on.querySelector('.spot');
+    dot.style.transform = `translate(${spot.offsetLeft + spot.offsetWidth / 2}px,${row.top - a.top + row.height / 2}px)`;
+  };
+  const go = row => { on = row; place(); dot.classList.remove('beat'); void dot.offsetWidth; dot.classList.add('beat'); };
+  list.append(dot); go(rows[0]);
+  rows.forEach(r => ['pointerenter', 'focus'].forEach(e => r.addEventListener(e, () => go(r))));
+  addEventListener('resize', place); document.fonts && document.fonts.ready.then(place);
+
+  // Email: a new message in Gmail. Computers use the link itself; phones open the Gmail app, or the phone's own mail app when Gmail is not there
+  const mail = document.querySelector('a[href*="mail.google.com"]'), to = 'showme.tech12@gmail.com', ua = navigator.userAgent;
+  if (/Android/.test(ua)) mail.href = /Chrome\//.test(ua) && !/; wv\)|FBAN|FBAV|Instagram/.test(ua) ? `intent:${to}#Intent;action=android.intent.action.SENDTO;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(mail.href)};end` : 'mailto:' + to;
+  else if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) mail.addEventListener('click', e => {
+    e.preventDefault(); location.href = 'googlegmail:///co?to=' + to;
+    setTimeout(() => { if (!document.hidden) location.href = 'mailto:' + to; }, 1600);
+  });
+
+  // every eye looks at the finger or the mouse
+  const eyes = [...document.querySelectorAll('.pupil')];
+  const look = (x, y) => eyes.forEach(p => {
+    const b = p.ownerSVGElement.getBoundingClientRect(); if (!b.width) return;
+    const inLogo = p.closest('h1'), cx = inLogo ? b.left + b.width * .13 : b.left + b.width / 2, cy = b.top + b.height / 2;
+    const dx = x - cx, dy = y - cy, far = Math.hypot(dx, dy) || 1, k = Math.min(1, far / 90) * .8 / far;
+    p.style.setProperty('--ex', dx * k); p.style.setProperty('--ey', dy * k);
+  });
+  addEventListener('pointermove', e => look(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointerdown', e => look(e.clientX, e.clientY), { passive: true });
+
+  // the squares turn when you touch them, and a few turn by themselves in the first seconds
+  const tiles = [...document.querySelectorAll('.t')].filter(t => !t.querySelector('.pupil'));
+  const turn = t => { const s = t.firstElementChild; s.style.setProperty('--turn', (parseFloat(s.style.getPropertyValue('--turn')) || 0) + 90 + 'deg'); };
+  tiles.forEach(t => { t.addEventListener('pointerenter', () => turn(t)); });
+  if (!still.matches) {
+    const seen = tiles.filter(t => t.offsetWidth); let n = 0;
+    const timer = setInterval(() => { turn(seen[Math.floor(Math.random() * seen.length)]); if (++n > 9) clearInterval(timer); }, 420);
+  }
+})();
+</script>
+</body>
+</html>

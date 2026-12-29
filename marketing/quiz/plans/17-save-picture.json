@@ -1,0 +1,68 @@
+{
+ "id": "17-save-picture",
+ "hero": "floppy",
+ "lay": 1,
+ "q": [
+  "This means save.",
+  "But what is it",
+  "a picture of?"
+ ],
+ "a": [
+  "A memory card",
+  "A television",
+  "A floppy disk"
+ ],
+ "ok": 2,
+ "fact": [
+  "People kept their",
+  "files on these."
+ ],
+ "n": 17,
+ "T": {
+  "q": [
+   0.12,
+   3.42
+  ],
+  "a": [
+   [
+    3.75,
+    4.8
+   ],
+   [
+    5.0,
+    6.05
+   ],
+   [
+    6.25,
+    7.3
+   ]
+  ],
+  "c": 7.5,
+  "R": 9.0,
+  "fact": [
+   10.25,
+   12.77
+  ],
+  "E": 13.5,
+  "dur": 16.75
+ },
+ "say": [
+  [
+   "../motion/voice/take-1.mp3",
+   18.09,
+   18.88,
+   14.0
+  ],
+  [
+   "../motion/voice/take-1.mp3",
+   19.09,
+   20.16,
+   15.0
+  ]
+ ],
+ "voice": false,
+ "z1": 114.4,
+ "z2": 114.4,
+ "za": 74,
+ "zf": 76
+}

@@ -1,0 +1,129 @@
+{
+ "id": "02-text-capital",
+ "hero": "chat",
+ "lay": 1,
+ "q": [
+  "The Philippines",
+  "was called the",
+  "what capital",
+  "of the world?"
+ ],
+ "a": [
+  "The text capital",
+  "The email capital",
+  "The radio capital"
+ ],
+ "ok": 0,
+ "fact": [
+  "Filipinos sent hundreds of",
+  "millions of texts a day."
+ ],
+ "n": 2,
+ "T": {
+  "q": [
+   0.12,
+   3.3582769999999984
+  ],
+  "a": [
+   [
+    3.75,
+    4.663129999999999
+   ],
+   [
+    4.75,
+    5.755918999999995
+   ],
+   [
+    6.0,
+    7.091044
+   ]
+  ],
+  "c": 7.5,
+  "R": 9.0,
+  "fact": [
+   10.75,
+   14.079999999999998
+  ],
+  "E": 15.0,
+  "dur": 18.25
+ },
+ "say": [
+  [
+   "voice/take-1.mp3",
+   15.692,
+   18.95,
+   0.12
+  ],
+  [
+   "voice/take-1.mp3",
+   19.541,
+   19.913,
+   3.75
+  ],
+  [
+   "voice/take-1.mp3",
+   20.209,
+   20.7,
+   4.192
+  ],
+  [
+   "voice/take-1.mp3",
+   21.232,
+   21.678,
+   4.75
+  ],
+  [
+   "voice/take-1.mp3",
+   22.0,
+   22.51,
+   5.266
+  ],
+  [
+   "voice/take-1.mp3",
+   22.991,
+   23.481,
+   6.0
+  ],
+  [
+   "voice/take-1.mp3",
+   23.759,
+   24.31,
+   6.56
+  ],
+  [
+   "voice/take-1.mp3",
+   24.93,
+   25.764,
+   9.0
+  ],
+  [
+   "voice/take-1.mp3",
+   25.9,
+   26.5,
+   9.904
+  ],
+  [
+   "voice/take-1.mp3",
+   26.92,
+   30.27,
+   10.75
+  ],
+  [
+   "../motion/voice/take-1.mp3",
+   18.09,
+   18.88,
+   15.5
+  ],
+  [
+   "../motion/voice/take-1.mp3",
+   19.09,
+   20.16,
+   16.5
+  ]
+ ],
+ "voice": true,
+ "z1": 131.7,
+ "z2": 88.0,
+ "za": 72.9,
+ "zf": 68.1
+}

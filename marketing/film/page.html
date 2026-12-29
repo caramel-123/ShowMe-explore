@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#000"><script>
+const {spawn}=require('child_process'),{ipcRenderer}=require('electron');const job=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+(async()=>{try{
+  const {Camera}=require('./gl.js'),{Film,START,LEN}=require(job.film||'./film.js');await Film.fonts();const {W,H,fps,n}=job,cam=new Camera(W,H),film=new Film(W,H,job.sting);if(film.load)await film.load();
+  const run=async(args,times)=>{const f=spawn('/opt/homebrew/bin/ffmpeg',['-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgba','-s',W+'x'+H,'-r',String(fps),'-i','-',...args]);let err='';f.stderr.on('data',d=>err+=d);const t0=Date.now();
+    for(let i=0;i<times.length;i++){if(film.ready)await film.ready(times[i]);cam.frame(film,times[i],1/fps,n,i%997);if(!f.stdin.write(Buffer.from(cam.buf)))await new Promise(r=>f.stdin.once('drain',r));if(i%60===59){const s=(Date.now()-t0)/1000;ipcRenderer.send('say',`${i+1}/${times.length} ${(s/(i+1)*1000).toFixed(0)} ms each`);await new Promise(r=>setTimeout(r))}}
+    f.stdin.end();await new Promise(r=>f.on('close',r));if(err)ipcRenderer.send('say',err)};
+  if(job.check){ // the dot must never jump, and never leave the picture
+    const st=1/480; let p=film.dotBase(5.1), bad=[], out=[], top=0; for(let t=5.1+st;t<LEN;t+=st){const d=film.dotBase(t), v=Math.hypot(d.x-p.x,d.y-p.y)/st; if(v>top)top=v; if(v>16000)bad.push([t.toFixed(3),Math.round(v*st)+'px',d.i]); if(Math.abs(d.r-p.r)>d.r*.12)bad.push([t.toFixed(3),'size '+p.r.toFixed(0)+'>'+d.r.toFixed(0),d.i]); if(d.x<0||d.x>W||d.y<0||d.y>H)out.push(t.toFixed(2)); p=d}
+    ipcRenderer.send('say',W+'x'+H+' top speed '+Math.round(top)+' px/s, jumps '+JSON.stringify(bad.slice(0,20))+', outside '+(out.length?out[0]+' to '+out[out.length-1]+' ('+out.length+')':'never')); ipcRenderer.send('done'); return }
+  if(job.stills)await run(['-vf',`scale=${job.small||480}:-1,tile=${job.cols}x${Math.ceil(job.stills.length/job.cols)}:padding=6:color=gray`,'-frames:v','1',job.out],job.stills);
+  else{const a=Math.round((job.from??START)*fps),b=Math.round((job.to||LEN)*fps),hold=Math.round((job.hold||0)*fps);await run(['-c:v','libx264','-preset','slow','-crf',String(job.crf||15),'-pix_fmt','yuv420p','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-movflags','+faststart',job.out],Array.from({length:b-a+hold},(_,i)=>Math.min(a+i,b)/fps))}
+  ipcRenderer.send('done')}catch(e){ipcRenderer.send('say',String(e.stack||e));ipcRenderer.send('fail')}})();
+</script>

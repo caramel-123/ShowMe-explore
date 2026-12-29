@@ -1,0 +1,4 @@
+#!/bin/zsh
+# join.sh folder : story + tall team video = Showme-team-tall-story-strong.mp4 (the team video itself is not changed)
+set -e; cd "${0:a:h}"; O=$1; L=$(python3.11 -c "from times import *; print(END)")
+ffmpeg -y -loglevel error -i $O/story.mp4 -i $O/story-level.wav -i ../Showme-team-tall.mp4 -filter_complex "[0:v]setpts=PTS-STARTPTS,setsar=1[a];[2:v]setpts=PTS-STARTPTS,fps=60,setsar=1[b];[1:a]atrim=0:$L,aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[c];[2:a]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[d];[a][c][b][d]concat=n=2:v=1:a=1[v][s]" -map "[v]" -map "[s]" -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 256k -movflags +faststart ../Showme-team-tall-story-strong.mp4 && echo Showme-team-tall-story-strong.mp4

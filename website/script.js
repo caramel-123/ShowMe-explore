@@ -59,8 +59,8 @@
     after.append(make('a', { className: 'link', href: '#download', textContent: 'See it with the dot, in the app' })); if (box === heroAnswer) after.append(again()); card.append(after); box.replaceChildren(card); box.hidden = false;
   }
   const again = () => { const b = make('button', { type: 'button', className: 'link plain', textContent: 'Ask something else' }); b.addEventListener('click', () => { q.value = ''; clear(); q.focus(); }); return b; };
-  const bar = $('.ask-bar'), q = $('#q'), heroAnswer = $('#hero-answer'), tries = $('.tries'), lead = $('.hero-lead'), heroGo = $('.hero .actions'); bar.hidden = tries.hidden = false;
-  const open = on => { lead.hidden = tries.hidden = heroGo.hidden = on; heroAnswer.hidden = !on; }, clear = () => { open(false); hush(); };
+  const bar = $('.ask-bar'), q = $('#q'), heroAnswer = $('#hero-answer'), lead = $('.hero-lead'), heroGo = $('.hero .actions'); bar.hidden = false;
+  const open = on => { lead.hidden = heroGo.hidden = on; heroAnswer.hidden = !on; }, clear = () => { open(false); hush(); };
   const choices = (words, list) => { const row = make('div', { className: 'choices' }); list.forEach(g => { const b = make('button', { type: 'button', textContent: g.name }); b.addEventListener('click', () => { q.value = g.name; answer(heroAnswer, g); hero?.found(true); $('button', heroAnswer)?.focus({ preventScroll: true }); }); row.append(b); }); heroAnswer.replaceChildren(make('div', { className: 'answer-card' }, make('h3', { textContent: words }), row)); heroAnswer.hidden = false; };
   function ask(text) {
     const r = ranked(text); if (!text.trim()) { clear(); q.focus(); return; } hush(); open(true);
@@ -70,7 +70,6 @@
   }
   bar.addEventListener('submit', e => { e.preventDefault(); ask(q.value); });
   q.addEventListener('input', () => { if (!q.value) clear(); });
-  tries.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { q.value = b.textContent; ask(b.textContent); } });
   { // the box types its own examples until you use it
     const LINES = ['Make the letters bigger', 'lakas ng tunog', 'Skip an ad', 'Post a photo', 'wifi', 'Reply to one message', 'Free up space']; let n = 0, i = LINES[0].length, wait = 24, back = true;
     setInterval(() => { if (calm || document.hidden || document.activeElement === q || q.value) return; if (wait-- > 0) return; const w = LINES[n]; if (back) { i--; if (i <= 0) { back = false; n = (n + 1) % LINES.length; wait = 4; } } else if (++i >= LINES[n].length) { back = true; wait = 28; } q.placeholder = (back ? w : LINES[n]).slice(0, Math.max(0, i)) || ' '; }, 70);
@@ -78,8 +77,8 @@
 
   /* ---------- first screen ---------- */
   const hero = scene('hero', $('.hero')), toyBar = $('.toy-bar'), dance = $('.dance'), calmButton = $('.calm');
-  if (hero) { toyBar.hidden = false; dance.addEventListener('click', () => { const on = dance.getAttribute('aria-pressed') !== 'true'; dance.setAttribute('aria-pressed', on); dance.textContent = on ? 'Stop dancing' : 'Make them dance'; if (on && calm) setCalm(false); hero.dance(on); }); }
-  function setCalm(on) { calm = on; root.classList.toggle('still', on); calmButton.setAttribute('aria-pressed', on); calmButton.textContent = on ? 'Let them move' : 'Stop the moving'; if (live) S.setCalm(on); pit(); try { localStorage.setItem('calm', on ? '1' : '0'); } catch { /* private window */ } }
+  if (hero) { toyBar.hidden = false; dance.addEventListener('click', () => { const on = dance.getAttribute('aria-pressed') !== 'true'; dance.setAttribute('aria-pressed', on); if (on && calm) setCalm(false); hero.dance(on); }); }
+  function setCalm(on) { calm = on; root.classList.toggle('still', on); calmButton.setAttribute('aria-pressed', on); calmButton.querySelector('use').setAttribute('href', on ? '#i-play' : '#i-pause'); if (live) S.setCalm(on); pit(); try { localStorage.setItem('calm', on ? '1' : '0'); } catch { /* private window */ } }
   calmButton.addEventListener('click', () => setCalm(!calm));
 
   /* ---------- practice phone: follow the dot, make the page's letters bigger ---------- */

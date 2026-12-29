@@ -1,0 +1,64 @@
+{
+ "id": "19-bigger-letters",
+ "hero": "letters",
+ "lay": 0,
+ "q": [
+  "You can make",
+  "the letters",
+  "on your phone",
+  "bigger."
+ ],
+ "a": [
+  "True",
+  "False"
+ ],
+ "ok": 0,
+ "fact": [
+  "Open Settings,",
+  "then Display."
+ ],
+ "n": 19,
+ "T": {
+  "q": [
+   0.12,
+   3.18
+  ],
+  "a": [
+   [
+    3.5,
+    4.55
+   ],
+   [
+    4.75,
+    5.8
+   ]
+  ],
+  "c": 6.0,
+  "R": 7.5,
+  "fact": [
+   8.75,
+   10.73
+  ],
+  "E": 11.5,
+  "dur": 14.75
+ },
+ "say": [
+  [
+   "../motion/voice/take-1.mp3",
+   18.09,
+   18.88,
+   12.0
+  ],
+  [
+   "../motion/voice/take-1.mp3",
+   19.09,
+   20.16,
+   13.0
+  ]
+ ],
+ "voice": false,
+ "z1": 133.2,
+ "z2": 88.0,
+ "za": 74,
+ "zf": 76
+}

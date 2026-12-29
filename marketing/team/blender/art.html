@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><body><script>
+const fs=require('fs'),path=require('path'),{ipcRenderer}=require('electron'),here=__dirname;(async()=>{try{
+const f=new FontFace('Qs',fs.readFileSync(path.join(here,'../../film/fonts/Quicksand.ttf')).buffer,{weight:'300 700'});await f.load();document.fonts.add(f);
+const N=4096,K=N/304; // the flat shirt in Canva's own pixels: 304 wide around the middle, 0 at the collar
+const sheet=(back)=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#17171a';x.fillRect(0,0,N,N);const X=v=>(v+152)*K,Y=v=>(v+22)*K;
+ x.strokeStyle='rgba(255,255,255,.085)';x.lineWidth=K*.42;x.setLineDash([K*1.5,K*.8]);const L=(a,b,d,e)=>{x.beginPath();x.moveTo(X(a),Y(b));x.lineTo(X(d),Y(e));x.stroke()};
+ for(const q of [7,8.6]){L(-80,260-q,80,260-q);for(const s of [-1,1]){const n=[-(124-93),-(128-96)],l=Math.hypot(...n),dx=n[0]/l*q*s*-1,dy=n[1]/l*q; const ux=(96-128),uy=(124-93),ul=Math.hypot(ux,uy),px=-uy/ul*q,py=ux/ul*q;L(s*(128+px),93+py,s*(96+px),124+py)}}
+ x.setLineDash([]);const G=(a,b,y)=>{const g=x.createLinearGradient(X(a),Y(y-4),X(b),Y(y+4));g.addColorStop(0,'#FFD60A');g.addColorStop(1,'#FF8A00');return g};
+ if(!back){const w=47.5,s=w/(803.6-30),x0=34.5-w/2,y=60;x.save();x.translate(X(x0)-30*s*K,Y(y)-128*s*K);x.scale(s*K,s*K);x.fillStyle=(()=>{const g=x.createLinearGradient(50,40,220,230);g.addColorStop(0,'#FFD60A');g.addColorStop(1,'#FF8A00');return g})();x.beginPath();x.arc(128,128,98,0,Math.PI*2);x.closePath();x.moveTo(186,128);x.arc(128,128,58,0,Math.PI*2);x.closePath();x.fill('evenodd');x.beginPath();x.arc(142,114,22,0,Math.PI*2);x.fill();
+   const g=x.createLinearGradient(279,90,804,170);g.addColorStop(0,'#FFD60A');g.addColorStop(1,'#FF8A00');x.fillStyle=g;x.font='700 128px Qs';x.fillText('Showme',278.8,174);x.restore()}
+ else{const t='Show the step, Learn by doing';x.font='700 100px Qs';const s=106/(x.measureText(t).width/K)*100;x.font=`700 ${s}px Qs`;x.fillStyle=G(-53,53,38);x.textAlign='center';x.fillText(t,X(0),Y(38)+s*.27)}
+ return c};
+for(const [n,b] of [['front',false],['back',true]])fs.writeFileSync(path.join(here,'../art/shirt-'+n+'.png'),Buffer.from(sheet(b).toDataURL('image/png').split(',')[1],'base64'));
+ipcRenderer.send('done')}catch(e){ipcRenderer.send('say',String(e.stack||e));ipcRenderer.send('fail')}})()</script>

@@ -56,6 +56,8 @@
 <symbol id="i-skip" viewBox="0 0 100 100"><path d="M18 22c0-5 5-7 8-5l40 28c4 3 4 7 0 10l-40 28c-3 2-8 0-8-5z" fill="currentColor"/><rect x="74" y="16" width="12" height="68" rx="6" fill="currentColor"/></symbol>
 <symbol id="i-clip" viewBox="0 0 100 100"><path d="M72 44L45 71a13 13 0 0 1-19-19l32-32a19 19 0 0 1 27 27L52 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/></symbol>
 <symbol id="i-add" viewBox="0 0 100 100"><path d="M50 18v64M18 50h64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="15"/></symbol>
+<symbol id="i-dance" viewBox="0 0 100 100"><path d="M38 74V24l42-10v50" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="75" r="15" fill="currentColor"/><circle cx="69" cy="65" r="15" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 100 100"><rect x="24" y="18" width="20" height="64" rx="9" fill="currentColor"/><rect x="56" y="18" width="20" height="64" rx="9" fill="currentColor"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to the page</a>
 
@@ -64,9 +66,8 @@
   <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu" aria-label="Main">
     <a href="#how">How it works</a>
-    <a href="#ask">What to ask</a>
     <a href="#about">About us</a>
-    <a href="#questions">Questions</a>
+    <a class="button small sunny" href="links/">Our links</a>
     <a class="button small" href="#download">Download</a>
   </nav>
 </header>
@@ -76,15 +77,14 @@
 <section class="hero scene">
   <div class="hero-words">
     <h1 aria-label="Show the step, learn by doing."><span aria-hidden="true">Sh<i class="o"></i>w the step, learn by d<i class="o"></i>ing.</span></h1>
-    <p class="lead hero-lead">Ask for help with your phone. Showme puts a dot right where to tap and reads each step out loud. You do the tapping.</p>
+    <p class="lead hero-lead">Ask. The dot shows you where to tap.</p>
     <form class="ask-bar" role="search" hidden>
       <label class="away" for="q">What do you need help with?</label>
       <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Make the letters bigger" data-guide>
       <button type="submit">Ask</button>
     </form>
-    <p class="tries" hidden><button type="button">Connect to Wi-Fi</button> <button type="button">Video call my family</button> <button type="button">Skip an ad</button></p>
     <div class="answer" id="hero-answer" role="status" hidden></div>
-    <p class="actions"><a class="button" href="#download">Download Showme</a> <span class="fine">For Android phones and Mac.</span></p>
+    <p class="actions"><a class="button" href="#download">Download Showme</a></p>
     <p class="fine iphone" hidden>You’re on an iPhone or iPad. Showme isn’t ready for those yet.</p>
   </div>
   <div class="mosaic">
@@ -95,7 +95,7 @@
     <span class="s orange arch big-arch"></span>
     <div class="hero-spot" data-spot><img class="still-toy" src="img/grandma-wave.webp" width="770" height="1116" alt="A toy grandma with round glasses, waving and smiling." fetchpriority="high"></div>
   </div>
-  <p class="toy-bar" hidden><button class="pill dance" type="button" aria-pressed="false">Make them dance</button><button class="pill calm" type="button" aria-pressed="false">Stop the moving</button></p>
+  <p class="toy-bar" hidden><button class="pill round dance" type="button" aria-pressed="false" aria-label="Make them dance" title="Make them dance"><svg aria-hidden="true"><use href="#i-dance"/></svg></button><button class="pill round calm" type="button" aria-pressed="false" aria-label="Stop the moving" title="Stop the moving"><svg aria-hidden="true"><use href="#i-pause"/></svg></button></p>
 </section>
 
 <section class="try s sun" id="try" aria-labelledby="try-title">
@@ -314,8 +314,9 @@
   <div class="wrap foot">
     <div><img src="img/logo-dark.svg" width="827" height="256" alt="Showme"><p>Show the step, learn by doing.</p></div>
     <ul>
+      <li><a class="button small sunny" href="links/">All our links</a></li>
       <li><a href="mailto:showme.tech12@gmail.com">showme.tech12@gmail.com</a></li>
-      <li><a href="https://www.facebook.com/profile.php?id=122096666631607029">Facebook</a></li>
+      <li><a href="https://www.facebook.com/1504574872742176">Facebook</a></li>
       <li><a href="https://www.instagram.com/showme.tech12/">Instagram</a></li>
       <li><a href="https://www.youtube.com/@showmetechnology">YouTube</a></li>
     </ul>

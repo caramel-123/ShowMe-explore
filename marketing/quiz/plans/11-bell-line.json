@@ -1,0 +1,128 @@
+{
+ "id": "11-bell-line",
+ "hero": "bell",
+ "lay": 1,
+ "q": [
+  "What does a bell",
+  "with a line",
+  "mean?"
+ ],
+ "a": [
+  "The sound is off",
+  "The alarm is set",
+  "The battery is low"
+ ],
+ "ok": 0,
+ "fact": [
+  "Alerts stay quiet until",
+  "you turn it back on."
+ ],
+ "n": 11,
+ "T": {
+  "q": [
+   0.12,
+   2.29
+  ],
+  "a": [
+   [
+    2.5,
+    3.739229
+   ],
+   [
+    4.0,
+    5.406462
+   ],
+   [
+    5.5,
+    7.142155000000001
+   ]
+  ],
+  "c": 7.5,
+  "R": 9.0,
+  "fact": [
+   10.0,
+   12.975283
+  ],
+  "E": 13.5,
+  "dur": 16.75
+ },
+ "say": [
+  [
+   "voice/take-3.mp3",
+   0,
+   2.17,
+   0.12
+  ],
+  [
+   "voice/take-3.mp3",
+   2.774,
+   3.197,
+   2.5
+  ],
+  [
+   "voice/take-3.mp3",
+   3.434,
+   4.2,
+   2.993
+  ],
+  [
+   "voice/take-3.mp3",
+   4.835,
+   5.304,
+   4.0
+  ],
+  [
+   "voice/take-3.mp3",
+   5.573,
+   6.46,
+   4.54
+  ],
+  [
+   "voice/take-3.mp3",
+   7.071,
+   7.55,
+   5.5
+  ],
+  [
+   "voice/take-3.mp3",
+   7.807,
+   8.92,
+   6.049
+  ],
+  [
+   "voice/take-3.mp3",
+   9.493,
+   10.35,
+   9.0
+  ],
+  [
+   "voice/take-3.mp3",
+   10.721,
+   12.082,
+   10.0
+  ],
+  [
+   "voice/take-3.mp3",
+   12.186,
+   13.75,
+   11.431
+  ],
+  [
+   "../motion/voice/take-1.mp3",
+   18.09,
+   18.88,
+   14.0
+  ],
+  [
+   "../motion/voice/take-1.mp3",
+   19.09,
+   20.16,
+   15.0
+  ]
+ ],
+ "voice": true,
+ "z1": 115.8,
+ "z2": 115.8,
+ "za": 69.8,
+ "zf": 76
+}

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showme: show the step, learn by doing</title>
+<meta name="description" content="Showme helps people with their phone and Mac. Ask, see the dot, and tap it yourself. Download it for Android and Mac.">
+<meta property="og:title" content="Showme">
+<meta property="og:description" content="Show the step, learn by doing.">
+<link rel="canonical" href="https://getshowme.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://getshowme.vercel.app/">
+<meta property="og:image" content="https://getshowme.vercel.app/img/share.jpg">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" class="away" aria-hidden="true" focusable="false">
+{{SYMBOLS}}
+<symbol id="i-dance" viewBox="0 0 100 100"><path d="M38 74V24l42-10v50" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="75" r="15" fill="currentColor"/><circle cx="69" cy="65" r="15" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 100 100"><rect x="24" y="18" width="20" height="64" rx="9" fill="currentColor"/><rect x="56" y="18" width="20" height="64" rx="9" fill="currentColor"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <a class="logo" href="#main" aria-label="Showme, go to the top"><img src="img/logo-white.svg" width="827" height="256" alt=""></a>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#about">About us</a>
+    <a class="button small sunny" href="links/">Our links</a>
+    <a class="button small" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero scene">
+  <div class="hero-words">
+    <h1 aria-label="Show the step, learn by doing."><span aria-hidden="true">Sh<i class="o"></i>w the step, learn by d<i class="o"></i>ing.</span></h1>
+    <p class="lead hero-lead">Ask. The dot shows you where to tap.</p>
+    <form class="ask-bar" role="search" hidden>
+      <label class="away" for="q">What do you need help with?</label>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Make the letters bigger" data-guide>
+      <button type="submit">Ask</button>
+    </form>
+    <div class="answer" id="hero-answer" role="status" hidden></div>
+    <p class="actions"><a class="button" href="#download">Download Showme</a></p>
+    <p class="fine iphone" hidden>You’re on an iPhone or iPad. Showme isn’t ready for those yet.</p>
+  </div>
+  <div class="mosaic">
+    <span class="tile" data-turn><i class="s sun sparkle"></i></span>
+    <span class="tile butter" data-turn><i class="s sun flower"></i></span>
+    <span class="tile full" data-turn><i class="s ink leaf"></i></span>
+    <span class="tile yellow"><svg class="eye" viewBox="0 0 200 200" aria-hidden="true"><path d="M2 100a98 98 0 1 1 196 0a98 98 0 1 1-196 0ZM42 100a58 58 0 1 0 116 0a58 58 0 1 0-116 0Z" fill-rule="evenodd"/><circle cx="100" cy="100" r="23"/></svg></span>
+    <span class="s orange arch big-arch"></span>
+    <div class="hero-spot" data-spot><img class="still-toy" src="img/grandma-wave.webp" width="770" height="1116" alt="A toy grandma with round glasses, waving and smiling." fetchpriority="high"></div>
+  </div>
+  <p class="toy-bar" hidden><button class="pill round dance" type="button" aria-pressed="false" aria-label="Make them dance" title="Make them dance"><svg aria-hidden="true"><use href="#i-dance"/></svg></button><button class="pill round calm" type="button" aria-pressed="false" aria-label="Stop the moving" title="Stop the moving"><svg aria-hidden="true"><use href="#i-pause"/></svg></button></p>
+</section>
+
+<section class="try s sun" id="try" aria-labelledby="try-title">
+  <i class="s pale ring big-ring" data-roll></i>
+  <div class="wrap try-grid scene">
+    <div class="try-words">
+      <h2 id="try-title">Make these letters bigger.</h2>
+      <p class="lead">Try it now. Follow the dot on this phone, and the words on the whole page will grow.</p>
+      <p><button class="button reset" type="button" hidden>Make the letters small again</button></p>
+      <div class="helper-spot" data-spot><img class="still-toy" src="img/grandma-point.webp" width="849" height="964" alt="" loading="lazy"></div>
+    </div>
+    <div class="phone-spot">
+      <i class="s pale circle phone-back"></i>
+      <div class="phone" role="group" aria-label="A practice phone">
+        <div class="card"><b class="num">1</b><p class="say" aria-live="polite">Tap <b>Settings</b>.</p><button class="hear" type="button" aria-label="Read this step out loud"><svg><use href="#i-volume"/></svg></button></div>
+        <div class="screen home" data-screen="home">
+          <p class="clock">9:41</p>
+          <div class="apps">
+            <button type="button" data-wrong><span><svg><use href="#i-call"/></svg></span>Phone</button>
+            <button type="button" data-wrong><span><svg><use href="#i-chat"/></svg></span>Chat</button>
+            <button type="button" data-wrong><span><svg><use href="#i-photo"/></svg></span>Photos</button>
+            <button type="button" data-wrong><span><svg><use href="#i-clock"/></svg></span>Clock</button>
+            <button type="button" data-wrong><span><svg><use href="#i-camera"/></svg></span>Camera</button>
+            <button type="button" data-go="settings" data-target><span><svg><use href="#i-settings"/></svg></span>Settings</button>
+            <button type="button" data-wrong><span><svg><use href="#i-mail"/></svg></span>Mail</button>
+            <button type="button" data-wrong><span><svg><use href="#i-place"/></svg></span>Maps</button>
+          </div>
+        </div>
+        <div class="screen" data-screen="settings" hidden>
+          <p class="title">Settings</p>
+          <button class="row" type="button" data-go="wrong" data-name="Wi-Fi"><span><svg><use href="#i-wifi"/></svg></span>Wi-Fi</button>
+          <button class="row" type="button" data-go="wrong" data-name="Sound"><span><svg><use href="#i-volume"/></svg></span>Sound</button>
+          <button class="row" type="button" data-go="display" data-target><span><svg><use href="#i-brightness"/></svg></span>Display</button>
+          <button class="row" type="button" data-go="wrong" data-name="Battery"><span><svg><use href="#i-battery"/></svg></span>Battery</button>
+        </div>
+        <div class="screen" data-screen="wrong" hidden>
+          <button class="back" type="button" data-go="settings" data-target><span><svg><use href="#i-back"/></svg></span><b class="wrong-name">Sound</b></button>
+          <i class="blank"></i><i class="blank"></i><i class="blank short"></i>
+        </div>
+        <div class="screen" data-screen="display" hidden>
+          <button class="back" type="button" data-go="settings"><span><svg><use href="#i-back"/></svg></span><b>Display</b></button>
+          <p class="sample">Hello!</p>
+          <label for="size">Text size</label>
+          <div class="slide"><span aria-hidden="true">A</span><input id="size" type="range" min="100" max="140" step="5" value="100"><span class="big" aria-hidden="true">A</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="how-track">
+    <div class="how-stage scene">
+      <svg class="ribbon" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="soft" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#FFD60A"/><stop offset="1" stop-color="#FFA32A"/></linearGradient></defs><path pathLength="1" d="M-80 700C160 690 330 830 520 700C760 530 560 180 800 150C1010 124 1040 420 860 450C690 480 700 250 900 170C1130 80 1240 330 1540 210"/></svg>
+      <i class="s pale circle how-sun"></i>
+      <div class="how-spot" data-spot></div>
+      <p class="bubble" data-pin="bubble">Son!</p>
+      <p class="on-phone typed" data-pin="ask" aria-hidden="true"></p>
+      <p class="on-phone" data-pin="card" aria-hidden="true">Tap <b>Display</b></p>
+      <p class="on-phone dark" data-pin="w0" aria-hidden="true">Wi-Fi</p><p class="on-phone dark" data-pin="w1" aria-hidden="true">Sound</p><p class="on-phone dark" data-pin="w2" aria-hidden="true">Display</p><p class="on-phone dark" data-pin="w3" aria-hidden="true">Battery</p>
+    </div>
+    <div class="how-words">
+      <h2 id="how-title">From “Son!” to “I got it!”</h2>
+      <ol class="steps">
+        <li><h3><span class="s sun clover">1</span>Ask</h3><p>Say it or type it, in your own words.</p></li>
+        <li><h3><span class="s orange flower">2</span>See the dot</h3><p>It lands on the thing to tap, and the step is read out loud.</p></li>
+        <li><h3><span class="s sun circle">3</span>Tap it yourself</h3><p>Showme never taps for you. Your hands learn the way.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="lost scene" aria-labelledby="lost-title">
+  <div class="planet" aria-hidden="true"><i class="s pale"></i><i class="s sun"></i><i class="s orange"></i><i class="s pale"></i></div>
+  <i class="s sun sunburst lost-sun" data-roll></i><i class="s pale sparkle star-1"></i><i class="s orange sparkle star-2"></i><i class="s sun sparkle star-3"></i>
+  <p class="on-sign" data-sign aria-hidden="true">Sound</p><p class="on-sign" data-sign aria-hidden="true">Battery</p><p class="on-sign" data-sign aria-hidden="true">Wi-Fi</p><p class="on-sign" data-sign aria-hidden="true">Display</p>
+  <div class="wrap lost-grid">
+    <div class="lost-words">
+      <h2 id="lost-title">Wrong turn?<br>It helps you back.</h2>
+      <p class="lead" role="status">If you open the wrong page, Showme sees it, says so, and points to the way back.</p>
+      <p><button class="button sunny go-back" type="button" data-guide hidden><svg aria-hidden="true"><use href="#i-back"/></svg><span>Go back</span></button></p>
+    </div>
+    <div class="lost-spot" data-spot><img class="still-toy" src="img/wrong-turn.webp" width="880" height="1080" alt="A phone on the Sound page. The card says “Not this page. Go back”, with the dot on the back button." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="film" aria-labelledby="film-title">
+  <div class="awning" aria-hidden="true"><i class="s pale"></i><i class="s orange"></i><i class="s sun"></i><i class="s ink"></i><i class="s pale"></i><i class="s sun"></i><i class="s orange"></i><i class="s pale"></i><i class="s ink"></i><i class="s sun"></i></div>
+  <div class="wrap film-grid">
+    <div class="film-words">
+      <h2 id="film-title">Watch Mom do it herself.</h2>
+      <p>It takes 41 seconds. There are words on the screen if you can’t hear it.</p>
+      <p><a class="link" href="https://www.youtube.com/watch?v=q68lAPKiXaQ">Watch it on YouTube</a></p>
+    </div>
+    <div class="film-box">
+      <video controls playsinline preload="none" poster="img/poster.webp" width="1280" height="720">
+        <source src="video/showme-demo.mp4" type="video/mp4">
+        <track kind="captions" src="video/demo.vtt" srclang="en" label="English" default>
+      </video>
+      <button class="play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500c0-1.200 1.300-1.900 2.300-1.300l9 6.100c.9.600.9 1.900 0 2.500l-9 6.100c-1 .7-2.300 0-2.300-1.300z" fill="currentColor"/></svg>Play the video</button>
+    </div>
+  </div>
+</section>
+
+<section class="ask" id="ask" aria-labelledby="ask-title">
+  <div class="wrap">
+    <h2 id="ask-title">What can I ask?</h2>
+    <p class="lead ask-lead">Pick an app. Then tap what you need, and see the real steps.</p>
+    <div class="kinds" role="group" aria-label="Apps Showme knows" hidden></div>
+    <div class="ask-grid">
+      <div class="pit s pale"><ul></ul></div>
+      <div class="answer" id="pit-answer" role="status"></div>
+    </div>
+    <noscript><p class="lead">Showme can help with your phone’s settings, and with Messenger, Facebook, YouTube and Gmail: bigger letters, Wi-Fi, louder sound, video calls, photos, captions, email and more.</p></noscript>
+  </div>
+</section>
+
+<section class="quiz scene" aria-labelledby="quiz-title" hidden>
+  <div class="wrap">
+    <div class="quiz-top">
+      <h2 id="quiz-title">True or false?</h2>
+      <p class="quiz-count"></p>
+    </div>
+    <div class="quiz-row">
+    <div class="quiz-words" aria-live="polite"><p class="quiz-ask"></p><p class="quiz-why" hidden></p></div>
+    <p class="quiz-next" hidden><button class="button" type="button">Next one</button></p>
+    </div>
+    <div class="arches">
+      <i class="s orange arch"></i><i class="s pale arch"></i>
+      <div class="quiz-spot" data-spot></div>
+      <button class="button" type="button" data-say="true" data-guide>True</button><button class="button" type="button" data-say="false">False</button>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="about-grid">
+    <figure class="team">
+      <div class="team-box s sun scene" data-view="photo">
+        <i class="s pale ring team-ring" data-roll></i><i class="s orange pinwheel team-wheel" data-roll></i><i class="s pale half team-half"></i>
+        <div class="team-spot" data-spot></div>
+        <img class="photo" src="img/team-photo.webp" width="1600" height="1193" alt="The four of us in suits around a glowing cube. Mel gives a thumbs up, Liza makes rock signs, Mei leans on the cube, and Bun sits in front." loading="lazy">
+        <b class="tag" data-tag>Mel</b><b class="tag" data-tag>Liza</b><b class="tag" data-tag>Mei</b><b class="tag" data-tag>Bun</b>
+      </div>
+      <figcaption><span class="cap-photo">Mel, Liza and Mei at the back. Bun in front.</span><span class="cap-toys" hidden>This is us as toys. Tap one of us.</span></figcaption>
+      <button class="button swap" type="button" data-guide hidden>Show the real us</button>
+    </figure>
+    <div class="about-words">
+      <h2 id="about-title">It started with our parents and lolas.</h2>
+      <p>They got stuck on small things, like joining the Wi-Fi or making the letters bigger. We wanted something that shows them the step and lets them do it themselves.</p>
+      <p>We are Mel, Bun, Liza and Mei, and we make Showme. We want older people to feel sure of themselves when they pick up a phone.</p>
+    </div>
+  </div>
+  <div class="wrap pitch">
+    <img src="img/pitch.webp" width="1100" height="720" alt="One of us on stage with a microphone, showing how Showme works on a big screen." loading="lazy">
+    <p>We pitched Showme at the Young Founders Summit in Singapore.</p>
+  </div>
+</section>
+
+<section class="questions wrap" id="questions" aria-labelledby="questions-title">
+  <div class="questions-side"><h2 id="questions-title">Questions people ask</h2>
+    <div class="blocks" aria-hidden="true"><span class="tile" data-turn><i class="s orange sunburst"></i></span><span class="tile full" data-turn><i class="s pale quarter"></i></span><span class="tile full" data-turn><i class="s sun hourglass"></i></span><span class="tile butter" data-turn><i class="s sun clover"></i></span><span class="tile full" data-turn><i class="s orange pinwheel"></i></span><span class="tile full" data-turn><i class="s ink leaf"></i></span></div>
+  </div>
+  <div class="answers">
+    <details><summary>Can Showme read my messages?</summary><p>It has to read the words on the screen to find the right button, and only while a guide is open. No picture of your screen is saved. The Android app has no internet permission, so it cannot send what it reads anywhere. If you talk instead of type, your phone’s own voice service turns your words into text. On the Mac, the reading stays on your Mac.</p></details>
+    <details><summary>Will it tap things for me?</summary><p>No. It only points. You tap.</p></details>
+    <details><summary>Is it free?</summary><p>It is free to download, and the Android app has nothing to pay for. On the Mac, the free plan gives you 5 questions a day.</p></details>
+    <details><summary>What language can I use?</summary><p>Your phone’s settings and the apps need to be in English for now. When you ask, many Tagalog words work too, like “lakas” or “malaki”.</p></details>
+    <details><summary>Will it work on my phone?</summary><p>It runs on Android 8 or newer. Menus on Samsung and Xiaomi phones can look different, and we are still testing those, and the YouTube guides. If a step doesn’t match your phone, <a href="mailto:showme.tech12@gmail.com">tell us</a>.</p></details>
+    <details><summary>Is there one for iPhone?</summary><p>Not yet. We are working on it.</p></details>
+  </div>
+</section>
+
+<section class="download s sun scene" id="download" aria-labelledby="download-title">
+  <div class="arcs" aria-hidden="true"><i class="s pale"></i><i class="s orange"></i><i class="s pale"></i></div>
+  <div class="wrap download-grid">
+    <div class="download-words">
+      <h2 id="download-title">Download Showme</h2>
+      <p class="iphone lead" hidden>You’re on an iPhone or iPad. Showme isn’t ready for those yet, so open this page on an Android phone or a Mac.</p>
+      <div class="get">
+        <a class="button big" href="downloads/Showme-Android.apk" download data-steps="android-steps" data-guide>Download for Android</a>
+        <p class="fine">Android 8 or newer, 22.6 MB</p>
+        <p class="started" role="status"></p>
+        <details id="android-steps"><summary>How to put it on your phone</summary>
+          <ol>
+            <li>Open the file you downloaded, Showme-Android.apk.</li>
+            <li>If your phone asks, let your browser install apps. Your phone may also warn you, because the app isn’t in the Play Store.</li>
+            <li>Open ShowMe Easy, read the note and tap “I agree”.</li>
+            <li>Follow the screen to turn it on. When Android asks to share your screen, say yes, so Showme can see where the button is.</li>
+          </ol>
+        </details>
+      </div>
+      <div class="get">
+        <a class="button big" href="downloads/Showme-Mac.dmg" download data-steps="mac-steps">Download for Mac</a>
+        <p class="fine">Apple chip, macOS 13.5 or newer, 102 MB</p>
+        <p class="started" role="status"></p>
+        <details id="mac-steps"><summary>How to put it on your Mac</summary>
+          <ol>
+            <li>Open Showme-Mac.dmg and drag ShowMe into Applications.</li>
+            <li>Open ShowMe. Your Mac will stop it the first time, because Apple hasn’t checked this version yet.</li>
+            <li>Open System Settings, then Privacy &amp; Security, and click “Open Anyway”.</li>
+            <li>Turn on Accessibility for ShowMe, so it can find the buttons. The microphone is only for talking to it.</li>
+          </ol>
+        </details>
+      </div>
+      <p class="fine">Only install Showme from this page.</p>
+    </div>
+    <div class="fly-spot" data-spot><img class="still-toy" src="img/grandma-cheer.webp" width="597" height="838" alt="The toy grandma jumping with both arms up." loading="lazy"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="peek scene" aria-hidden="true"></div>
+  <div class="wrap foot">
+    <div><img src="img/logo-dark.svg" width="827" height="256" alt="Showme"><p>Show the step, learn by doing.</p></div>
+    <ul>
+      <li><a class="button small sunny" href="links/">All our links</a></li>
+      <li><a href="mailto:showme.tech12@gmail.com">showme.tech12@gmail.com</a></li>
+      <li><a href="https://www.facebook.com/1504574872742176">Facebook</a></li>
+      <li><a href="https://www.instagram.com/showme.tech12/">Instagram</a></li>
+      <li><a href="https://www.youtube.com/@showmetechnology">YouTube</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="guides.js"></script>
+<script src="toys3d.js"></script>
+<script src="people.js"></script>
+<script src="scenes.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

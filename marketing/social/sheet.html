@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><script>
+const fs=require('fs'),{ipcRenderer}=require('electron');const job=JSON.parse(ipcRenderer.sendSync('job'));
+const load=async f=>{const im=new Image();im.src=URL.createObjectURL(new Blob([fs.readFileSync(f)],{type:'image/svg+xml'}));await im.decode();return im};
+const save=async(c,f)=>{const b=await new Promise(r=>c.toBlob(r,'image/png'));fs.writeFileSync(f,Buffer.from(await b.arrayBuffer()))};
+(async()=>{try{
+ for(const [s,p,w,h] of job.list||[]){const im=await load(s),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);await save(c,p)}
+ if(job.sheet){const n=job.files.length,k=job.cell,q=job.cols,c=document.createElement('canvas');c.width=q*k;c.height=Math.ceil(n/q)*k;const x=c.getContext('2d');x.fillStyle=job.bg||'#fff';x.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<n;i++){const im=await load(job.files[i]),m=k*.06,s=Math.min((k-2*m)/im.width,(k-2*m)/im.height);const w=im.width*s,h=im.height*s;x.drawImage(im,(i%q)*k+(k-w)/2,Math.floor(i/q)*k+(k-h)/2,w,h)}await save(c,job.sheet)}
+ ipcRenderer.send('done')}catch(e){ipcRenderer.send('say',String(e.stack))}})()</script>

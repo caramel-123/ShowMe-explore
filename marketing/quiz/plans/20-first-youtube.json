@@ -1,0 +1,69 @@
+{
+ "id": "20-first-youtube",
+ "hero": "play",
+ "lay": 1,
+ "q": [
+  "What was",
+  "the first",
+  "YouTube video",
+  "about?"
+ ],
+ "a": [
+  "A cooking class",
+  "Elephants at a zoo",
+  "A wedding"
+ ],
+ "ok": 1,
+ "fact": [
+  "It was posted in 2005 and",
+  "is under 20 seconds long."
+ ],
+ "n": 20,
+ "T": {
+  "q": [
+   0.12,
+   2.7
+  ],
+  "a": [
+   [
+    3.0,
+    4.05
+   ],
+   [
+    4.25,
+    5.3
+   ],
+   [
+    5.5,
+    6.55
+   ]
+  ],
+  "c": 7.0,
+  "R": 8.5,
+  "fact": [
+   9.75,
+   13.620000000000001
+  ],
+  "E": 14.5,
+  "dur": 17.75
+ },
+ "say": [
+  [
+   "../motion/voice/take-1.mp3",
+   18.09,
+   18.88,
+   15.0
+  ],
+  [
+   "../motion/voice/take-1.mp3",
+   19.09,
+   20.16,
+   16.0
+  ]
+ ],
+ "voice": false,
+ "z1": 130.8,
+ "z2": 88.0,
+ "za": 67.3,
+ "zf": 67.9
+}

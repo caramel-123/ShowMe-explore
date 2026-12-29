@@ -66,6 +66,7 @@ button{touch-action:manipulation}
 .pill{min-height:48px;padding:.4em 1.2em;border:0;border-radius:30px;background:var(--butter);color:var(--ink);font-weight:700;line-height:1.25;cursor:pointer;transition:background .25s var(--ease),transform .35s var(--pop)}
 .pill:hover{background:var(--yellow)}
 .pill[aria-pressed=true]{background:var(--ink);color:#fff}
+.round{display:grid;place-items:center;width:52px;height:52px;padding:0;border-radius:50%}.round svg{width:24px;height:24px}
 .link{display:inline-block;padding:.6em 0;color:var(--ink);font-weight:700;text-decoration-thickness:3px;text-decoration-color:#FFB300;text-underline-offset:.3em}
 .link:hover{text-decoration-color:var(--ink)}
 
@@ -95,9 +96,8 @@ nav a:not(.button):hover{text-decoration:underline;text-decoration-thickness:3px
 .ask-bar:focus-within{outline:4px solid var(--ink);outline-offset:3px}
 .ask-bar button{flex:none;min-height:56px;padding:0 1.5em;border:0;border-radius:36px;background:var(--orange);color:var(--ink);font-weight:700;font-size:1.15rem;cursor:pointer;transition:transform .35s var(--pop)}
 .ask-bar button:hover{transform:scale(1.05)}
-.tries{display:flex;flex-wrap:wrap;gap:8px;margin-top:.9rem;max-width:none}
-.tries button,.choices button{min-height:48px;padding:.4em 1.1em;border:0;border-radius:30px;background:#F4F3F6;color:var(--ink);font-weight:700;font-size:1rem;line-height:1.25;cursor:pointer;transition:background .25s var(--ease),transform .35s var(--pop)}
-.tries button:hover,.choices button:hover{background:var(--yellow);transform:scale(1.04)}
+.choices button{min-height:48px;padding:.4em 1.1em;border:0;border-radius:30px;background:#F4F3F6;color:var(--ink);font-weight:700;font-size:1rem;line-height:1.25;cursor:pointer;transition:background .25s var(--ease),transform .35s var(--pop)}
+.choices button:hover{background:var(--yellow);transform:scale(1.04)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:1.2rem;max-width:none}
 .hero .iphone{margin-top:1rem}
 .mosaic{position:relative;width:clamp(400px,min(57vw,(100dvh - 84px)*1.12),960px);aspect-ratio:10/9;display:grid;grid-template:repeat(4,1fr)/2fr 7fr;justify-content:end}
@@ -329,6 +329,7 @@ footer{position:relative;background:var(--ink);color:#fff;padding-block:56px}
 .foot ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 32px;align-items:center}
 .foot a{display:inline-block;padding:11px 0;font-weight:600;text-decoration-color:var(--yellow);text-decoration-thickness:2px;text-underline-offset:.35em}
 .foot a:hover{color:var(--yellow)}
+.foot .button{display:inline-flex;padding:.4em 1.3em;font-weight:700}.foot .button:hover{color:var(--ink)}
 .peek{position:absolute;left:0;right:0;bottom:100%;height:clamp(120px,13vw,190px);pointer-events:none}
 .top :focus-visible{outline-color:var(--ink)}
 footer :focus-visible,.lost :focus-visible,.phone .card :focus-visible{outline-color:var(--yellow)}
@@ -342,6 +343,7 @@ footer :focus-visible,.lost :focus-visible,.phone .card :focus-visible{outline-c
 @keyframes spin{from{transform:rotate(-40deg)}to{transform:rotate(140deg)}}
 @supports (animation-timeline:view()){[data-roll]{animation:spin linear both;animation-timeline:view()}}
 
+@media (min-width:901px) and (max-width:1160px){nav{column-gap:16px}}
 @media (max-width:900px){
   :root{--bar:76px}
   .js .menu-button{display:block;min-height:48px;padding:0 20px;border:0;border-radius:30px;background:var(--butter);color:var(--ink);font-weight:700;cursor:pointer}
@@ -394,7 +396,6 @@ footer :focus-visible,.lost :focus-visible,.phone .card :focus-visible{outline-c
   .ask-bar input{padding-left:16px;font-size:max(16px,1.05rem)}.ask-bar button{padding-inline:1.1em}
   .arches .button{font-size:1.15rem;min-height:60px;min-width:42%;padding-inline:.8em}
   .answer-card{padding:1.2rem 1rem}
-  .toy-bar .pill{font-size:.9rem;padding-inline:.95em}
 }
 @media (max-width:480px){.get ol{padding:1.2rem 18px 1.2rem 2.1rem;border-radius:24px}}
 @media (max-width:360px){.apps button{font-size:12.5px}.apps svg{width:28px;height:28px}}

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showme: show the step, learn by doing</title>
+<meta name="description" content="Showme helps people with their phone and Mac. Ask, see the dot, and tap it yourself. Download it for Android and Mac.">
+<meta property="og:title" content="Showme">
+<meta property="og:description" content="Show the step, learn by doing.">
+<link rel="canonical" href="https://getshowme.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://getshowme.vercel.app/">
+<meta property="og:image" content="https://getshowme.vercel.app/img/share.jpg">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/quicksand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" class="away" aria-hidden="true" focusable="false">
+<symbol id="i-call" viewBox="0 0 100 100"><g transform="translate(50 50) rotate(-135) translate(0 -4)"><rect x="-38" y="-13" width="76" height="20" rx="10" fill="currentColor"/><rect x="-38" y="-13" width="25" height="33" rx="9" fill="currentColor"/><rect x="13" y="-13" width="25" height="33" rx="9" fill="currentColor"/></g></symbol>
+<symbol id="i-chat" viewBox="0 0 100 100"><path d="M50 18c22 0 38 13 38 31s-16 31-38 31c-4 0-8-.4-11-1.200l-15 8a3 3 0 0 1-4.400-3.500l3.500-13c-7-5.500-11-13-11-21.300 0-18 16-31 38-31z" fill="currentColor"/><circle cx="33" cy="50" r="5" fill="var(--hole,#fff)"/><circle cx="50" cy="50" r="5" fill="var(--hole,#fff)"/><circle cx="67" cy="50" r="5" fill="var(--hole,#fff)"/></symbol>
+<symbol id="i-photo" viewBox="0 0 100 100"><rect x="14" y="18" width="72" height="64" rx="15" fill="currentColor"/><circle cx="36" cy="39" r="7.5" fill="var(--hole,#fff)"/><path d="M24 72l18-19a4 4 0 0 1 6 0l8 8 8-10a4 4 0 0 1 6 0l10 13a5 5 0 0 1-4 8z" fill="var(--hole,#fff)"/></symbol>
+<symbol id="i-clock" viewBox="0 0 100 100"><circle cx="50" cy="50" r="37" fill="currentColor"/><path d="M50 30v21l13 9" fill="none" stroke="var(--hole,#fff)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-camera" viewBox="0 0 100 100"><rect x="12" y="30" width="76" height="50" rx="14" fill="currentColor"/><rect x="34" y="20" width="32" height="22" rx="9" fill="currentColor"/><circle cx="50" cy="55" r="16" fill="var(--hole,#fff)"/><circle cx="50" cy="55" r="7" fill="currentColor"/></symbol>
+<symbol id="i-settings" viewBox="0 0 100 100"><rect x="42" y="10" width="16" height="24" rx="6" fill="currentColor" transform="rotate(0 50 50)"/><rect x="42" y="10" width="16" height="24" rx="6" fill="currentColor" transform="rotate(45 50 50)"/><rect x="42" y="10" width="16" height="24" rx="6" fill="currentColor" transform="rotate(90 50 50)"/><rect x="42" y="10" width="16" height="24" rx="6" fill="currentColor" transform="rotate(135 50 50)"/><rect x="42" y="10" width="16" height="24" rx="6" fill="currentColor" transform="rotate(180 50 50)"/><rect x="42" y="10" width="16" height="24" rx="6" fill="currentColor" transform="rotate(225 50 50)"/><rect x="42" y="10" width="16" height="24" rx="6" fill="currentColor" transform="rotate(270 50 50)"/><rect x="42" y="10" width="16" height="24" rx="6" fill="currentColor" transform="rotate(315 50 50)"/><circle cx="50" cy="50" r="29" fill="currentColor"/><circle cx="50" cy="50" r="12" fill="var(--hole,#fff)"/></symbol>
+<symbol id="i-mail" viewBox="0 0 100 100"><rect x="12" y="24" width="76" height="54" rx="14" fill="currentColor"/><path d="M26 41l24 17 24-17" fill="none" stroke="var(--hole,#fff)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-place" viewBox="0 0 100 100"><path d="M50 90c-4 0-29-26-29-48a29 29 0 0 1 58 0c0 22-25 48-29 48z" fill="currentColor"/><circle cx="50" cy="42" r="11" fill="var(--hole,#fff)"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 100 100"><circle cx="50" cy="72" r="7.5" fill="currentColor"/><path d="M33.0 53.0A24 24 0 0 1 67.0 53.0" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.9 38.9A44 44 0 0 1 81.1 38.9" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-volume" viewBox="0 0 100 100"><path d="M16 40a6 6 0 0 1 6-6h12l16-14a5 5 0 0 1 8 4v52a5 5 0 0 1-8 4l-16-14h-12a6 6 0 0 1-6-6z" fill="currentColor"/><path d="M63.8 33.9A24 24 0 0 1 63.8 66.1" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M76.6 24.3A40 40 0 0 1 76.6 75.7" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-brightness" viewBox="0 0 100 100"><circle cx="50" cy="50" r="18" fill="currentColor"/><circle cx="86.0" cy="50.0" r="6" fill="currentColor"/><circle cx="75.5" cy="75.5" r="6" fill="currentColor"/><circle cx="50.0" cy="86.0" r="6" fill="currentColor"/><circle cx="24.5" cy="75.5" r="6" fill="currentColor"/><circle cx="14.0" cy="50.0" r="6" fill="currentColor"/><circle cx="24.5" cy="24.5" r="6" fill="currentColor"/><circle cx="50.0" cy="14.0" r="6" fill="currentColor"/><circle cx="75.5" cy="24.5" r="6" fill="currentColor"/></symbol>
+<symbol id="i-battery" viewBox="0 0 100 100"><rect x="12" y="32" width="68" height="36" rx="11" fill="currentColor"/><rect x="83" y="42" width="7" height="16" rx="3.5" fill="currentColor"/><rect x="20" y="40" width="34" height="20" rx="5" fill="var(--hole,#fff)"/></symbol>
+<symbol id="i-letters" viewBox="0 0 100 100"><path d="M31.9 37.1 17.7 70.6Q17.2 71.9 16.2 72.5Q15.3 73.2 14.2 73.2Q12.4 73.2 11.5 72.3Q10.7 71.3 10.7 69.8Q10.7 69.2 10.9 68.6L27.3 29.1Q27.8 27.8 28.9 27.0Q30.0 26.3 31.3 26.4Q32.4 26.4 33.5 27.1Q34.5 27.8 35.0 29.1L51.2 67.8Q51.5 68.6 51.5 69.3Q51.5 71.1 50.4 72.2Q49.2 73.2 47.8 73.2Q46.6 73.2 45.7 72.5Q44.7 71.8 44.2 70.5L30.0 37.5ZM19.7 62.6 23.3 55.0H41.2L42.4 62.6ZM85.4 36.9Q87.1 36.9 88.2 38.1Q89.3 39.2 89.3 41.0V68.9Q89.3 70.6 88.2 71.8Q87.1 72.9 85.4 72.9Q83.7 72.9 82.5 71.8Q81.4 70.6 81.4 68.9V65.7L82.9 66.2Q82.9 67.1 81.9 68.3Q81.0 69.5 79.4 70.7Q77.9 71.9 75.7 72.7Q73.6 73.6 71.1 73.6Q66.5 73.6 62.8 71.2Q59.1 68.9 57.0 64.8Q54.8 60.6 54.8 55.3Q54.8 49.9 57.0 45.8Q59.1 41.6 62.7 39.3Q66.4 36.9 70.8 36.9Q73.6 36.9 76.0 37.8Q78.4 38.7 80.1 40.0Q81.9 41.3 82.8 42.7Q83.8 44.0 83.8 44.9L81.4 45.8V41.0Q81.4 39.3 82.5 38.1Q83.7 36.9 85.4 36.9ZM72.0 66.3Q74.9 66.3 77.1 64.9Q79.3 63.4 80.5 60.9Q81.7 58.4 81.7 55.3Q81.7 52.1 80.5 49.6Q79.3 47.1 77.1 45.7Q74.9 44.2 72.0 44.2Q69.2 44.2 67.0 45.7Q64.8 47.1 63.6 49.6Q62.4 52.1 62.4 55.3Q62.4 58.4 63.6 60.9Q64.8 63.4 67.0 64.9Q69.2 66.3 72.0 66.3Z" fill="currentColor"/></symbol>
+<symbol id="i-back" viewBox="0 0 100 100"><path d="M62 16 28 50l34 34" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <a class="logo" href="#main" aria-label="Showme, go to the top"><img src="img/logo-white.svg" width="827" height="256" alt=""></a>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#ask">What to ask</a>
+    <a href="#about">About us</a>
+    <a href="#questions">Questions</a>
+    <a class="button small" href="#download">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero">
+  <div class="hero-words">
+    <h1>Show the step, learn by doing.</h1>
+    <p class="lead">Ask for help with your phone. Showme puts a dot right where to tap and reads each step out loud. You do the tapping.</p>
+    <p class="actions"><a class="button" href="#download">Download Showme</a> <a class="link" href="#try">Try it on this page</a></p>
+    <p class="fine">For Android phones and Mac.</p>
+    <p class="fine iphone" hidden>You’re on an iPhone or iPad. Showme isn’t ready for those yet.</p>
+  </div>
+  <div class="mosaic">
+    <i class="s sun sparkle a1"></i>
+    <i class="s pale quarter a2"></i>
+    <span class="tile butter a3"><i class="s sun flower"></i></span>
+    <i class="s ink leaf a4"></i>
+    <span class="tile yellow a5"><svg class="eye" viewBox="0 0 200 200" aria-hidden="true"><path fill-rule="evenodd" d="M0 100a100 100 0 1 1 200 0a100 100 0 1 1-200 0ZM41 100a59 59 0 1 0 118 0a59 59 0 1 0-118 0Z"/><circle cx="100" cy="100" r="23"/></svg></span>
+    <i class="s orange circle a6"></i>
+    <i class="s pale hourglass a7"></i>
+    <span class="s orange arch a8"></span>
+    <img class="gran" src="img/grandma-wave.webp" width="770" height="1116" alt="A toy grandma with round glasses, waving and smiling." fetchpriority="high">
+  </div>
+</section>
+
+<section class="try s sun" id="try" aria-labelledby="try-title">
+  <i class="s pale ring big-ring"></i>
+  <div class="wrap try-grid">
+    <div class="try-words">
+      <h2 id="try-title">Make these letters bigger.</h2>
+      <p class="lead">Try it now. Follow the dot on this phone, and the words on the whole page will grow.</p>
+      <p><button class="button reset" type="button" hidden>Make the letters small again</button></p>
+      <img class="gran-point" src="img/grandma-point.webp" width="849" height="964" alt="" loading="lazy">
+    </div>
+    <div class="phone-spot">
+      <i class="s pale circle phone-back"></i>
+      <div class="phone" role="group" aria-label="A practice phone">
+        <div class="card"><b class="num">1</b><p class="say" aria-live="polite">Tap <b>Settings</b>.</p><button class="hear" type="button" aria-label="Read this step out loud"><svg><use href="#i-volume"/></svg></button></div>
+        <div class="screen home" data-screen="home">
+          <p class="clock">9:41</p>
+          <div class="apps">
+            <button type="button" data-wrong><span><svg><use href="#i-call"/></svg></span>Phone</button>
+            <button type="button" data-wrong><span><svg><use href="#i-chat"/></svg></span>Chat</button>
+            <button type="button" data-wrong><span><svg><use href="#i-photo"/></svg></span>Photos</button>
+            <button type="button" data-wrong><span><svg><use href="#i-clock"/></svg></span>Clock</button>
+            <button type="button" data-wrong><span><svg><use href="#i-camera"/></svg></span>Camera</button>
+            <button type="button" data-go="settings" data-target><span><svg><use href="#i-settings"/></svg></span>Settings</button>
+            <button type="button" data-wrong><span><svg><use href="#i-mail"/></svg></span>Mail</button>
+            <button type="button" data-wrong><span><svg><use href="#i-place"/></svg></span>Maps</button>
+          </div>
+        </div>
+        <div class="screen" data-screen="settings" hidden>
+          <p class="title">Settings</p>
+          <button class="row" type="button" data-go="wrong" data-name="Wi-Fi"><span><svg><use href="#i-wifi"/></svg></span>Wi-Fi</button>
+          <button class="row" type="button" data-go="wrong" data-name="Sound"><span><svg><use href="#i-volume"/></svg></span>Sound</button>
+          <button class="row" type="button" data-go="display" data-target><span><svg><use href="#i-brightness"/></svg></span>Display</button>
+          <button class="row" type="button" data-go="wrong" data-name="Battery"><span><svg><use href="#i-battery"/></svg></span>Battery</button>
+        </div>
+        <div class="screen" data-screen="wrong" hidden>
+          <button class="back" type="button" data-go="settings" data-target><span><svg><use href="#i-back"/></svg></span><b class="wrong-name">Sound</b></button>
+          <i class="blank"></i><i class="blank"></i><i class="blank short"></i>
+        </div>
+        <div class="screen" data-screen="display" hidden>
+          <button class="back" type="button" data-go="settings"><span><svg><use href="#i-back"/></svg></span><b>Display</b></button>
+          <p class="sample">Hello!</p>
+          <label for="size">Text size</label>
+          <div class="slide"><span aria-hidden="true">A</span><input id="size" type="range" min="100" max="140" step="5" value="100"><span class="big" aria-hidden="true">A</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="film wrap" aria-labelledby="film-title">
+  <div class="film-words">
+    <h2 id="film-title">Watch Mom do it herself.</h2>
+    <p>It takes 41 seconds. There are words on the screen if you can’t hear it.</p>
+    <p><a class="link" href="https://www.youtube.com/watch?v=q68lAPKiXaQ">Watch it on YouTube</a></p>
+  </div>
+  <div class="film-box">
+    <video controls playsinline preload="none" poster="img/poster.webp" width="1280" height="720">
+      <source src="video/showme-demo.mp4" type="video/mp4">
+      <track kind="captions" src="video/demo.vtt" srclang="en" label="English" default>
+    </video>
+    <button class="play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1.4 1.4 0 0 0 2.1 1.2l12-7.4a1.4 1.4 0 0 0 0-2.4l-12-7.4A1.4 1.4 0 0 0 7 4.6Z"/></svg>Play the video</button>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <h2 id="how-title">From “Son!” to “I got it!”</h2>
+    <ol class="stairs">
+      <li>
+        <figure class="still arch-cut"><img src="img/step-ask.webp" width="740" height="1040" alt="A phone with the words “Make my screen bright” being typed in the Showme bar." loading="lazy"></figure>
+        <h3><span class="s sun clover">1</span>Ask</h3>
+        <p>Say it or type it, in your own words.</p>
+      </li>
+      <li>
+        <figure class="still leaf-cut"><img src="img/step-dot.webp" width="750" height="1040" alt="The same phone. A card says “Tap Settings”, and an orange dot sits on Settings." loading="lazy"></figure>
+        <h3><span class="s orange flower">2</span>See the dot</h3>
+        <p>It lands on the thing to tap, and the step is read out loud.</p>
+      </li>
+      <li>
+        <figure class="still round-cut"><img src="img/step-tap.webp" width="850" height="1080" alt="The brightness slider pulled to the right on a bright screen." loading="lazy"></figure>
+        <h3><span class="s sun circle">3</span>Tap it yourself</h3>
+        <p>Showme never taps for you. Your hands learn the way.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrong" aria-labelledby="wrong-title">
+  <div class="wrap wrong-grid">
+    <img src="img/wrong-turn.webp" width="880" height="1080" alt="A phone on the Sound page. The card says “Not this page. Go back”, with the dot on the back button." loading="lazy">
+    <div>
+      <h2 id="wrong-title">Wrong turn?<br>It helps you back.</h2>
+      <p class="lead">If you open the wrong page, Showme sees it, says so, and points to the way back.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ask wrap" id="ask" aria-labelledby="ask-title">
+  <div class="ask-top">
+    <div>
+      <h2 id="ask-title">What can I ask?</h2>
+      <p class="lead">Mostly the settings on your phone:</p>
+      <ul class="flow">
+        <li>Make the letters bigger</li>
+        <li>Connect to <span class="nb">Wi-Fi</span></li> <li>Make the sound louder</li> <li>Make the screen brighter</li> <li>Stop annoying alerts</li> <li>Connect earphones</li> <li>Free up space</li> <li>Make the battery last longer</li> <li>Change the wallpaper</li> <li>Fix the date and time</li> <li>Turn on a screen lock</li> <li>Update your phone</li>
+      </ul>
+    </div>
+    <div class="ask-gran"><i class="s orange arch"></i><img src="img/grandma-think.webp" width="617" height="1118" alt="The toy grandma looking at her phone, hand on her chin." loading="lazy"></div>
+  </div>
+  <h3 class="also">It also knows these apps</h3>
+  <dl class="apps-list">
+    <div><dt>Messenger</dt><dd>Video call the family, answer a call, send a photo, make a group chat, take back a message.</dd></div>
+    <div><dt>Facebook</dt><dd>Post a photo, write a comment, greet someone on their birthday, add a friend.</dd></div>
+    <div><dt>YouTube</dt><dd>Find a video, fill the screen, turn on captions, slow it down, skip an ad.</dd></div>
+    <div><dt>Gmail</dt><dd>Read and answer mail, open and save a file, find an old mail, get back a deleted one.</dd></div>
+  </dl>
+</section>
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="about-grid">
+    <figure class="team">
+      <div class="team-box s sun" data-view="photo">
+        <img class="photo" src="img/team-photo.webp" width="1600" height="1193" alt="The four of us in suits around a glowing cube. Mel gives a thumbs up, Liza makes rock signs, Mei leans on the cube, and Bun sits in front." loading="lazy">
+        <img class="toys" src="img/team-toys.webp" width="974" height="744" alt="The same picture with the four of us as 3D toys." loading="lazy">
+      </div>
+      <figcaption>Mel, Liza and Mei at the back. Bun in front.</figcaption>
+      <button class="button swap" type="button" hidden>Turn us into toys</button>
+    </figure>
+    <div class="about-words">
+      <h2 id="about-title">It started with our parents and lolas.</h2>
+      <p>They got stuck on small things, like joining the Wi-Fi or making the letters bigger. We wanted something that shows them the step and lets them do it themselves.</p>
+      <p>We are Mel, Bun, Liza and Mei, and we make Showme. We want older people to feel sure of themselves when they pick up a phone.</p>
+    </div>
+  </div>
+  <div class="wrap pitch">
+    <img src="img/pitch.webp" width="1100" height="720" alt="One of us on stage with a microphone, showing how Showme works on a big screen." loading="lazy">
+    <p>We pitched Showme at the Young Founders Summit in Singapore.</p>
+  </div>
+</section>
+
+<section class="questions wrap" id="questions" aria-labelledby="questions-title">
+  <div class="questions-side"><h2 id="questions-title">Questions people ask</h2><i class="s orange sunburst"></i></div>
+  <div class="answers">
+    <details><summary>Can Showme read my messages?</summary><p>It has to read the words on the screen to find the right button, and only while a guide is open. No picture of your screen is saved. The Android app has no internet permission, so it cannot send what it reads anywhere. If you talk instead of type, your phone’s own voice service turns your words into text. On the Mac, the reading stays on your Mac.</p></details>
+    <details><summary>Will it tap things for me?</summary><p>No. It only points. You tap.</p></details>
+    <details><summary>Is it free?</summary><p>It is free to download, and the Android app has nothing to pay for. On the Mac, the free plan gives you 5 questions a day.</p></details>
+    <details><summary>What language can I use?</summary><p>Your phone’s settings and the apps need to be in English for now. When you ask, many Tagalog words work too, like “lakas” or “malaki”.</p></details>
+    <details><summary>Will it work on my phone?</summary><p>It runs on Android 8 or newer. Menus on Samsung and Xiaomi phones can look different, and we are still testing those, and the YouTube guides. If a step doesn’t match your phone, <a href="mailto:showme.tech12@gmail.com">tell us</a>.</p></details>
+    <details><summary>Is there one for iPhone?</summary><p>Not yet. We are working on it.</p></details>
+  </div>
+</section>
+
+<section class="download s sun" id="download" aria-labelledby="download-title">
+  <div class="arcs" aria-hidden="true"><i class="s pale"></i><i class="s orange"></i><i class="s pale"></i></div>
+  <div class="wrap download-grid">
+    <div>
+      <h2 id="download-title">Download Showme</h2>
+      <p class="iphone lead" hidden>You’re on an iPhone or iPad. Showme isn’t ready for those yet, so open this page on an Android phone or a Mac.</p>
+      <div class="get">
+        <a class="button big" href="downloads/Showme-Android.apk" download data-steps="android-steps">Download for Android</a>
+        <p class="fine">Android 8 or newer, 22.6 MB</p>
+        <p class="started" role="status"></p>
+        <details id="android-steps"><summary>How to put it on your phone</summary>
+          <ol>
+            <li>Open the file you downloaded, Showme-Android.apk.</li>
+            <li>If your phone asks, let your browser install apps. Your phone may also warn you, because the app isn’t in the Play Store.</li>
+            <li>Open ShowMe Easy, read the note and tap “I agree”.</li>
+            <li>Follow the screen to turn it on. When Android asks to share your screen, say yes, so Showme can see where the button is.</li>
+          </ol>
+        </details>
+      </div>
+      <div class="get">
+        <a class="button big" href="downloads/Showme-Mac.dmg" download data-steps="mac-steps">Download for Mac</a>
+        <p class="fine">Apple chip, macOS 13.5 or newer, 102 MB</p>
+        <p class="started" role="status"></p>
+        <details id="mac-steps"><summary>How to put it on your Mac</summary>
+          <ol>
+            <li>Open Showme-Mac.dmg and drag ShowMe into Applications.</li>
+            <li>Open ShowMe. Your Mac will stop it the first time, because Apple hasn’t checked this version yet.</li>
+            <li>Open System Settings, then Privacy &amp; Security, and click “Open Anyway”.</li>
+            <li>Turn on Accessibility for ShowMe, so it can find the buttons. The microphone is only for talking to it.</li>
+          </ol>
+        </details>
+      </div>
+      <p class="fine">Only install Showme from this page.</p>
+    </div>
+    <img class="gran-cheer" src="img/grandma-cheer.webp" width="597" height="838" alt="The toy grandma jumping with both arms up." loading="lazy">
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div><img src="img/logo-dark.svg" width="827" height="256" alt="Showme"><p>Show the step, learn by doing.</p></div>
+    <ul>
+      <li><a href="mailto:showme.tech12@gmail.com">showme.tech12@gmail.com</a></li>
+      <li><a href="https://www.facebook.com/profile.php?id=122096666631607029">Facebook</a></li>
+      <li><a href="https://www.instagram.com/showme.tech12/">Instagram</a></li>
+      <li><a href="https://www.youtube.com/@showmetechnology">YouTube</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

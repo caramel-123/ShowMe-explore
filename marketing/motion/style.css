@@ -1,0 +1,18 @@
+@font-face{font-family:Quicksand;src:url(assets/Quicksand.ttf) format("truetype");font-weight:300 700;font-display:block}
+*{box-sizing:border-box}
+html,body{margin:0;background:#FFA21F}
+#root{position:relative;overflow:hidden;font-family:Quicksand,sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1;color:#fff}
+.clip{position:absolute;inset:0;overflow:hidden}
+.a{position:absolute}
+.W{background:#fff}
+.Y{background:url(assets/speckle.png),linear-gradient(135deg,#FFF4C2,#FFD93B)}
+.O{background:url(assets/speckle.png),linear-gradient(135deg,#FFBE45,#FF9410)}
+.B{background:url(assets/speckle.png),linear-gradient(160deg,#FF981A 0%,#FFA821 50%,#FFD012 100%)}
+.tile{position:absolute;display:grid;place-items:center;overflow:hidden}
+.tile>svg,.tile>b{grid-area:1/1}
+.num{display:block;line-height:1;font-weight:700}
+.w{display:inline-block;white-space:pre}
+.line{display:block;white-space:nowrap}
+.or{color:#FF8A00}.ink{color:#33291A}
+.pill{border-radius:999px}
+svg{display:block;overflow:visible}
