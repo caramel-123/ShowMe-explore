@@ -3,10 +3,13 @@
 const Module = require('module'), { EventEmitter } = require('events'), path = require('path'), { spawn } = require('child_process');
 const norm = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/…/g, '...').trim();
 let cursor = { x: 5, y: 5 };
-const groups = process.argv.slice(2);
+const args = process.argv.slice(2), piece = (args.find(x => /^\d+\/\d+$/.test(x)) || '1/1').split('/').map(Number), groups = args.filter(x => !/^\d+\/\d+$/.test(x));
 if (!groups.length) { // every app at the same time
-  let left = 4, bad = 0;
-  for (const g of ['messenger', 'youtube', 'facebook', 'gmail']) spawn(process.execPath, [__filename, g], { stdio: 'inherit' }).on('exit', c => { bad += c ? 1 : 0; if (!--left) process.exit(bad ? 1 : 0); });
+  // each list in a few pieces, so all of them are done in a minute or so
+  const jobs = Object.entries({ messenger: 5, facebook: 6, youtube: 4, gmail: 4, shopee: 5, grab: 1 }).flatMap(([g, n]) => Array.from({ length: n }, (_, i) => [g, `${i + 1}/${n}`]));
+  let left = jobs.length, bad = 0; const queue = [...jobs];
+  const run = () => { const j = queue.shift(); if (j) spawn(process.execPath, [__filename, ...j], { stdio: 'inherit' }).on('exit', c => { bad += c ? 1 : 0; if (!--left) { console.log(bad ? 'Some guides are BAD' : 'Every guide works from start to end'); process.exit(bad ? 1 : 0); } run(); }); };
+  for (let i = 0; i < 10; i++) run();
   return;
 }
 /* ---------- the pretend screen: it shows the button of this step, and the next one only after you did this step ---------- */
@@ -49,7 +52,7 @@ function fakeSpawn(cmd) {
 }
 Module._load = function (n, ...r) {
   if (n === 'electron') return electron;
-  if (n === 'uiohook-napi') return { uIOhook: hook, UiohookKey: { V: 47, Enter: 28, NumpadEnter: 3612, Escape: 1, ArrowLeft: 57419, Tab: 15, Shift: 42, ShiftRight: 54, Ctrl: 29, CtrlRight: 3613, Alt: 56, AltRight: 3640, Meta: 3675, MetaRight: 3676 } };
+  if (n === 'uiohook-napi') return { uIOhook: hook, UiohookKey: { V: 47, Enter: 28, NumpadEnter: 3612, Escape: 1, ArrowLeft: 57419, ArrowRight: 57421, Tab: 15, Shift: 42, ShiftRight: 54, Ctrl: 29, CtrlRight: 3613, Alt: 56, AltRight: 3640, Meta: 3675, MetaRight: 3676 } };
   if (n === 'child_process') return { ...cp, spawn: fakeSpawn, execFile: (c, a, o, cb) => cb && cb(null, '{}', ''), execFileSync: () => 'bottom' };
   return load.call(this, n, ...r);
 };
@@ -65,7 +68,7 @@ const name = s => s && s.find.length ? [s.find[0].replace(/\*$/, '')] : [];
 const press = (x, y) => hook.emit('mousedown', { x, y }), key = k => hook.emit('keydown', { keycode: k });
 (async () => {
   let bad = 0, n = 0;
-  for (const g of GUIDES.filter(x => groups.includes(x.group) || groups.includes(x.id))) {
+  for (const g of GUIDES.filter(x => x.site && (groups.includes(x.group) || groups.includes(x.id))).filter((_, k) => k % piece[1] === piece[0] - 1)) {
     n++; open = false; url = 'newtab.example'; labels = []; cursor = { x: 5, y: 5 }; let why = ''; M.startGuide(g);
     if (!await until(() => M.now().guide && M.now().guide.steps[0].web.go === 'front', 3000)) why = 'does not start with the browser';
     const steps = why ? [] : M.now().guide.steps; let from = -1, i = 0; const alive = () => M.now().guide;
@@ -85,7 +88,7 @@ const press = (x, y) => hook.emit('mousedown', { x, y }), key = k => hook.emit('
         else if (nx && nx.web.go === 'click') { await until(() => false, 900); const k = labels.indexOf(name(nx)[0]), q = rect(k); press(q.x + 9, q.y + 9); if (!await until(moved, 600)) ipcMain.emit('card-next'); }
         else ipcMain.emit('card-next'); }
       else if (o.go === 'enter') { key(28); url = i < 4 ? SITES[g.site].address : url; }
-      else if (o.go === 'esc') key(1); else if (o.go === 'left') key(57419);
+      else if (o.go === 'esc') key(1); else if (o.go === 'left') key(57419); else if (o.go === 'right') key(57421);
       else if (o.go === 'hover') cursor = { x: mid[0], y: mid[1] };
       else if (o.go === 'area') press(o.area === 'left' ? 200 : 900, 500);
       else if (o.go === 'look' && o.until) labels = name(nx);
@@ -97,5 +100,5 @@ const press = (x, y) => hook.emit('mousedown', { x, y }), key = k => hook.emit('
     if (why) { bad++; log('BAD', g.id, why); }
     M.stopGuide(); await sleep(100);
   }
-  log(`${groups.join(' ')}: ${n - bad} of ${n} guides followed from start to end`); process.exit(bad ? 1 : 0);
+  log(`${groups.join(' ')}${piece[1] > 1 ? ' ' + piece.join('/') : ''}: ${n - bad} of ${n} guides followed from start to end`); process.exit(bad ? 1 : 0);
 })();

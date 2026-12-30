@@ -1,0 +1,32 @@
+/* The look of Showme on the Mac: soft yellow to orange with a little grain, geometric squares, Quicksand. No outlines. */
+@font-face{font-family:Quicksand;src:url(quicksand.woff2) format('woff2');font-weight:300 700}
+:root{--ink:#2e2415;--sub:#6b5b40;--bg:#fff7de;--fill:#fff0bf;--orange:#ff8a00;--red:#d92d20;--green:#1f8a4c;
+  --grain:url(grain.png) 0 0/100px;--W:#fff;--Y:var(--grain),linear-gradient(135deg,#FFF4C2,#FFD93B);--O:var(--grain),linear-gradient(135deg,#FFBE45,#FF9410);
+  --B:var(--grain),linear-gradient(180deg,#FF981A,#FFA821 50%,#FFD012);--S:var(--grain),linear-gradient(135deg,#FFD60A,#FFA82E)}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:Quicksand,system-ui,sans-serif;font-weight:600;color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none}
+b,h1,h2,h3,button{font-weight:700}
+button,input{font-family:inherit}
+button{border:0;cursor:pointer;color:var(--ink)}
+.kW{background:#fff}.kY{background:var(--Y)}.kO{background:var(--O)}.kB{background:var(--B)}.kS{background:var(--S)}
+.btn{background:var(--S);border-radius:999px;padding:0 20px;min-height:42px;font-size:15.5px;transition:transform .12s ease-out}
+.btn.sec{background:var(--fill)}
+.btn:active,.tile:active,.rowb:active,.rnd:active{transform:scale(.97)}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
+.rnd{width:42px;height:42px;border-radius:50%;background:var(--fill);display:grid;place-items:center;padding:0;flex:none}
+.rnd svg{width:21px;height:21px}
+:focus-visible{outline:3px solid #c25e00;outline-offset:2px}
+.art{display:block;width:100%;height:100%}
+.chip{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px}
+.chip .art{width:58%;height:58%}
+/* the real logo of an app, like the icon on a phone */
+.logoapp{background:#fff;overflow:hidden;box-shadow:0 1px 5px #b354002e}
+.logoapp img{display:block;width:100%;height:100%}
+.pill{display:inline-flex;align-items:center;gap:8px;height:46px;border-radius:23px;background:#fff;padding:0 18px 1px 6px;font-size:21px;font-weight:700;color:var(--orange)}
+.logo{width:34px;height:34px;display:block;flex:none}
+.eye{transition:transform .42s ease-in-out}
+.shade{color:#fff;text-shadow:0 1px 6px #b3540099}
+.stairs{display:grid;pointer-events:none}
+.stairs i{display:grid;place-items:center}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}

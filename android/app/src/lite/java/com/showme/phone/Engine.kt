@@ -3,6 +3,7 @@ package com.showme.phone
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.widget.LinearLayout
 
@@ -10,46 +11,59 @@ import android.widget.LinearLayout
 object Engine {
     private const val PRACTICE = "com.showme.practicechat"
     fun ready(c: Context) = Settings.canDrawOverlays(c)
-    /** In the test version the practice chat stands in for Messenger. */
-    private fun intent(c: Context, g: Guide) = g.place.intent(c) ?: if (g.place === MESSENGER && c.resources.getBoolean(R.bool.practice)) c.packageManager.getLaunchIntentForPackage(PRACTICE) else null
+    /** In the test version the practice app stands in for apps that are not there. */
+    private fun intent(c: Context, g: Guide) = g.place.intent(c) ?: if (c.resources.getBoolean(R.bool.practice)) c.packageManager.getLaunchIntentForPackage(PRACTICE) else null
     fun has(c: Context, g: Guide) = intent(c, g) != null
-    private var begun = 0L
+    /** A guide or a game was started from Showme's own screen, which is still in front for a moment. */
+    private var leaving = false
     private var next: Guide? = null
+    /** The game that starts once the screen may be seen. */
+    private var play: Game? = null
+    val games = true
+    fun test(id: String?) { GameService.only = id }
+    /** The games about apps need one more switch: Android's list of which app is open. */
+    fun mayPlay(c: Context, g: Game) = g != Game.APPS && g != Game.CLUES || GameService.sees(c)
+    fun playSettings(c: Context) = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:" + c.packageName)).let { if (it.resolveActivity(c.packageManager) != null) it else Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS) }
+    fun play(a: android.app.Activity, g: Game) { leaving = true; next = null; play = g; if (g == Game.GUIDES) start(a) else go(a) }
+    /** A guide inside a game: the same follower, but without the card and the dot. */
+    fun quiz(c: Context, g: Guide) { c.startForegroundService(Intent(c, CardService::class.java).putExtra("guide", g.id).putExtra("quiz", true)) }
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     /** ShowMe itself is on the screen, so its floating logo can step aside. */
-    fun here(on: Boolean) { BubbleService.inside = on }
+    fun here(on: Boolean) { BubbleService.inside = on; if (!on) { leaving = false; outAt = android.os.SystemClock.uptimeMillis() } }
+    /** When the person left Showme's own page. */
+    var outAt = 0L; private set
     /** Start: the logo comes on the screen, Android asks if ShowMe may see it, and the person is back on the Home Screen. */
     private fun start(a: android.app.Activity) { BubbleService.want(a, true); if (SightService.live == null) SightService.request(a) else go(a) }
-    private fun go(a: android.app.Activity) { val g = next; next = null; if (g != null) card(a, g); a.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    private fun go(a: android.app.Activity) { val g = next; next = null; val p = play; play = null; if (g != null) card(a, g) else if (p != null) a.startForegroundService(Intent(a, GameService::class.java).putExtra("game", p.name)); a.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     /** The person answered Android's question about seeing the screen. */
     fun result(a: android.app.Activity, q: Int, r: Int, i: Intent?) {
         if (q != SightService.ASK) return
-        if (r != android.app.Activity.RESULT_OK || i == null) { next = null; android.app.AlertDialog.Builder(a).setTitle("ShowMe needs to see the screen").setMessage("Without it, ShowMe cannot know which step you are on. Nothing is saved or sent.\n\nTap Start again, then tap Start now.").setPositiveButton("OK", null).show(); return }
+        if (r != android.app.Activity.RESULT_OK || i == null) { next = null; play = null; android.app.AlertDialog.Builder(a).setTitle("Showme needs to see the screen").setMessage("Then it knows which step you are on. Nothing is saved or sent.\n\nTap Start again, then Start now.").setPositiveButton("OK", null).show(); return }
         SightService.begin(a, i); wait(a, 30)
     }
     private fun wait(a: android.app.Activity, left: Int) { main.postDelayed({ if (SightService.live != null) go(a) else if (left > 0) wait(a, left - 1) }, 100) }
     /** Opened from the floating logo because Android has to ask again. */
     fun asked(a: android.app.Activity, i: Intent) { val g = GUIDES.firstOrNull { it.id == i.getStringExtra("ask") } ?: return; i.removeExtra("ask"); begin(a, g) }
 
-    /** Home screen: the Start button, and the extra Xiaomi permission when the phone blocked something. */
+    /** First page: one card to put the logo on the screen, and the extra Xiaomi permission when the phone blocked something. */
     fun extras(a: android.app.Activity, page: LinearLayout, again: () -> Unit) {
         fun dp(v: Int) = Ui.dp(a, v)
-        fun lp(top: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(top) }
+        fun lp(gap: Int) = LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(16), dp(gap), dp(16), 0) }
+        fun card() = LinearLayout(a).apply { gravity = android.view.Gravity.CENTER_VERTICAL; background = Ui.box(dp(24).toFloat(), Ui.WHITE); Ui.lift(this, 2); setPadding(dp(14), dp(12), dp(12), dp(12)) }
         val on = BubbleService.wanted(a) && SightService.live != null; BubbleService.start(a)
-        if (a.getSharedPreferences("showme", 0).getBoolean("popupBlocked", false)) page.addView(LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL; background = Ui.box(dp(16).toFloat(), 0x33FFB305); setPadding(dp(16), dp(14), dp(16), dp(16))
-            addView(Ui.text(a, "The floating logo needs one more permission", 18f, Ui.WHITE, true))
-            addView(Ui.text(a, "Tap the button below. Then turn on <b>Display pop-up windows while running in the background</b>.", 17f, Ui.SUB), lp(4))
-            addView(Ui.button(a, "Open the permission", Ui.SUN, Ui.INK, 17f) { morePermissions(a) }.apply { minHeight = dp(50) }, lp(12))
+        // Only Xiaomi phones have this switch. It is asked again only when the phone really blocks something again.
+        if (Build.MANUFACTURER.lowercase() in setOf("xiaomi", "redmi", "poco") && a.getSharedPreferences("showme", 0).getBoolean("popupBlocked", false)) page.addView(card().apply {
+            addView(Ui.text(a, "One more step: turn on <b>Display pop-up windows while running in the background</b>.", 16f, Ui.INK), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(Ui.button(a, "Open", Ui.SUN, Ui.INK, 17f) { a.getSharedPreferences("showme", 0).edit().remove("popupBlocked").apply(); morePermissions(a) }, LinearLayout.LayoutParams(dp(92), dp(50)).apply { marginStart = dp(10) })
         }, lp(16))
-        page.addView(LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL; gravity = android.view.Gravity.CENTER_HORIZONTAL; background = Ui.box(dp(22).toFloat(), Ui.CARD); setPadding(dp(18), dp(22), dp(18), dp(18))
-            addView(Ui.logo(a), LinearLayout.LayoutParams(dp(84), dp(84)))
-            addView(Ui.text(a, if (on) "ShowMe is on. Tap the logo on your screen when you need help." else "Puts the ShowMe logo on your screen. Tap it when you need help.", 17f, Ui.WHITE).apply { gravity = android.view.Gravity.CENTER }, lp(14))
-            addView(Ui.button(a, if (on) "Go to my Home Screen" else "Start", Ui.SUN, Ui.INK, 20f) { next = null; start(a) }.apply { minHeight = dp(60) }, lp(16))
-            if (on) addView(Ui.button(a, "Turn off", Ui.LINE, Ui.WHITE, 17f) { BubbleService.want(a, false); SightService.end(a); page.postDelayed({ again() }, 300) }.apply { minHeight = dp(50) }, lp(8))
+        page.addView(card().apply {
+            addView(Ui.logo(a), LinearLayout.LayoutParams(dp(48), dp(48)))
+            addView(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL
+                addView(Ui.text(a, if (on) "Showme is on" else "Help on every screen", 18f, Ui.INK, true))
+                if (on) addView(Ui.text(a, "<u>Turn off</u>", 16f, Ui.SUB).apply { minHeight = dp(34); setPadding(0, dp(4), dp(16), 0); Ui.asButton(this) { BubbleService.want(a, false); SightService.end(a); page.postDelayed({ again() }, 300) } })
+            }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12); marginEnd = dp(8) })
+            addView(Ui.button(a, if (on) "Go" else "Start", Ui.SUN, Ui.INK, 20f) { next = null; play = null; start(a) }.apply { if (on) contentDescription = "Go to my Home Screen" }, LinearLayout.LayoutParams(dp(108), dp(56)))
         }, lp(16))
-        page.addView(Ui.text(a, "Or choose what you need:", 17f, Ui.SUB), lp(20))
     }
     /** Xiaomi has its own page for this. Other phones show the normal app page. */
     private fun morePermissions(c: Context) {
@@ -58,23 +72,22 @@ object Engine {
     }
 
     /** Back on ShowMe's own screen: the old card is no longer needed there. */
-    fun leave(c: Context) { if (android.os.SystemClock.uptimeMillis() - begun > 1500) c.stopService(Intent(c, CardService::class.java)) }
+    fun leave(c: Context) { if (!leaving) { c.stopService(Intent(c, GameService::class.java)); c.stopService(Intent(c, CardService::class.java)) } }
     fun begin(c: Context, g: Guide) {
-        begun = android.os.SystemClock.uptimeMillis()
-        if (c is android.app.Activity) { next = g; start(c); return }
+        if (c is android.app.Activity) { leaving = true; next = g; play = null; start(c); return }
         if (SightService.live != null) { card(c, g); return }
         // Android has to ask again, and only ShowMe's own screen can do that.
         val i = Intent(c, MainActivity::class.java).putExtra("ask", g.id); BubbleService.live?.launch(i) { BubbleService.inside || SightService.live != null } ?: c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
     private fun card(c: Context, g: Guide) { c.startForegroundService(Intent(c, CardService::class.java).putExtra("guide", g.id)) }
     val report = ""
-    const val intro = "ShowMe shows you how to use your phone, one step at a time."
-    const val choose = "Tap Start, then ask. ShowMe shows you each step."
-    val consent = listOf("ShowMe needs two permissions. With <b>display over other apps</b> it shows the steps, an orange dot on what to tap, and a small logo on top of other apps.",
-        "With <b>screen sharing</b> it sees the page you are on, so it knows which step comes next, also when you go back. Android asks you for this each time you tap Start.",
-        "ShowMe looks only while a guide is open. The words are read <b>on this phone</b>. Nothing is saved, and ShowMe has no internet access, so nothing can be sent. It never taps for you.")
-    val turnOn = listOf("Tap the yellow button below.", "If you see a list, tap <b>ShowMe Easy</b>.", "Turn on <b>Display over other apps</b>.", "Come back here.")
+    /** A drawing and one short fact each. */
+    val consent = listOf("pin" to "Showme shows each step and an <b>orange dot</b> on top of your other apps.",
+        "eye" to "It <b>sees your screen</b> while a guide is open, to know the next step. Android asks you every time you tap Start.",
+        "shield" to "The words are read <b>on this phone</b>. Nothing is saved or sent. Showme has no internet access.",
+        "thumb" to "It <b>never taps for you</b>.")
+    val turnOn = listOf("Tap the yellow button.", "Tap <b>Showme Easy</b>, if you see a list.", "Turn on <b>Display over other apps</b>.", "Come back here.")
     const val turnOnButton = "Open the permission"
     fun settings(c: Context) = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + c.packageName))
-    const val trouble = "<b>Can't find it?</b> Open ShowMe's app page below and look for <b>Other permissions</b> or <b>Display over other apps</b>."
+    const val trouble = "<b>Can't find it?</b> Tap below and look for <b>Other permissions</b>."
 }

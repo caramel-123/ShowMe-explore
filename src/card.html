@@ -1,33 +1,37 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="look/look.css">
 <style>
-html,body{margin:0;background:transparent;overflow:hidden;font-family:-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
-#c{margin:8px;display:flex;gap:10px;align-items:flex-start;background:#2a2a2d;color:#fff;border:0;border-radius:16px;padding:12px 14px 13px;box-shadow:0 8px 22px rgba(0,0,0,.4);-webkit-app-region:drag;cursor:grab}
-#n{flex:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FFD60A,#FF8A00);color:#111;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
-.k{font-size:11px;font-weight:700;color:#FFD60A;margin:1px 0 2px}
-.s{font-size:15px;font-weight:650;line-height:1.3}
-.x{font-size:12px;color:#ccc;margin-top:5px}
+html,body{background:transparent;overflow:hidden}
+#c{margin:8px;display:flex;gap:12px;align-items:flex-start;background:var(--Y);border-radius:24px;padding:14px 16px 15px;box-shadow:0 3px 9px rgba(90,50,0,.3);-webkit-app-region:drag;cursor:grab}
+/* the number sits on the flower of the pubmats */
+#n{flex:none;width:40px;height:40px;position:relative;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px}
+#fl{position:absolute;inset:0}#n b{position:relative}
+#c.scam #n,#c.ok #n{border-radius:50%;background:var(--red)}#c.ok #n{background:var(--green)}
+#c.scam #fl,#c.ok #fl{display:none}
+.k{font-size:13px;color:var(--sub);margin:1px 0 1px}
+#c.scam .k{color:var(--red);font-weight:700;font-size:15px}
+.s{font-size:17.5px;font-weight:700;line-height:1.28}
+.x{font-size:14px;color:var(--sub);margin-top:5px;line-height:1.35}
 .body{flex:1;min-width:0}
-.pr{margin-top:8px;background:#1c1c1e;border:0;border-radius:10px;padding:8px 10px;font:13px/1.4 -apple-system,system-ui,sans-serif;color:#e8e8ea;user-select:text;-webkit-app-region:no-drag;cursor:text;max-height:120px;overflow:auto}
-.btns{display:flex;gap:6px;margin-top:8px;-webkit-app-region:no-drag}
-.btns button{height:28px;border-radius:14px;border:0;padding:0 12px;font-weight:650;font-size:12.5px;cursor:pointer}
-#copy{background:#454549;color:#fff}
-#copy.done{background:#30d158;color:#111}
-#next{background:linear-gradient(135deg,#FFD60A,#FF8A00);color:#111;margin-left:auto}
-.act{background:#454549;color:#fff}
-.act.main{background:#ff453a;color:#fff}
+.pr{margin-top:9px;background:#fff;border-radius:14px;padding:9px 12px;font-size:14.5px;line-height:1.4;user-select:text;-webkit-app-region:no-drag;cursor:text;max-height:120px;overflow:auto}
+.btns{display:flex;gap:8px;margin-top:10px;-webkit-app-region:no-drag}
+.btns .btn{min-height:36px;padding:0 16px;font-size:14.5px;background:#fff}
+.btns .btn.main{background:var(--O)}
+#c.scam .btn.main{background:var(--red);color:#fff}
+#copy.done{background:var(--green);color:#fff}
+#next{margin-left:auto}
 /* small moving picture of what to do with your hand */
-#demo{position:relative;height:54px;margin-top:9px;background:#1c1c1e;border-radius:10px;overflow:hidden}
+#demo{position:relative;height:54px;margin-top:10px;background:#fff;border-radius:14px;overflow:hidden}
 #demo.swipe{height:92px}
-#bar{position:absolute;background:#55555a;border-radius:3px}
+#bar{position:absolute;background:#ecdfb8;border-radius:3px}
 #demo>.on{position:absolute;inset:0}
-.hide{display:none!important}
 </style></head>
-<body><div id="c"><div id="n"></div><div class="body"><div class="k" id="k"></div><div class="s" id="s"></div><div class="x hide" id="x"></div><div id="demo" class="hide"><div id="bar"></div><div class="on" id="play"></div></div><div class="pr hide" id="pr"></div><div class="btns hide" id="btns"><button id="copy" class="hide">Copy prompt</button><button id="next">Next ›</button></div><div class="btns hide" id="acts"></div></div></div>
-<script src="hint.js"></script>
+<body><div id="c"><div id="n"><span id="fl"></span><b id="num"></b></div><div class="body"><div class="k" id="k"></div><div class="s" id="s"></div><div class="x hide" id="x"></div><div id="demo" class="hide"><div id="bar"></div><div class="on" id="play"></div></div><div class="pr hide" id="pr"></div><div class="btns hide" id="btns"><button id="copy" class="btn hide">Copy prompt</button><button id="next" class="btn main">Next</button></div><div class="btns hide" id="acts"></div></div></div>
+<script src="look/art.js"></script><script src="look/look.js"></script><script src="hint.js"></script>
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);$('fl').innerHTML=pic('shape-flower');
 function demo(a){ // slide, swipe, hold and double-click steps show how to move
   const on=!!a&&a.kind!=='move',D=$('demo');D.classList.toggle('hide',!on);D.classList.toggle('swipe',on&&a.kind==='swipe');
   if(!on){clearHint($('play'));return}
@@ -38,17 +42,16 @@ function demo(a){ // slide, swipe, hold and double-click steps show how to move
 window.showme.on('card',t=>{
   if(!t)return;
   demo(t.act);
-  const c=$('c');c.style.borderColor=t.level==='scam'?'#ff453a':t.level==='careful'?'#ff9f0a':t.level==='ok'?'#30d158':'';
-  $('n').style.background=c.style.borderColor||'';
-  $('n').textContent=t.title?(t.level==='scam'?'!':t.level==='ok'?'✓':'?'):t.num;$('k').textContent=t.title||`Step ${t.num} of ${t.total}`;$('k').style.color=c.style.borderColor||'';$('s').textContent=t.say||'';
+  $('c').className=t.level||'';
+  $('num').textContent=t.title?(t.level==='scam'?'!':t.level==='ok'?'✓':'?'):t.num;$('k').textContent=t.title||`Step ${t.num} of ${t.total}`;$('s').textContent=t.say||'';
   $('x').textContent=t.extra||'';$('x').classList.toggle('hide',!t.extra);
   $('pr').textContent=t.prompt||'';$('pr').classList.toggle('hide',!t.prompt);
   $('copy').classList.toggle('hide',!t.prompt);$('copy').classList.remove('done');$('copy').textContent=t.prompt&&t.prompt.length<40?'Copy text':'Copy prompt';
-  $('btns').classList.toggle('hide',!t.manual);$('next').textContent=t.num>=t.total?'Done ✓':'Next ›';
+  $('btns').classList.toggle('hide',!t.manual);$('next').textContent=t.num>=t.total?'Done':'Next';
   const A=$('acts');A.innerHTML='';A.classList.toggle('hide',!(t.actions&&t.actions.length));
-  (t.actions||[]).forEach((a,i)=>{const b=document.createElement('button');b.className='act'+(i===0?' main':'');b.textContent=a.label;b.onclick=()=>window.showme.cardAction(a.cmd);A.appendChild(b)});
+  (t.actions||[]).forEach((a,i)=>{const b=document.createElement('button');b.className='btn'+(i===0?' main':'');b.textContent=a.label;b.onclick=()=>window.showme.cardAction(a.cmd);A.appendChild(b)});
   requestAnimationFrame(()=>window.showme.cardSize(Math.ceil(document.getElementById('c').getBoundingClientRect().height)+16));
 });
-$('copy').onclick=()=>{window.showme.cardCopy();$('copy').classList.add('done');$('copy').textContent='Copied ✓'};
+$('copy').onclick=()=>{window.showme.cardCopy();$('copy').classList.add('done');$('copy').textContent='Copied'};
 $('next').onclick=()=>window.showme.cardNext();
 </script></body></html>

@@ -179,7 +179,7 @@ class GuideService : AccessibilityService() {
     }
 
     /** For "Copy problem report": button names only, nothing from inside the chat or the typed text. */
-    private fun describe(g: Guide, s: Step, scr: Screen) = "ShowMe ${packageManager.getPackageInfo(packageName, 0).versionName}, Android ${android.os.Build.VERSION.RELEASE}\nGuide: ${g.name}, step ${g.steps.indexOf(s) + 1}\nLooked for: ${s.names.joinToString()}\nButtons on the screen:\n" +
+    private fun describe(g: Guide, s: Step, scr: Screen) = "Showme ${packageManager.getPackageInfo(packageName, 0).versionName}, Android ${android.os.Build.VERSION.RELEASE}\nGuide: ${g.name}, step ${g.steps.indexOf(s) + 1}\nLooked for: ${s.names.joinToString()}\nButtons on the screen:\n" +
         scr.items.filter { it.clickable && !it.inList && it.label.isNotBlank() && it.typed.isEmpty() && it.label.length <= 40 }.map { "- " + it.label }.distinct().take(40).joinToString("\n")
 
     /* ---------- the circle and the card ---------- */

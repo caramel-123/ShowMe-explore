@@ -1,7 +1,7 @@
 {
   "name": "showme-desktop",
-  "version": "0.4.0",
-  "description": "ShowMe: say what you need, and a glowing circle shows you where to click on your real screen.",
+  "version": "0.9.0",
+  "description": "Showme: say what you need, and an orange dot shows you where to click on your real screen.",
   "main": "src/main.js",
   "private": true,
   "scripts": {
@@ -24,7 +24,7 @@
   },
   "build": {
     "appId": "com.showme.desktop",
-    "productName": "ShowMe",
+    "productName": "Showme",
     "directories": {
       "output": "${env.HOME}/ShowMe-builds/local"
     },
@@ -57,12 +57,12 @@
       "identity": null,
       "minimumSystemVersion": "13.5",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "ShowMe listens when you tap the mic, so you can ask for help by talking.",
-        "NSAppleEventsUsageDescription": "ShowMe reads button names on your screen to show you where to click."
+        "NSMicrophoneUsageDescription": "Showme listens when you tap the mic, so you can ask for help by talking.",
+        "NSAppleEventsUsageDescription": "Showme reads button names on your screen to show you where to click."
       }
     },
     "dmg": {
-      "title": "ShowMe"
+      "title": "Showme"
     },
     "beforePack": "scripts/build-helper.js",
     "afterPack": "scripts/adhoc-sign.js"

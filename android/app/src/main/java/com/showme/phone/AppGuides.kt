@@ -15,7 +15,7 @@ private fun type(say: String, vararg names: String, hint: String = "") = Step(Ki
 /* ---------- YouTube ---------- */
 private val video = pick("Tap a <b>video</b> to open it.", "Skip the ones that say Sponsored. Those are ads.", listOf("video player"))
 private val middle = Step(Kind.AREA, "Tap the <b>middle of the video</b> once.", hint = "The buttons come up for a few seconds.", until = listOf("more options", "captions", "enter fullscreen"), spot = Spot.VIDEO)
-private fun yt(id: String, name: String, about: String, icon: Int, words: String, vararg s: Step) = Guide(id, name, about, icon, "youtube video $words", s.toList(), Group.YOUTUBE, YOUTUBE)
+private fun yt(id: String, name: String, about: String, icon: Int, words: String, vararg s: Step) = Guide(id, name, about, icon, "youtube video $words", s.toList(), when (id) { "yt-share" -> Group.SHARE; "yt-sub" -> Group.CHANNELS; "yt-again" -> Group.YT_ME; else -> Group.WATCH }, YOUTUBE)
 
 val YOUTUBE_GUIDES = listOf(
     yt("yt-find", "Find a video", "Search for a song or a show", R.drawable.ic_find, "search watch music song palabas hanap",
@@ -66,7 +66,7 @@ private val glass = tap("Tap the <b>magnifying glass</b> at the top right.", "se
 private val who = type("Type the person's <b>name</b>.", "search", "search facebook", "search*")
 private val person = pick("Tap the <b>right person</b>.", "Look at the picture to be sure it is them.", listOf("add friend", "message", "friends"))
 private val me = Step(Kind.TAP, "Tap <b>your picture</b> next to What's on your mind.", listOf("go to profile", "your profile*", "profile picture*", "profile, tab*"), "It opens your own page.")
-private fun fb(id: String, name: String, about: String, icon: Int, words: String, vararg s: Step) = Guide(id, name, about, icon, "facebook fb $words", s.toList(), Group.FACEBOOK, FACEBOOK)
+private fun fb(id: String, name: String, about: String, icon: Int, words: String, vararg s: Step) = Guide(id, name, about, icon, "facebook fb $words", s.toList(), when (id) { "fb-photo", "fb-post", "fb-delete" -> Group.FB_POST; "fb-birthday", "fb-add", "fb-accept" -> Group.FB_FRIENDS; "fb-profile" -> Group.FB_ME; else -> Group.FB_READ }, FACEBOOK)
 
 val FACEBOOK_GUIDES = listOf(
     fb("fb-photo", "Post a photo", "Show a picture to your friends", R.drawable.ic_pic, "picture image upload share larawan",
@@ -113,7 +113,7 @@ private val mail = pick("Tap the <b>email</b> you want to open.", "Dark letters 
 private val compose = tap("Tap <b>Compose</b> at the bottom right.", "compose", hint = "It is the button with a pencil.", pic = R.drawable.ic_pen, spot = Spot.COMPOSE)
 private val address = type("Next to <b>To</b>, type the person's <b>email address</b>.", "to", "to*", hint = "Type the first letters of a name. If you see the person, tap them.")
 private val arrow = tap("Tap the <b>arrow</b> at the top right to send it.", "send", hint = "The arrow looks like a paper plane.", pic = R.drawable.ic_send, spot = Spot.TOP_2)
-private fun gm(id: String, name: String, about: String, icon: Int, words: String, vararg s: Step) = Guide(id, name, about, icon, "gmail email e-mail mail $words", s.toList(), Group.EMAIL, GMAIL)
+private fun gm(id: String, name: String, about: String, icon: Int, words: String, vararg s: Step) = Guide(id, name, about, icon, "gmail email e-mail mail $words", s.toList(), when (id) { "gm-reply", "gm-write", "gm-photo", "gm-forward" -> Group.WRITE; "gm-delete", "gm-undo" -> Group.TIDY; else -> Group.READ }, GMAIL)
 
 val EMAIL_GUIDES = listOf(
     gm("gm-read", "Read an email", "See who wrote to you", R.drawable.ic_mail, "open letter basa sulat",

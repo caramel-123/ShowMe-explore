@@ -19,6 +19,8 @@ abstract class Flow(val dp: (Int) -> Int) {
     /** The page is right, but the thing to tap was not found on it. */
     var lost = false
     var top = 0
+    /** The names of the apps on this phone, to know a Home Screen. */
+    var names: Set<String> = emptySet()
     abstract fun first(): Aim
     /** Nothing: the page is not clear yet, keep what is shown. */
     abstract fun see(l: Look, keys: Int): Aim?
@@ -31,7 +33,8 @@ abstract class Flow(val dp: (Int) -> Int) {
         return if (c != null && c.second - c.first in dp(28)..dp(84)) RectF(x - dp(30).toFloat(), c.first.toFloat(), x + dp(30).toFloat(), c.second.toFloat()) else icon(l) }
 
     companion object {
-        fun of(g: Guide, dp: (Int) -> Int): Flow = ROUTES[g.id]?.let { SettingsFlow(it, dp) } ?: if (AppFlow.knows(g)) AppFlow(g, dp) else ChatFlow(g, dp)
+        /** `low`: the height of the phone's own bar at the bottom. */
+        fun of(g: Guide, dp: (Int) -> Int, low: Int): Flow = if (g.loose) WordFlow(g, dp, low) else ROUTES[g.id]?.let { SettingsFlow(it, dp) } ?: if (AppFlow.knows(g)) AppFlow(g, dp) else ChatFlow(g, dp)
     }
 }
 

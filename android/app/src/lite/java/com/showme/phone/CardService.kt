@@ -45,6 +45,10 @@ class CardService : Service() {
     private val wm by lazy { getSystemService(Context.WINDOW_SERVICE) as WindowManager }
     private val main = Handler(Looper.getMainLooper())
     private var guide: Guide? = null
+    /** In a game: it only follows. The card and the dot come when the person is stuck. */
+    private var quiz = false
+    fun help() { if (!quiz || !dark) return; dark = false; val a = aim ?: return; aim = null; show(a); SightService.live?.again() }
+    private var dark = false        // nothing of it is on the screen
     private var flow: Flow? = null
     private var aim: Aim? = null
     private var shownAt = 0L
@@ -72,17 +76,17 @@ class CardService : Service() {
 
     override fun onBind(i: Intent?) = null
     override fun onCreate() {
-        super.onCreate()
+        super.onCreate(); learn()
         tts = TextToSpeech(this) { ttsReady = it == TextToSpeech.SUCCESS; if (ttsReady) { tts?.language = Locale.US; tts?.setSpeechRate(.9f); if (waiting.isNotEmpty()) speak(waiting) } }
     }
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("guide", "Guide is open", NotificationManager.IMPORTANCE_LOW))
-        startForeground(1, Notification.Builder(this, "guide").setSmallIcon(R.drawable.ic_note).setContentTitle("ShowMe is helping you").setContentText("Tap Stop on the bar when you are done.").build())
+        startForeground(1, Notification.Builder(this, "guide").setSmallIcon(R.drawable.ic_note).setContentTitle("Showme is helping you").setContentText("Tap Stop on the bar when you are done.").build())
         val g = GUIDES.firstOrNull { it.id == i?.getStringExtra("guide") }; val eye = SightService.live
         if (g == null || eye == null || !Engine.ready(this)) { stopSelf(); return START_NOT_STICKY }
-        main.removeCallbacksAndMessages(null); guide = g; open = true; live = this; aside = false; BubbleService.live?.refresh(); build()
+        main.removeCallbacksAndMessages(null); guide = g; quiz = i?.getBooleanExtra("quiz", false) == true; dark = quiz && GameService.live?.hinted != true; open = true; live = this; aside = false; BubbleService.live?.refresh(); build()
         WindowActivity.live?.finishAndRemoveTask(); hidden = 0; out = 0; high = true; asked = false; toasts = false; aim = null; before = setting(); latest = before; still = 0
-        flow = Flow.of(g, ::dp).also { it.top = bars().first }; card?.visibility = View.VISIBLE; show(flow!!.first()); eye.watch(::windows, ::glow, ::saw); main.postDelayed(watch, 1000)
+        flow = Flow.of(g, ::dp, bars().second).also { it.top = bars().first; it.names = names }; card?.visibility = if (dark) View.GONE else View.VISIBLE; if (dark) listOf(bar, ring, arrow).forEach { it?.visibility = View.GONE }; show(flow!!.first()); eye.watch(::windows, ::glow, ::saw); main.postDelayed(watch, 1000)
         return START_NOT_STICKY
     }
     override fun onDestroy() {
@@ -94,8 +98,10 @@ class CardService : Service() {
     /* ---------- following the page ---------- */
     private fun saw(l: Look) {
         val f = flow ?: return; if (f.at >= f.size || aside) return
+        // Showme's own page is still there, or was a moment ago: that is not the app.
+        if (BubbleService.inside || SystemClock.uptimeMillis() - Engine.outAt < 500) { main.removeCallbacks(more); main.postDelayed(more, 420); return }
         // Where Settings hides the card, the page behind it counts at once.
-        val gone = covered(l); l.without(if (gone) listOfNotNull(WindowActivity.live?.where()) else windows())
+        val gone = covered(l); l.without(if (gone) listOfNotNull(WindowActivity.live?.where()) else windows(), !gone)
         // On a phone that hides it there, a card in plain sight means the person has left Settings.
         if (f is SettingsFlow) { f.away = hides && !gone && out >= 3; f.deep = gone && hidden >= 2 }
         val a = f.see(l, keys)
@@ -108,11 +114,15 @@ class CardService : Service() {
         else if (unsure++ < 8) { main.removeCallbacks(more); main.postDelayed(more, 420) }
     }
     private var unsure = 0
+    /** The names of all apps on this phone. Three of them on one page: that is a Home Screen. */
+    @Volatile private var names: Set<String> = emptySet()
+    private fun learn() = Thread { try { names = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).map { Line.tidy(it.loadLabel(packageManager).toString()) }.filter { it.length > 2 }.toSet() } catch (_: Exception) {}; flow?.names = names }.start()
     private val more = Runnable { SightService.live?.again() }
     private val later = Runnable { SightService.live?.again() }
     private fun show(a: Aim, l: Look? = null) {
         val g = guide ?: return; val c = card ?: return; val old = aim; aim = a
         if (a.done) { finish(g); return }
+        if (dark) { if (old?.step != a.step && resources.getBoolean(R.bool.practice)) Log.d("ShowMe", "quiz|${g.id}|${a.step}"); return }
         val news = old == null || old.step != a.step || old.say != a.say
         if (news || old?.more != a.more) {
             c.set("${a.step + 1}", "", a.say, a.more, 0, "")
@@ -130,6 +140,7 @@ class CardService : Service() {
     private fun finish(g: Guide) {
         SightService.live?.rest(); main.removeCallbacks(watch)
         getSharedPreferences("showme", 0).run { edit().putStringSet("done", HashSet(getStringSet("done", emptySet())!!) + g.id).apply() }
+        if (quiz) { GameService.live?.solved(g.id); listOf(card, bar, ring, arrow).forEach { it?.visibility = View.GONE }; stopSelf(); return }
         // No page at the end: the bar says it for a moment, then everything leaves by itself.
         card?.visibility = View.GONE; ring?.visibility = View.GONE; arrow?.visibility = View.GONE; bar?.set("Well done!", true); bar?.visibility = View.VISIBLE
         bar?.let { b -> val (_, h) = screen(); wm.updateViewLayout(b, (b.layoutParams as LayoutParams).apply { x = 0; y = h - bars().second - dp(62) }) }
@@ -138,11 +149,11 @@ class CardService : Service() {
         main.postDelayed({ stopSelf() }, 5000)
     }
 
-    /** Is ShowMe's own card or bar really in the picture? Its yellow number and its logo are easy to recognise. Nothing: it has only just moved. */
+    /** Is ShowMe's own card or bar really in the picture? The orange flower and the logo are easy to recognise. Nothing: it has only just moved. */
     private fun visible(l: Look): Boolean? {
         if (SystemClock.uptimeMillis() - shownAt < 450) return null
         val c = card ?: return null; val b = bar ?: return null; val onCard = c.visibility == View.VISIBLE; if (!onCard && b.visibility != View.VISIBLE) return null
-        val p = (if (onCard) c else b).layoutParams as LayoutParams; val px = if (onCard) l.color(p.x + dp(8 + 12 + 3), p.y + dp(4 + 10 + 14)) else l.color(p.x + dp(8 + 10 + 3), p.y + dp(4 + 26))
+        val p = (if (onCard) c else b).layoutParams as LayoutParams; val px = if (onCard) l.color(p.x + dp(StepCard.MARK_X), p.y + dp(StepCard.MARK_Y)) else l.color(p.x + dp(8 + 10 + 3), p.y + dp(4 + 26))
         return Color.red(px) > 200 && Color.green(px) in 110..235 && Color.blue(px) < 110
     }
     /** Settings can hide everything that floats, to keep people safe. Then the step moves to the small window. Outside Settings it comes back. */
@@ -150,7 +161,7 @@ class CardService : Service() {
         val there = visible(l) ?: return hidden >= 2
         hidden = if (there) 0 else hidden + 1; out = if (there) out + 1 else 0
         if (there) { toasts = false; if (out >= 2) WindowActivity.live?.finishAndRemoveTask(); return false }
-        hides = true
+        if (!hides) getSharedPreferences("showme", 0).edit().putBoolean("hides", true).apply(); hides = true
         if (hidden < 2) SightService.live?.again()
         if (hidden < 2 || asked || WindowActivity.live != null || flow !is SettingsFlow) return true // only Settings needs the small window
         asked = true
@@ -191,7 +202,7 @@ class CardService : Service() {
         card = StepCard(this, {}, { speak(card!!.spoken, true) }, null)
         // A tap in another app arrives without a place. It is only used to count chosen people.
         cardDrag = Drag(wm, card!!, {}) { e -> if (e.actionMasked == MotionEvent.ACTION_OUTSIDE) { flow?.tapped(); main.postDelayed(more, 1000); main.removeCallbacks(later); main.postDelayed(later, 2700) } }.also { it.start() }
-        bar = GuideBar(this, { BubbleService.live?.expand() }, { stopSelf() }); barDrag = Drag(wm, bar!!, {}).also { it.start() }
+        bar = GuideBar(this, { BubbleService.live?.expand() }, { BubbleService.live?.home() }, { stopSelf() }); barDrag = Drag(wm, bar!!, {}).also { it.start() }
         // Android ignores taps that go through a solid window. At this see-through level the tap reaches the app.
         arrow = Swipe(this); wm.addView(arrow, lp(dp(90), dp(220), LayoutParams.FLAG_NOT_TOUCHABLE).apply { gravity = Gravity.TOP or Gravity.START }); arrow!!.visibility = View.GONE
         ring = Dot(this); wm.addView(ring, lp(1, 1, LayoutParams.FLAG_NOT_TOUCHABLE).apply { gravity = Gravity.TOP or Gravity.START; alpha = .8f })
@@ -215,16 +226,16 @@ class CardService : Service() {
 
     private fun rect(v: View?): Rect? { if (v == null || v.visibility != View.VISIBLE) return null; val p = v.layoutParams as LayoutParams; val w = if (p.width > 0) p.width else v.width; val h = if (p.height > 0) p.height else v.height; return Rect(p.x, p.y, p.x + w, p.y + h) }
     /** ShowMe's own windows, whose words are not part of the page. Where Settings hides them, the page behind them counts. */
-    private fun windows(): List<Rect> = (if (hidden >= 2) emptyList() else listOfNotNull(rect(card), rect(bar), rect(arrow))) + listOfNotNull(WindowActivity.live?.where())
+    private fun windows(): List<Rect> = (if (hidden >= 2) emptyList() else listOfNotNull(rect(card), rect(bar), rect(arrow))) + listOfNotNull(WindowActivity.live?.where(), GameService.live?.where())
     /** The dot that fades in and out. */
     private fun glow(): List<Rect> = listOfNotNull(rect(ring), rect(arrow))
 
     /** The help bar opened on top: step aside until it closes. */
-    fun aside(on: Boolean) { aside = on; if (on) listOf(card, bar, ring, arrow).forEach { it?.visibility = View.GONE } else if (aim?.done == true) bar?.visibility = View.VISIBLE else { aim?.let { place(it) }; SightService.live?.again() } }
+    fun aside(on: Boolean) { aside = on; if (on) listOf(card, bar, ring, arrow).forEach { it?.visibility = View.GONE } else if (dark) return else if (aim?.done == true) bar?.visibility = View.VISIBLE else { aim?.let { place(it) }; SightService.live?.again() } }
 
     /** The step above the help bar, and both out of the way of the thing to tap. */
     private fun place(a: Aim) {
-        if (aside) return
+        if (aside || dark) return
         val (w, h) = screen(); val (sb, nb) = bars(); val r = ring ?: return; val c = card ?: return; val b = bar ?: return
         val spot = a.spot; val barHigh = dp(62); val cardHigh = c.tall(w); val top = sb + dp(54); val pip = WindowActivity.live != null
         fun x(v: Int) = (if (v < 0) w + dp(v) else dp(v)).toFloat()
@@ -246,16 +257,17 @@ class CardService : Service() {
             a.up == 2 && !covers(under, cardHigh + barHigh) -> under
             a.up > 0 && !covers(top, cardHigh) -> top
             !covers(low, cardHigh) -> low
-            button!!.top > top + cardHigh -> top
+            button == null || button.top > top + cardHigh -> top
             else -> (button.bottom + dp(4)).toInt() } }
         // On the Home Screen the bar stays with the card, so it never hides the row of apps at the bottom.
         if (barDrag?.used != true || covers(bp.y, barHigh)) { bp.x = 0; bp.y = h - nb - barHigh - lift
-            if (lost && high || away && cp.y < h / 2 || covers(bp.y, barHigh)) bp.y = if (!covers(cp.y + cardHigh - dp(8), barHigh) && cp.y < h / 2) cp.y + cardHigh - dp(8) else (button!!.top - barHigh).toInt()
+            if (lost && high || away && cp.y < h / 2 || covers(bp.y, barHigh)) bp.y = if (!covers(cp.y + cardHigh - dp(8), barHigh) && cp.y < h / 2) cp.y + cardHigh - dp(8) else button?.let { (it.top - barHigh).toInt() } ?: bp.y
             if (bp.y < cp.y + cardHigh - dp(10) && cp.y < bp.y + barHigh - dp(10)) bp.y = cp.y - barHigh + dp(8) }
-        c.visibility = if (pip) View.GONE else View.VISIBLE; b.visibility = if (keys > 0) View.GONE else View.VISIBLE // the keyboard needs the room
+        c.visibility = if (pip) View.GONE else View.VISIBLE; b.visibility = if (keys > 0 || quiz) View.GONE else View.VISIBLE // the keyboard needs the room
         wm.updateViewLayout(c, cp); wm.updateViewLayout(b, bp)
         val end = if (cp.y > h / 2 || spot == Spot.MESSAGES && false) cp.y + dp(2) else if (keys > 0) h - keys else h - nb - barHigh - lift
-        val at = (button ?: if (spot == null) null else RectF(x(spot.l), maxOf(sb + dp(spot.t), if (cp.y < h / 2) cp.y + cardHigh - dp(10) else 0).toFloat(), x(spot.r), end.toFloat()))?.takeIf { it.height() > dp(34) }
+        // Only a guessed area can be too small to point at. A real button is pointed at, however small.
+        val at = button ?: (if (spot == null) null else RectF(x(spot.l), maxOf(sb + dp(spot.t), if (cp.y < h / 2) cp.y + cardHigh - dp(10) else 0).toFloat(), x(spot.r), end.toFloat()))?.takeIf { it.height() > dp(34) }
         r.visibility = if (at == null) View.GONE else View.VISIBLE
         // Which way to swipe, between the card and the bar
         arrow?.let { s -> s.visibility = if (a.swipe != 0 && at == null && !pip) View.VISIBLE else View.GONE

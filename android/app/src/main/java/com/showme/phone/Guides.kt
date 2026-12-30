@@ -13,11 +13,12 @@ enum class Kind { TAP, TYPE, AREA }
  * until: names that show the step is finished. Empty means "the next step's button is on the screen".
  * title: if no name matches, use the widest button in the top bar (the person's name).
  * hint:  what to say when the button cannot be found.
+ * at:    where the button is when it has no words, such as "back", "top1" or "tab4/5". Only the easy version uses it, see WordFlow.
  */
 class Step(
     val kind: Kind, val say: String, val names: List<String> = emptyList(), val hint: String = "",
     val until: List<String> = emptyList(), val title: Boolean = false, val fromChats: Boolean = false,
-    val spot: Spot? = null, val pic: Int = 0, val many: Boolean = false, val wait: Boolean = false,
+    val spot: Spot? = null, val pic: Int = 0, val many: Boolean = false, val wait: Boolean = false, val at: String = "",
 )
 
 /**
@@ -35,17 +36,47 @@ enum class Spot(val l: Int, val t: Int, val r: Int, val b: Int, val low: Boolean
     TOP_ICON(-48, 0, -2, 52), TOP_2(-96, 0, -48, 56), TOP_3(-144, 0, -96, 56), BACK(2, 0, 50, 56), SHUTTER(150, 130, -150, 40, true), VIDEO_LEFT(20, 60, 130, 170), COMPOSE(-168, 158, -12, 90, true)
 }
 
-enum class Group(val label: String, val color: Int) {
-    SCREEN("Screen and sound", Ui.SUN), CONNECT("Internet and battery", Ui.AMBER), CARE("Take care of your phone", Ui.ORANGE),
-    CALLS("Messenger: calls", Ui.AMBER), MESSAGES("Messenger: messages and photos", Ui.AMBER), PEOPLE("Messenger: people and groups", Ui.AMBER),
-    FACEBOOK("Facebook", Ui.SUN), YOUTUBE("YouTube", Ui.ORANGE), EMAIL("Email (Gmail)", Ui.AMBER);
-    /** The app a group belongs to. Empty: the phone itself. */
-    val app get() = when (this) { SCREEN, CONNECT, CARE -> ""; CALLS, MESSAGES, PEOPLE -> "Messenger"; else -> label }
+/** The apps on the first screen. `marks`: words that are on the app's own first page. */
+enum class App(val label: String, val pkg: String?, val art: String, vararg val marks: String) {
+    PHONE("My phone", null, "settings"),
+    MESSENGER("Messenger", "com.facebook.orca", "chat", "chats", "stories", "menu", "messenger", "ask meta ai or search"),
+    FACEBOOK("Facebook", "com.facebook.katana", "thumb", "what's on your mind?", "facebook", "marketplace", "reels", "home", "menu"),
+    YOUTUBE("YouTube", "com.google.android.youtube", "play", "home", "shorts", "subscriptions", "you"),
+    GMAIL("Gmail", "com.google.android.gm", "mail", "search in mail", "search in emails", "compose", "primary"),
+    SHOPEE("Shopee", "com.shopee.ph", "bag", "mall", "live and video", "video", "notifications", "me", "daily discover"),
+    GRAB("Grab", "com.grabtaxi.passenger", "car", "food", "mart", "express", "transport", "activity", "account", "payment");
 }
 
-class Guide(val id: String, val name: String, val about: String, val icon: Int, val words: String, val steps: List<Step>, set: Group? = null, val place: Place = MESSENGER) {
-    val group = set ?: when (id) { "video-call", "voice-call", "answer-call" -> Group.CALLS; "find-person", "group-chat", "add-to-group" -> Group.PEOPLE; else -> Group.MESSAGES }
+/** The parts of an app's list, in the order they are shown. */
+enum class Group(val label: String, val app: App) {
+    SCREEN("Screen and sound", App.PHONE), CONNECT("Internet and battery", App.PHONE), CARE("Take care of it", App.PHONE),
+    MESSAGES("Messages", App.MESSENGER), CALLS("Calls", App.MESSENGER), PHOTOS("Photos and files", App.MESSENGER), CHATS("Tidy chats", App.MESSENGER), GROUPS("Group chats", App.MESSENGER), COMMUNITIES("Communities", App.MESSENGER), PEOPLE("People", App.MESSENGER), MS_ME("My account", App.MESSENGER),
+    FB_POST("Posting", App.FACEBOOK), FB_READ("Likes and comments", App.FACEBOOK), FB_FRIENDS("Friends", App.FACEBOOK), FB_STORY("Stories and reels", App.FACEBOOK), FB_GROUP("Groups, pages, events", App.FACEBOOK), FB_MARKET("Marketplace", App.FACEBOOK), FB_ME("My account", App.FACEBOOK),
+    WATCH("Watching", App.YOUTUBE), SHARE("Save and share", App.YOUTUBE), CHANNELS("Channels", App.YOUTUBE), YT_MAKE("My own videos", App.YOUTUBE), YT_ME("My account", App.YOUTUBE),
+    READ("Reading", App.GMAIL), WRITE("Writing", App.GMAIL), TIDY("Tidy up", App.GMAIL), GM_ME("My account", App.GMAIL),
+    BUY("Buying", App.SHOPEE), ORDERS("My orders", App.SHOPEE), SAVINGS("Vouchers and coins", App.SHOPEE), SELLER("Shops and chat", App.SHOPEE), SP_PAY("Paying", App.SHOPEE), SP_ME("My account", App.SHOPEE),
+    RIDE("Get a ride", App.GRAB), TRIP("During the ride", App.GRAB), FOOD("Order food", App.GRAB), SEND("Groceries and parcels", App.GRAB), GR_PAY("Paying", App.GRAB), GR_ME("My account", App.GRAB);
 }
+
+/** `loose`: followed by the words on the screen alone (WordFlow). The others know every page of their app. */
+class Guide(val id: String, val name: String, val about: String, icon: Int, val words: String, val steps: List<Step>, set: Group? = null, val place: Place = MESSENGER, art: String? = null, val loose: Boolean = false) {
+    val art = art ?: Art.name(icon)
+    val group = set ?: when (id) { "video-call", "voice-call", "answer-call" -> Group.CALLS; "group-chat", "add-to-group" -> Group.GROUPS; "find-person" -> Group.PEOPLE; "mute-chat" -> Group.CHATS; "send-photo", "see-photos", "take-photo", "save-photo" -> Group.PHOTOS; else -> Group.MESSAGES }
+}
+
+/* ---------- short ways to write a guide ---------- */
+internal const val DOWN = "Swipe up to see it."
+/** Tap something. t("My Addresses") says "Tap My Addresses." and looks for those words. A label with <b> is a whole sentence. Other names for the same button follow. */
+internal fun t(label: String, vararg names: String, hint: String = "", at: String = "", wait: Boolean = false, until: List<String> = emptyList()): Step { val own = '<' !in label
+    return Step(Kind.TAP, if (own) "Tap <b>$label</b>." else label, (if (own) listOf(label.lowercase()) else emptyList()) + names, hint, until, at = at, wait = wait) }
+/** The person chooses something: a chat, a photo, a thing in a list. */
+internal fun c(say: String, hint: String = "", at: String = "first", vararg until: String) = Step(Kind.AREA, say, hint = hint, at = at, until = until.toList())
+/** Press and hold a message or a chat, until its menu is there. */
+internal fun hold(say: String, vararg until: String) = Step(Kind.AREA, "<b>Press and hold</b> $say.", hint = "Keep your finger on it until a menu comes up.", at = "message", until = until.toList())
+/** Type something. The names are the words in the empty box. */
+internal fun w(say: String, vararg names: String, hint: String = "", at: String = "") = Step(Kind.TYPE, say, names.toList(), hint, at = at)
+internal class Book(private val app: App, private val more: String) { private val place = Place(app.pkg)
+    operator fun invoke(group: Group, id: String, name: String, art: String, words: String, vararg s: Step): Guide { check(group.app == app); return Guide(id, name, "", 0, "$more $words", s.toList(), group, place, art, true) } }
 
 val BOX = listOf("message", "type a message*", "aa", "write a message*", "message…", "message...")
 val SEND = listOf("send", "send message")
@@ -58,7 +89,7 @@ private val send = Step(Kind.TAP, "Finish typing, then tap the <b>arrow</b> to s
 private val endCall = Step(Kind.TAP, "When you are done talking, tap the <b>red button</b>.", listOf("end call", "end", "hang up", "leave call", "leave", "end call*"), "Tap the middle of the screen once to see the red button.", spot = Spot.CALL, pic = R.drawable.ic_end, wait = true)
 private val title = Step(Kind.TAP, "Tap the <b>name</b> at the very top.", listOf("thread details", "chat details", "conversation details*", "chat info*"), "Look for the name at the top of the screen.", title = true, spot = Spot.TITLE)
 
-val GUIDES = (PHONE_GUIDES + FACEBOOK_GUIDES + YOUTUBE_GUIDES + EMAIL_GUIDES + listOf(
+val GUIDES = (PHONE_GUIDES + FACEBOOK_GUIDES + MORE_FACEBOOK + YOUTUBE_GUIDES + MORE_YOUTUBE + EMAIL_GUIDES + MORE_GMAIL + SHOPEE_GUIDES + GRAB_GUIDES + MORE_MESSENGER + listOf(
     Guide("video-call", "Video call my family", "See and talk to each other", R.drawable.ic_video, "camera see face", listOf(
         person("Tap the <b>person</b> you want to call."),
         Step(Kind.TAP, "Tap the <b>video camera</b> at the top right.", listOf("video call", "start video call", "video chat", "start a video call", "video call*"), "Look for a small video camera at the top right.", spot = Spot.CALLS, pic = R.drawable.ic_video),
@@ -131,4 +162,4 @@ val GUIDES = (PHONE_GUIDES + FACEBOOK_GUIDES + YOUTUBE_GUIDES + EMAIL_GUIDES + l
         Step(Kind.AREA, "<b>Press and hold</b> the chat that is too noisy.", until = listOf("mute"), hint = "Put your finger on the name and keep it there.", fromChats = true, spot = Spot.CHATS),
         Step(Kind.TAP, "Tap <b>Mute</b>.", listOf("mute", "mute notifications", "mute*"), "Look for the word Mute.", pic = R.drawable.ic_mute),
         Step(Kind.AREA, "Choose <b>how long</b>. Then tap <b>OK</b> or <b>Mute</b>, if you see it.", hint = "You still get the messages, but without a sound."))),
-)).sortedBy { it.group }
+)).sortedBy { it.group.ordinal * 2 + if (it.loose) 1 else 0 }

@@ -43,22 +43,22 @@ class WindowActivity : Activity() {
     private fun home() { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finishAndRemoveTask() }
     fun where(): Rect? { if (!isInPictureInPictureMode) return null; val p = IntArray(2); card.getLocationOnScreen(p); return Rect(p[0], p[1], p[0] + card.width, p[1] + card.height) }
 
-    /** The dark step card, drawn to fill a window of any size. */
+    /** The step card, drawn to fill a window of any size. */
     private class CardFace(c: Context) : View(c) {
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD }
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Ui.font(c), Typeface.BOLD) }
         private var num = "1"; private var head = ""; private var say: CharSequence = ""; private var cut: Bitmap? = null
-        private var drawn = false; private var then: (() -> Unit)? = null
+        private val back = Soft(c, 'Y'); private var drawn = false; private var then: (() -> Unit)? = null
         fun whenDrawn(f: () -> Unit) { if (drawn) f() else then = f }
         fun show(n: Int, of: Int, words: String, row: Bitmap?) {
             num = if (n == 0) "✓" else "$n"; head = if (n == 0) "Well done!" else "Step $n of $of"; cut = row
-            say = Html.fromHtml(words.replace("<b>", "<font color='#FFD60A'>").replace("</b>", "</font>"), 0); contentDescription = "$head. $say"; invalidate()
+            say = Html.fromHtml(words.replace("<b>", "<font color='${Ui.LINK}'>").replace("</b>", "</font>"), 0); contentDescription = "$head. $say"; invalidate()
         }
         override fun onDraw(c: Canvas) {
-            c.drawColor(Ui.CARD); val k = minOf(width / 800f, height / 500f); c.save(); c.translate((width - 800 * k) / 2, (height - 500 * k) / 2); c.scale(k, k)
-            p.color = Ui.SUN; c.drawCircle(76f, 72f, 38f, p); tp.textAlign = Paint.Align.CENTER; tp.color = Ui.INK; tp.textSize = 46f; c.drawText(num, 76f, 88f, tp)
-            tp.textAlign = Paint.Align.LEFT; tp.color = Ui.SUN; tp.textSize = 40f; c.drawText(head, 134f, 86f, tp)
+            back.setBounds(0, 0, width, height); back.draw(c); val k = minOf(width / 800f, height / 500f); c.save(); c.translate((width - 800 * k) / 2, (height - 500 * k) / 2); c.scale(k, k)
+            p.color = Ui.ORANGE; c.drawCircle(76f, 72f, 38f, p); tp.textAlign = Paint.Align.CENTER; tp.color = Ui.WHITE; tp.textSize = 46f; c.drawText(num, 76f, 88f, tp)
+            tp.textAlign = Paint.Align.LEFT; tp.color = Ui.SUB; tp.textSize = 40f; c.drawText(head, 134f, 86f, tp)
             val row = cut; val room = if (row == null) 340f else 190f
-            tp.color = Ui.WHITE; var z = 72f; var l: StaticLayout
+            tp.color = Ui.INK; var z = 72f; var l: StaticLayout
             do { tp.textSize = z; l = StaticLayout.Builder.obtain(say, 0, say.length, tp, 722).setAlignment(Layout.Alignment.ALIGN_NORMAL).build(); z -= 4f } while (l.height > room && z > 34f)
             c.save(); c.translate(40f, 128f); l.draw(c); c.restore()
             if (row != null) { // the row itself, as it looks on the page, with the dot on it

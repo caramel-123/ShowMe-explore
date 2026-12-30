@@ -37,15 +37,19 @@ class Line(val raw: String, val box: Rect) { val t = tidy(raw)
 }
 
 /** What ShowMe saw at one moment. The picture itself is only used while it is looked at, and never kept. */
-class Look(all: List<Line>, val w: Int, val h: Int, private val bmp: Bitmap, private val scale: Float) {
+class Look(all: List<Line>, val w: Int, val h: Int, private val bmp: Bitmap, private val scale: Float, private val then: List<Rect> = emptyList()) {
     var lines = all; private set
-    /** Leaves out ShowMe's own words. */
-    fun without(own: List<Rect>) { lines = lines.filter { l -> own.none { it.contains(l.box.centerX(), l.box.centerY()) } } }
+    /** Where Showme's own card and bar were. What is behind them is not known. */
+    var own: List<Rect> = emptyList(); private set
+    /** Leaves out Showme's own words. `moved`: also where its windows were when the picture was taken, they may have moved since. */
+    fun without(now: List<Rect>, moved: Boolean = true) { own = if (moved) now + then else now; lines = lines.filter { l -> own.none { it.contains(l.box.centerX(), l.box.centerY()) } } }
     private val usual = lines.map { it.box.height() }.sorted().let { if (it.isEmpty()) 1 else it[it.size / 2] }
     /** A page's own name: in the bar at the top, or in big letters below it. */
     fun isTitle(l: Line) = l.box.bottom < h * .125f || l.box.top < h * .24f && l.box.height() > usual * 1.45f
     private fun same(a: String, b: String) = a == b || a.length >= 6 && a.length == b.length && a.indices.count { a[it] != b[it] } <= 1 // one misread letter, but "messages" is not "message"
     private fun hit(name: String, title: Boolean): Line? { val n = Line.tidy(name.removeSuffix("*")); return lines.firstOrNull { isTitle(it) == title && (same(it.t, n) || name.endsWith("*") && it.t.startsWith(n)) } }
+    /** Every place where this name is on the screen, from top to bottom. */
+    fun every(name: String): List<Line> { val n = Line.tidy(name.removeSuffix("*")); return if (n.isEmpty()) emptyList() else lines.filter { same(it.t, n) || name.endsWith("*") && it.t.startsWith(n) } }
     /** The first of these names that is on the screen, with its place in the list. Names go from the deepest page to the first one. */
     fun row(names: List<String>) = names.withIndex().firstNotNullOfOrNull { (i, n) -> hit(n, false)?.let { i to it } }
     fun title(names: List<String>) = names.withIndex().firstNotNullOfOrNull { (i, n) -> hit(n, true)?.let { i to it } }
@@ -105,7 +109,7 @@ class SightService : Service() {
     override fun onBind(i: Intent?) = null
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel("sight", "Seeing the screen", NotificationManager.IMPORTANCE_LOW))
-        val n = Notification.Builder(this, "sight").setSmallIcon(R.drawable.ic_note).setContentTitle("ShowMe can see your screen").setContentText("Only while it helps you. Nothing is saved or sent.").build()
+        val n = Notification.Builder(this, "sight").setSmallIcon(R.drawable.ic_note).setContentTitle("Showme can see your screen").setContentText("Only while it helps you. Nothing is saved or sent.").build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(3, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION) else startForeground(3, n)
         @Suppress("DEPRECATION") val yes = i?.getParcelableExtra<Intent>("yes")
         if (yes == null || projection != null) { if (projection == null) stopSelf(); return START_NOT_STICKY }
@@ -139,7 +143,7 @@ class SightService : Service() {
         if (s.size != seen.size || s.indices.count { s[it] >= 0 && (seen[it] < 0 || abs(s[it] - seen[it]) > 10) } > 5) { seen = s; changed = now; dirty = true }
         // Wait until the page stands still, but not for ever: some pages always move.
         if (!dirty || busy || now - changed < 220 && now - read < 1100) return
-        dirty = false; busy = true; read = now; turn = 1 - turn
+        dirty = false; busy = true; read = now; turn = 1 - turn; val then = mine
         val pl = img.planes[0]; val full = pl.rowStride / pl.pixelStride
         val b = pics[turn]?.takeIf { it.width == full && it.height == h } ?: Bitmap.createBitmap(full, h, Bitmap.Config.ARGB_8888).also { pics[turn] = it }
         pl.buffer.rewind(); b.copyPixelsFromBuffer(pl.buffer); val k = scale
@@ -149,7 +153,7 @@ class SightService : Service() {
                 val parts = ArrayList<ArrayList<com.google.mlkit.vision.text.Text.Element>>()
                 for (e in l.elements.filter { it.boundingBox != null }.sortedBy { it.boundingBox!!.left }) { val x = e.boundingBox!!; val before = parts.lastOrNull()?.last()?.boundingBox; if (before != null && x.left - before.right < maxOf(x.height(), before.height()) * .95f) parts.last() += e else parts += arrayListOf(e) }
                 parts.map { es -> val x = Rect(es[0].boundingBox!!); es.forEach { x.union(it.boundingBox!!) }; Line(es.joinToString(" ") { it.text }, Rect((x.left * k).toInt(), (x.top * k).toInt(), (x.right * k).toInt(), (x.bottom * k).toInt())) } }
-            tell?.invoke(Look(all.filter { it.t.isNotEmpty() }.sortedBy { it.box.top }, (w * k).toInt(), (h * k).toInt(), b, k))
+            tell?.invoke(Look(all.filter { it.t.isNotEmpty() }.sortedBy { it.box.top }, (w * k).toInt(), (h * k).toInt(), b, k, then))
         }.addOnCompleteListener({ main.post(it) }) { busy = false }
     }
     /** A coarse picture in grays, to notice that the page changed. ShowMe's own windows are left out. */

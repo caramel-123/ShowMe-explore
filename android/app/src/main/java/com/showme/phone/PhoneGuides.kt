@@ -7,12 +7,15 @@ import android.provider.Settings
 /** Where a guide happens: a page of the phone's Settings, or another app. */
 class Place(val pkg: String?, private vararg val pages: String, private val row: String = "") {
     /** The first page this phone has. Names differ per Android version and brand, so each list ends with plain Settings. */
-    fun intent(c: Context): Intent? = if (pkg != null) c.packageManager.getLaunchIntentForPackage(pkg)
+    fun intent(c: Context): Intent? = if (pkg != null) (listOf(pkg) + others).firstNotNullOfOrNull { c.packageManager.getLaunchIntentForPackage(it) }
         else (pages.toList() + Settings.ACTION_SETTINGS).map { Intent(it) }.firstOrNull { it.resolveActivity(c.packageManager) != null }?.apply {
             // The same note Settings' own search uses: scroll to this row and light it up. Phones that do not know it ignore it.
             if (row.isNotEmpty()) { putExtra(":settings:fragment_args_key", row); putExtra(":settings:show_fragment_args", android.os.Bundle().apply { putString(":settings:fragment_args_key", row) }) }
         }
-    val name get() = when (pkg) { null -> "Settings"; "com.google.android.youtube" -> "YouTube"; "com.facebook.katana" -> "Facebook"; "com.google.android.gm" -> "Gmail"; else -> "Messenger" }
+    /** Shopee is a different app in every country. */
+    val others get() = if (pkg == "com.shopee.ph") listOf("com.shopee.sg", "com.shopee.my") else emptyList()
+    val app get() = App.entries.firstOrNull { it.pkg == pkg } ?: App.PHONE
+    val name get() = if (pkg == null) "Settings" else app.label
 }
 val MESSENGER = Place("com.facebook.orca")
 private fun display(row: String) = Place(null, Settings.ACTION_DISPLAY_SETTINGS, row = row)

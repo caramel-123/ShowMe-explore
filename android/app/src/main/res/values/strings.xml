@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_about">Shows an orange dot on the button to tap, one step at a time. ShowMe reads the names and places of buttons in Settings, Messenger, Facebook, YouTube and Gmail while a guide is running. It never taps for you, and it cannot send anything off this phone.</string>
+    <string name="service_about">Shows an orange dot on the button to tap, one step at a time. Showme reads the names and places of buttons in Settings, Messenger, Facebook, YouTube, Gmail, Shopee and Grab while a guide is running. It never taps for you, and it cannot send anything off this phone.</string>
     <bool name="practice">false</bool>
 </resources>

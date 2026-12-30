@@ -7,5 +7,5 @@
     android:accessibilityFlags="flagRetrieveInteractiveWindows|flagReportViewIds"
     android:canRetrieveWindowContent="true"
     android:notificationTimeout="100"
-    android:packageNames="com.android.settings,com.google.android.youtube,com.facebook.orca,com.facebook.katana,com.google.android.gm"
+    android:packageNames="com.android.settings,com.google.android.youtube,com.facebook.orca,com.facebook.katana,com.google.android.gm,com.shopee.ph,com.shopee.sg,com.shopee.my,com.grabtaxi.passenger"
     android:settingsActivity="com.showme.phone.MainActivity" />

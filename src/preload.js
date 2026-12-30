@@ -34,6 +34,8 @@ contextBridge.exposeInMainWorld('showme', {
   openHome: page => ipcRenderer.send('open-home', page),
   showBar: () => ipcRenderer.send('show-bar'),
   homeAction: a => ipcRenderer.send('home-action', a),
+  homePick: id => ipcRenderer.send('home-pick', id),
+  homeAsk: t => ipcRenderer.send('home-ask', t),
   getPlan: () => ipcRenderer.invoke('get-plan'),
   setPlan: p => ipcRenderer.invoke('set-plan', p),
   version: () => ipcRenderer.invoke('version'),

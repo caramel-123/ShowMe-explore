@@ -1,46 +1,46 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Set up Showme</title>
+<link rel="stylesheet" href="look/look.css">
 <style>
-:root{--y:#FFD60A;--a:#FFB305;--o:#FF8A00;--glow:linear-gradient(135deg,#FFD60A,#FF8A00)}
-html,body{margin:0;background:#1c1c1e;color:#fff;font-family:-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
-.top{-webkit-app-region:drag;padding:26px 28px 8px}
-h1{font-size:22px;margin:0 0 6px}
-p.sub{margin:0;color:#aeaeb2;font-size:14px;line-height:1.4}
-.list{padding:10px 20px 4px}
-.row{display:flex;align-items:center;gap:14px;background:#2c2c2e;border-radius:14px;padding:14px 16px;margin:10px 0}
-.dot{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#3a3a3c;color:#8e8e93}
-.ok .dot{background:#30d158;color:#062}
-.need .dot{background:var(--y);color:#111}
-.txt{flex:1}
-.txt b{display:block;font-size:15px}
-.txt span{display:block;color:#aeaeb2;font-size:13px;margin-top:3px;line-height:1.35}
-button{-webkit-app-region:no-drag;border:0;border-radius:10px;padding:9px 14px;font:600 13.5px -apple-system,system-ui;cursor:pointer;background:var(--glow);color:#111;white-space:nowrap}
-button.sec{background:#3a3a3c;color:#fff}
-.ok button.fix{display:none}
-.bottom{display:flex;gap:10px;justify-content:flex-end;padding:8px 20px 22px}
-.hint{color:#8e8e93;font-size:12.5px;padding:0 28px;line-height:1.4}
+html,body{background:var(--bg)}
+.hero{position:relative;height:150px;padding:52px 28px 0;overflow:hidden;-webkit-app-region:drag}
+h1{font-size:32px;margin:12px 0 0;position:relative}
+.stairs{position:absolute;right:0;bottom:0}
+.list{padding:16px 22px 0}
+.row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:12px 16px 12px 12px;margin:0 0 10px;min-height:72px;box-shadow:0 2px 8px #b354001f}
+.txt{flex:1;min-width:0}.txt b{display:block;font-size:17px}.txt span{display:block;color:var(--sub);font-size:14.5px;margin-top:1px}
+.tick{width:26px;height:26px;margin-right:8px}
+.hint{color:var(--sub);font-size:14px;padding:4px 28px 0;line-height:1.4}
+.bottom{display:flex;gap:10px;padding:14px 22px 20px}
+.bottom .btn{-webkit-app-region:no-drag;font-size:15px;padding:0 18px}
+.bottom .sec{background:#fff}
+#done{margin-left:auto;padding:0 30px}
 </style></head>
 <body>
-<div class="top"><h1>Set up ShowMe</h1><p class="sub">ShowMe needs a few Mac permissions so it can see your buttons and warn you about scams. Everything stays on this Mac.</p></div>
+<div class="hero kB"><h1 class="shade">Set up Showme</h1><div class="stairs" id="stairs"></div></div>
 <div class="list" id="list"></div>
-<div class="hint" id="hint">Tip: after you switch something on in Settings, come back here. If a row stays yellow, press Restart ShowMe.</div>
-<div class="bottom"><button class="sec" id="report">Copy problem report</button><button class="sec" id="restart">Restart ShowMe</button><button id="done">Done</button></div>
+<div class="hint">Turned on, but nothing happens? Press Restart. Still nothing? Take Showme out of the list with minus, then add it with plus.</div>
+<div class="bottom"><button class="btn sec" id="restart">Restart</button><button class="btn sec" id="report">Copy report</button><button class="btn" id="done">Done</button></div>
+<script src="look/art.js"></script><script src="look/look.js"></script>
 <script>
-const $=id=>document.getElementById(id), api=window.showme;
+const $=id=>document.getElementById(id), api=window.showme;stairs($('stairs'),50,3);
 const ROWS=[
-  {k:'accessibility',t:'See your buttons',d:'Needed to put the orange dot on the right place. In Settings, turn on ShowMe under Accessibility. If ShowMe is already on but this stays yellow, select ShowMe, press the minus (–) button, then press plus (+) and add ShowMe again.',b:'Turn on'},
-  {k:'automation',t:'Read button names',d:'When a box asks "ShowMe wants to control System Events", press OK. Or turn it on here.',b:'Turn on'},
-  {k:'screen',t:'Read scam pictures',d:'For Scam Alert to read text inside pictures. Turn on ShowMe under Screen & System Audio Recording, then restart ShowMe. If it is already on, remove it with minus (–) and add it again with plus (+).',b:'Turn on'},
-  {k:'microphone',t:'Hear you talk',d:'So you can ask for help by speaking. Optional: you can also type.',b:'Allow'},
+  {k:'accessibility',t:'See your buttons',a:'eye',d:'Turn on Showme in the list.',b:'Turn on'},
+  {k:'automation',t:'Read button names',a:'letters',d:'If a box asks, press OK.',b:'Turn on'},
+  {k:'screen',t:'Read scam pictures',a:'shield',d:'Turn on Showme, then restart it.',b:'Turn on'},
+  {k:'microphone',t:'Hear you talk',a:'mic',d:'You can also type.',b:'Allow'},
 ];
+let last='';
 function render(st){
+  const now=JSON.stringify(st);if(now===last)return;last=now;
   $('list').innerHTML='';
   ROWS.forEach((r,i)=>{
     const ok=st[r.k]===true, el=document.createElement('div');
     el.className='row '+(ok?'ok':'need');
-    el.innerHTML=`<div class="dot">${ok?'✓':i+1}</div><div class="txt"><b>${r.t}</b><span>${ok?'Done.':r.d}</span></div><button class="fix">${r.b}</button>`;
-    el.querySelector('button').onclick=()=>api.setupFix(r.k);
+    el.innerHTML=chip(r.a,i%2?'O':'Y')+`<div class="txt"><b>${r.t}</b>${ok?'':`<span>${r.d}</span>`}</div>`+(ok?`<span class="tick" role="img" aria-label="Done">${pic('check')}</span>`:`<button class="btn fix">${r.b}</button>`);
+    if(!ok)el.querySelector('button').onclick=()=>api.setupFix(r.k);
     $('list').appendChild(el);
   });
 }
@@ -48,5 +48,5 @@ async function refresh(){render(await api.setupStatus())}
 refresh();setInterval(refresh,1500);
 $('done').onclick=()=>api.setupClose();
 $('restart').onclick=()=>api.relaunch();
-$('report').onclick=async()=>{await api.copyReport();$('report').textContent='Copied. Paste it in a message';setTimeout(()=>$('report').textContent='Copy problem report',3000)};
+$('report').onclick=async()=>{await api.copyReport();$('report').textContent='Copied';setTimeout(()=>$('report').textContent='Copy report',3000)};
 </script></body></html>

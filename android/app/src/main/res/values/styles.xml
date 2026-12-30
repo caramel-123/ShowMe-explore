@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The same dark look as the Mac app. -->
-    <color name="sun">#FFD60A</color><color name="ink">#111111</color><color name="bg">#1C1C1E</color>
-    <style name="App" parent="android:Theme.Material.NoActionBar">
-        <item name="android:colorAccent">@color/sun</item>
+    <!-- Soft yellow and orange, like the pubmats and the Mac app. -->
+    <color name="sun">#FFD60A</color><color name="orange">#FF8A00</color><color name="ink">#2E2415</color><color name="bg">#FFF7DE</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/orange</item>
+        <item name="android:fontFamily">@font/quicksand</item>
+        <item name="android:alertDialogTheme">@style/Say</item>
         <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/bg</item>
     </style>
+    <style name="Say" parent="android:Theme.Material.Light.Dialog.Alert"><item name="android:colorAccent">#A34E00</item><item name="android:fontFamily">@font/quicksand</item><item name="android:windowBackground">@drawable/say</item><item name="android:buttonBarPositiveButtonStyle">@style/SayButton</item><item name="android:buttonBarNegativeButtonStyle">@style/SayButton</item></style>
+    <style name="SayButton" parent="android:Widget.Material.Light.Button.Borderless.Colored"><item name="android:textAllCaps">false</item><item name="android:textSize">18sp</item><item name="android:textStyle">bold</item><item name="android:minHeight">52dp</item></style>
     <!-- The help bar over whatever is on the screen. -->
     <style name="Ask" parent="android:Theme.Material.NoActionBar">
         <item name="android:colorAccent">@color/sun</item>

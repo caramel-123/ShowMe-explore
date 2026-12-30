@@ -151,19 +151,21 @@ const VIBE = [
 VIBE.forEach(g => { g.group = 'vibe'; });
 GUIDES.forEach(g => { if (!g.group) g.group = 'everyday'; });
 
-/* ---------- Websites: Messenger, Facebook, YouTube, Gmail ----------
-   To add one: list the steps with the helpers below. The names are what the website calls its buttons (English).
+/* ---------- Websites: Messenger, Facebook, YouTube, Gmail, Shopee, GrabFood ----------
+   The basic guides are here, the long lists are in guides-web.js. To add one: list the steps with the helpers below. The names are what the website calls its buttons (English).
    A name ending in * may have more words after it. Not seeing a button is fine: the card then shows Next. */
 const SITES = {
-  messenger: { name: 'Messenger', address: 'facebook.com/messages', url: /facebook\.com\/messages|messenger\.com/i, title: /messenger/i, byTitle: /^(https?:\/\/)?(www\.)?facebook\.com\/?$/i },
-  facebook: { name: 'Facebook', address: 'facebook.com', url: /facebook\.com/i, title: /facebook/i, notUrl: /facebook\.com\/messages|messenger\.com/i, notTitle: /messenger/i },
+  messenger: { name: 'Messenger', address: 'facebook.com/messages', url: /facebook\.com\/(messages|groupcall)|messenger\.com/i, title: /messenger/i, byTitle: /^(https?:\/\/)?(www\.)?facebook\.com\/?$/i },
+  facebook: { name: 'Facebook', address: 'facebook.com', url: /facebook\.com/i, title: /facebook/i, notUrl: /facebook\.com\/(messages|groupcall)|messenger\.com/i, notTitle: /messenger/i },
   youtube: { name: 'YouTube', address: 'youtube.com', url: /(^|\/|\.)youtube\.com/i, title: /youtube$|youtube -/i },
   gmail: { name: 'Gmail', address: 'mail.google.com', url: /mail\.google\.com/i, title: /gmail/i },
+  shopee: { name: 'Shopee', address: 'shopee.ph', url: /shopee\.ph/i, title: /shopee/i },
+  grab: { name: 'GrabFood', address: 'food.grab.com/ph', url: /food\.grab\.com/i, title: /grabfood|grab food/i },
 };
 const onWeb = (go, find, say, more) => ({ app: 'browser', find: [].concat(find), area: 'any', say, web: { go, ...more } });
 const click = (find, say, more) => onWeb('click', find, say, more);
 const type = (find, say, more) => onWeb('type', find, say, { text: true, ...more }); // a box you type in
-const press = (key, say) => onWeb(key, [], say);                                     // 'enter', 'esc' or 'left'
+const press = (key, say) => onWeb(key, [], say);                                     // 'enter', 'esc', 'left' or 'right'
 const look = (say, find, more) => onWeb('look', find || [], say, more);              // check something, then press Next
 const area = (where, say, more) => onWeb('area', [], say, { area: where, ...more }); // click the right one yourself: 'left', 'right' or 'page'
 const hover = (find, say, dir, more) => act(onWeb('hover', find, say, { icon: true, ...more }), 'move', dir || 'up', undefined, 'Move the pointer here');
@@ -299,8 +301,19 @@ const GMAIL = [
   { id: 'gm_undel', name: 'Get back a deleted email', kw: ['get back a deleted email', 'deleted email', 'recover email', 'recover an email', 'restore an email', 'undelete', 'deleted an email by mistake', 'email trash', 'get back email'],
     steps: [click(['Trash', 'Bin'], 'Click Trash on the left.', { alt: { find: ['More labels', 'More'], say: 'Click More on the left first. Then Trash appears.' } }), EMAIL('Click the email you want back.'), click(['Move to', 'Move to*'], 'Click the folder button at the top.', { icon: true }), click(['Inbox'], 'Click Inbox in the small list.', { near: 'middle' })], done: 'Your email is back in your Inbox.' },
 ];
-const WEB = [];
-Object.entries({ messenger: MESSENGER, facebook: FACEBOOK, youtube: YOUTUBE, gmail: GMAIL }).forEach(([site, list]) => list.forEach(g => { g.group = g.site = site; WEB.push(g); }));
+// The section of each basic guide. The long lists already say theirs.
+const PART = { Messages: 'ms_send ms_reply ms_smiley ms_react ms_unsend', Calls: 'ms_video ms_voice ms_answer', 'Photos and files': 'ms_photo ms_media', 'Group chats': 'ms_group', People: 'ms_find',
+  Posting: 'fb_photo fb_write fb_delete', 'Likes and comments': 'fb_like fb_comment fb_share', Friends: 'fb_add fb_accept fb_bday', 'My account': 'fb_pic',
+  Watching: 'yt_find yt_pause yt_full yt_cc yt_loud yt_back yt_slow yt_skip yt_again', 'Save and share': 'yt_share', Channels: 'yt_sub',
+  Reading: 'gm_read gm_open gm_save gm_find', Writing: 'gm_new gm_reply gm_photo gm_fwd', 'Tidy up': 'gm_del gm_undel' };
+const MORE = require('./guides-web')({ click, type, press, look, area, hover, info, PERSON, ALLOW, HANG_UP, MSG_BOX, MSG_SEND, OPEN_PHOTO, FB_WHO, FB_POST, FB_HOME, FB_SEARCH, FB_ME, PLAYER, VIDEO, OVER, YT_MENU, EMAIL, TO, BODY, GM_SEND, GM_NEW });
+const BASE = { messenger: MESSENGER, facebook: FACEBOOK, youtube: YOUTUBE, gmail: GMAIL, shopee: [], grab: [] }, WEB = [];
+Object.entries(BASE).forEach(([site, base]) => {
+  Object.entries(PART).forEach(([part, ids]) => ids.split(' ').forEach(id => { const g = base.find(x => x.id === id); if (g) g.part = part; }));
+  const parts = [...new Set(MORE[site].map(g => g.part))]; // sections in this order, the basic guides first in each
+  const all = [...base, ...MORE[site]].sort((a, b) => parts.indexOf(a.part) - parts.indexOf(b.part));
+  all.forEach(g => { g.group = site; if (g.steps.some(s => s.web)) g.site = site; WEB.push(g); });
+});
 
 GUIDES.push(...SECURITY, ...VIBE, ...WEB);
 
@@ -326,7 +339,7 @@ function scamCheck(msg) {
 }
 
 /* ---------- forgiving matcher (typos, word order, Taglish-free English) ---------- */
-const norm = s => (' ' + String(s).toLowerCase().replace(/wi[\s-]?fi/g, 'wifi').replace(/blue tooth/g, 'bluetooth').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ');
+const norm = s => (' ' + String(s).toLowerCase().replace(/['’]/g, '').replace(/wi[\s-]?fi/g, 'wifi').replace(/blue tooth/g, 'bluetooth').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ');
 function lev(x, y) {
   if (Math.abs(x.length - y.length) > 2) return 9;
   const d = [...Array(y.length + 1).keys()];
@@ -347,9 +360,12 @@ function score(text, g) {
   }
   return sc;
 }
+// The whole name of a guide counts most. "Block someone" is in many apps. If you say the name of the app, its guides win.
+const APP_NAMES = [['messenger', / messenger /], ['facebook', / (facebook|fb) /], ['youtube', / (youtube|you tube|yt) /], ['gmail', / (gmail|e ?mails?) /], ['shopee', / shopee /], ['grab', / (grab|grabfood) /]];
 function match(text) {
   let best = null, bs = 0;
-  for (const g of GUIDES) { const s = score(text, g); if (s > bs) { bs = s; best = g; } }
+  const said = norm(text), app = (APP_NAMES.find(([, re]) => re.test(said)) || [])[0];
+  for (const g of GUIDES) { let s = score(text, g); const name = norm(g.name); if (said.includes(name)) s += 2 * name.trim().split(' ').length; if (s && g.group === app) s += 4; if (s > bs) { bs = s; best = g; } }
   return bs >= 2 ? best : null;
 }
 const COMMANDS = [

@@ -66,7 +66,22 @@ const C = {
   gm_del: ['delete an email'],
   gm_undel: ['get back a deleted email','i deleted an email by mistake'],
 };
+// The longer lists: the way people say it, with and without the name of the app
+Object.assign(C, {
+  ms_clip: ['send a voice message', 'record my voice on messenger'], ms_edit: ['i want to edit my message', 'fix a message on messenger'], ms_vanish: ['disappearing messages'], ms_requests: ['message requests'],
+  ms_callmic: ['mute myself in the call', 'mute my microphone'], ms_screen: ['share my screen'], ms_file: ['send a pdf on messenger', 'send a document'], ms_quietchat: ['mute a group chat'], ms_archived: ['where are my archived chats'],
+  ms_gadd: ['add someone to the group chat'], ms_gleave: ['leave the group chat'], ms_block: ['block someone on messenger', 'block a person'], ms_active: ['hide that i am online', 'turn off active status'],
+  fb_video: ['upload a video on facebook'], fb_tag: ['tag my friend in a post'], fb_edit: ['edit my post'], fb_live: ['go live on facebook'], fb_story: ['add to my day', 'post a story'], fb_reels: ['watch reels'], fb_bdays: ['whose birthday is it today'],
+  fb_unfriend: ['unfriend someone'], fb_block: ['block someone on facebook'], fb_gjoin: ['join a facebook group'], fb_sell: ['sell my things on marketplace'], fb_cover: ['change my cover photo'], fb_lock: ['lock my profile'], fb_pass: ['change my facebook password'], fb_out: ['log out of facebook'],
+  yt_shorts: ['watch youtube shorts'], yt_words: ['show the transcript'], yt_later: ['save a video to watch later'], yt_list: ['make a playlist'], yt_unsub: ['unsubscribe from a channel'], yt_upload: ['upload my video to youtube'], yt_clear: ['clear my watch history'], yt_dark: ['youtube dark mode'],
+  gm_all: ['reply all'], gm_file: ['send a pdf by email'], gm_later: ['schedule an email'], gm_takeback: ['i sent the wrong email', 'undo send'], gm_spam: ['check my spam folder'], gm_empty: ['empty the trash of my email'], gm_unsub: ['stop newsletters'], gm_block: ['block an email address'], gm_print: ['print my email'], gm_away: ['out of office reply'], gm_sign: ['email signature'],
+  sp_find: ['how to use shopee', 'search on shopee'], sp_buy: ['buy something on shopee'], sp_add: ['add to cart'], sp_track: ['where is my parcel', 'track my order'], sp_cancel: ['cancel my order'], sp_return: ['return a wrong item'], sp_voucher: ['use a voucher'], sp_free: ['free shipping'], sp_cod: ['cash on delivery'], sp_chat: ['message the seller on shopee'], sp_pass: ['change my shopee password'],
+  gr_food: ['order food on grab', 'food delivery'], gr_ride: ['book a grab ride', 'i need a grab car'],
+});
 let ok = 0, n = 0; const bad = [];
+// Every website guide is found by its own name, alone and with the name of the app.
+const { GUIDES } = require('../src/guides');
+for (const g of GUIDES.filter(x => x.part)) for (const t of [g.name, `${g.name} on ${g.group}`]) (C[g.id] = C[g.id] || []).push(t);
 for (const [id, list] of Object.entries(C)) for (const t of list) { n++; const g = match(t); if (g && g.id === id) ok++; else bad.push(`${t}  -> ${g ? g.id : 'none'} (want ${id})`); }
 bad.forEach(b => console.log('MISS', b));
 console.log(`${ok}/${n} everyday phrases understood`);

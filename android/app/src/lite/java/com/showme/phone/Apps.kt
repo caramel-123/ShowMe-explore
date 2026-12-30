@@ -28,9 +28,12 @@ class See(val l: Look, val keys: Int, val at: Int, val top: Int, val dp: (Int) -
         fun corner(r: Rect, right: Boolean, low: Boolean): Boolean { val n = r.width() * 15 / 100; val xs = if (right) r.right - n..r.right else r.left..r.left + n; val ys = if (low) r.bottom - n..r.bottom else r.top..r.top + n; return xs.any { x -> ys.any { ink(x, it, bg) } } }
         return all.firstNotNullOfOrNull { i -> square(i)?.takeIf { corner(it, true, true) && !corner(it, false, true) && !corner(it, true, false) } }?.let { at(it.centerX(), it.centerY()) } }
     /** The first thing in the list, as an example. Ads are left out. */
-    fun example(from: Float = .13f): RectF? { val ads = l.lines.filter { it.t == "sponsored" || it.t.startsWith("sponsored ") || it.t == "ad" }.map { it.box.centerY() }; val end = if (keys > 0) l.h - keys - dp(70) else l.h - dp(150)
-        val x = l.lines.firstOrNull { it.box.top > l.h * from && it.box.bottom < end && it.box.left < l.w * .6f && it.t.length > 3 && ads.none { a -> kotlin.math.abs(a - it.box.centerY()) < dp(90) } } ?: return null
+    fun example(from: Float = .13f, plain: Boolean = false): RectF? { val ads = l.lines.filter { it.t == "sponsored" || it.t.startsWith("sponsored ") || it.t == "ad" }.map { it.box.centerY() }; val end = if (keys > 0) l.h - keys - dp(70) else l.h - dp(150)
+        val x = l.lines.firstOrNull { it.box.top > l.h * from && it.box.bottom < end && it.box.left < l.w * .6f && it.t.length > 3 && !(plain && head(it)) && ads.none { a -> kotlin.math.abs(a - it.box.centerY()) < dp(90) } } ?: return null
         return RectF(dp(4).toFloat(), (x.box.top - dp(16)).toFloat(), (l.w - dp(4)).toFloat(), (x.box.bottom + dp(16)).toFloat()) }
+
+    /** A question or an explanation above a list, such as "Who can see your post?". That is nothing to tap. */
+    private fun head(x: Line) = x.raw.trim().endsWith("?") || x.t.length > 40 || HEADS.any { x.t.startsWith(it) }
 
     /* YouTube */
     /** "0:05 / 10:35" is only there while the buttons on the video are showing. */
@@ -51,7 +54,7 @@ class See(val l: Look, val keys: Int, val at: Int, val top: Int, val dp: (Int) -
     /** A long name counts also with a stray letter before or after it, such as a small picture that was read as one. */
     fun holds(vararg n: String) = l.lines.firstOrNull { x -> n.any { it in x.t } }
     fun begins(vararg n: String) = l.lines.firstOrNull { x -> n.any { x.t.startsWith(it) } }
-    companion object { val CLOCK = Regex("\\d+:\\d\\d ?/ ?\\d+:\\d\\d(:\\d\\d)?"); val FILE = Regex("\\.(pdf|jpe?g|png|heic|docx?|xlsx?|pptx?|mp4|mov|zip|txt)\\b", RegexOption.IGNORE_CASE) }
+    companion object { private val HEADS = listOf("who can ", "choose ", "select ", "what do you ", "why are you ", "tell us ", "your post "); val CLOCK = Regex("\\d+:\\d\\d ?/ ?\\d+:\\d\\d(:\\d\\d)?"); val FILE = Regex("\\.(pdf|jpe?g|png|heic|docx?|xlsx?|pptx?|mp4|mov|zip|txt)\\b", RegexOption.IGNORE_CASE) }
 }
 
 /** `on`: the pages this step belongs to. `aim`: where exactly to tap, when it can be seen. */
@@ -179,14 +182,19 @@ private fun See.liked(): Boolean { val x = find("like", "liked") ?: return false
 private fun See.mineTop(): RectF? = find("edit profile", "add to story", "+ add to story")?.let { e -> l.lines.filter { it.box.bottom < e.box.top - dp(6) && it.box.top > top + dp(120) }.maxByOrNull { it.box.height() }?.let { at(dp(76), it.box.top - dp(62), 34) } }
 private val AGO = Regex("(\\d+ ?(m|h|d|w|y|min|mins|hrs?|hours?|days?)|just now|yesterday|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \\d+)\\b.*")
 /** The three dots beside the name on the first post: the name is the line above "2h". */
-private fun See.dots(): RectF? { val e = find("edit profile", "add to story", "+ add to story")?.box?.bottom ?: top; val t = l.lines.firstOrNull { it.box.top > e && it.t.matches(AGO) } ?: return null
-    return at(l.w - dp(24), (l.lines.lastOrNull { it.box.bottom < t.box.top + dp(6) && t.box.top - it.box.bottom < dp(16) }?.box ?: t.box).centerY()) }
+internal fun See.dots(): RectF? { val e = find("edit profile", "add to story", "+ add to story")?.box?.bottom ?: top; val t = l.lines.firstOrNull { it.box.top > e && it.t.matches(AGO) } ?: return null
+    val n = (l.lines.lastOrNull { it.box.bottom < t.box.top + dp(6) && t.box.top - it.box.bottom < dp(16) } ?: t).box; val y = n.centerY()
+    // Measure them in the picture. On other people's posts a cross may stand to the right of the dots.
+    val from = maxOf(l.w - dp(110), n.right + dp(10), t.box.right + dp(10)); if (from > l.w - dp(40)) return at(l.w - dp(24), y)
+    val all = l.icons(from, y - dp(14), y + dp(22), dp(8)).filter { it.width() in dp(2)..dp(32) }; val i = (if (all.size >= 2) all[all.size - 2] else all.lastOrNull()) ?: return at(l.w - dp(24), y)
+    val bg = l.color(from, i.top); val rows = (i.top..i.bottom step 2).filter { r -> (i.left..i.right step 2).any { c -> val p = l.color(c, r); listOf(16, 8, 0).sumOf { k -> kotlin.math.abs((p shr k and 255) - (bg shr k and 255)) } > 90 } }
+    return at(i.centerX(), if (rows.isEmpty()) y else (rows.first() + rows.last()) / 2) }
 
 /** Follows a guide in YouTube, Facebook or Gmail. Like the others it asks at every look: which step belongs to this page? */
 class AppFlow(private val g: Guide, dp: (Int) -> Int) : Flow(dp) {
     companion object { fun knows(g: Guide) = g.id in WAYS }
     private val app = g.place.name; private val way = WAYS.getValue(g.id)
-    private val steps = listOf(Step(Kind.TAP, "Tap <b>$app</b> on your Home Screen.", pic = g.icon)) + g.steps
+    private val steps = listOf(Step(Kind.TAP, "Tap <b>$app</b> on your Home Screen.", pic = 0)) + g.steps
     override val size = steps.size
     private var last = ""; private var held = false; private var stay = 0; private var blind = 0; private var aside = false
     /** Windows that slide up from the bottom. The card moves out of their way before they open. */

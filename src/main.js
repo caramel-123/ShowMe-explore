@@ -48,7 +48,7 @@ function makePanel() {
   panel = new BrowserWindow({
     x: wa.x + Math.round((wa.width - W) / 2), y: wa.y + wa.height - H - 12, width: W, height: H,
     frame: false, transparent: true, resizable: false, alwaysOnTop: true, fullscreenable: false,
-    skipTaskbar: false, hasShadow: false, title: 'ShowMe', // macOS draws an edge around see-through windows that have a shadow
+    skipTaskbar: false, hasShadow: false, title: 'Showme', // macOS draws an edge around see-through windows that have a shadow
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   panel.setAlwaysOnTop(true, 'floating');
@@ -138,7 +138,7 @@ function frontBid() {
   return new Promise(res => execFile('osascript', ['-e', 'tell application "System Events" to get bundle identifier of first process whose frontmost is true'], { timeout: 3000 },
     (err, out) => res(String(out || '').trim())));
 }
-let lastBid = '_'; // the last normal app you used (Notes, Messages, Mail...), checked when ShowMe or Terminal is in front
+let lastBid = '_'; // the last normal app you used (Notes, Messages, Mail...), checked when Showme or Terminal is in front
 function readScreen() {
   return new Promise(res => execFile('osascript', ['-l', 'JavaScript', HELPER_JS, '--screen', lastBid], { timeout: 8000, maxBuffer: 4e6 },
     (err, out) => { try { const r = JSON.parse(String(out).trim().split('\n').pop()); if (r.ok && !r.skip && r.bid) lastBid = r.bid; res(r); } catch (e) { res({ error: 'bad' }); } }));
@@ -518,7 +518,7 @@ function advance(rect) {
 
 // Without Accessibility the Dock just looks empty, so ask macOS directly instead of guessing from an empty answer.
 const canSee = () => { try { return process.platform !== 'darwin' || systemPreferences.isTrustedAccessibilityClient(false); } catch (e) { return true; } };
-const NO_PERMISSION = 'ShowMe can\'t see your buttons, so it can\'t show the dot. Open System Settings, Privacy & Security, Accessibility. If ShowMe is already there, select it and click the minus button, then click plus and add ShowMe again.';
+const NO_PERMISSION = 'To see the orange dot, let Showme see your buttons. Press Open on the help bar.';
 // A Dock that hides itself has no gear to circle yet: point at the edge where it slides out.
 let dockEdge = null;
 function hiddenDock(rect) {
@@ -648,9 +648,9 @@ const tick0 = () => setTimeout(tick, 50);
 
 /* ---------- guides inside websites (Messenger, Facebook, YouTube, Gmail) ----------
    Web pages change a lot, so these steps have their own rules (step.web, written in guides.js):
-   go: 'click' the button, 'type' in a box, press 'enter' / 'esc' / 'left', 'hover' over something, 'slide' a slider,
+   go: 'click' the button, 'type' in a box, press 'enter' / 'esc' / 'left' / 'right', 'hover' over something, 'slide' a slider,
        click somewhere in an 'area' of the page, 'look' at something and press Next, or bring the browser to the 'front'.
-   When ShowMe cannot find a button, the card gets a Next button, so nobody gets stuck. ShowMe never clicks or sends anything. */
+   When Showme cannot find a button, the card gets a Next button, so nobody gets stuck. Showme never clicks or sends anything. */
 let wb = {}, siteAsk = 0; // wb: what we know about the web step you are on
 const webNow = s => (wb.s === s ? wb : (wb = { s }));
 const inside = (x, y, r, pad = 0) => !!r && x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
@@ -790,11 +790,12 @@ function webClick(x, y) {
   if (go === 'type' && w.typed && w.nextRect && inside(x, y, w.nextRect, 6)) webSoon(s, nx.web.go === 'click' ? 2 : 1); // already on to the next thing
 }
 function webKey(e, K) {
-  if (panel && !panel.isDestroyed() && panel.isFocused()) return; // typing to ShowMe itself
+  if (panel && !panel.isDestroyed() && panel.isFocused()) return; // typing to Showme itself
   const s = guide.steps[step], w = webNow(s), go = s.web.go, nx = guide.steps[step + 1], enter = e.keycode === K.Enter || e.keycode === K.NumpadEnter;
   if (go === 'enter' && enter) webSoon(s, 1);
   else if (go === 'esc' && e.keycode === K.Escape) webSoon(s, 1);
   else if (go === 'left' && e.keycode === K.ArrowLeft) webSoon(s, 1);
+  else if (go === 'right' && e.keycode === K.ArrowRight) webSoon(s, 1);
   else if (go === 'click' && s.web.enterToo && enter) webSoon(s, 1);
   else if (go === 'type') {
     if (enter) { if (w.typed && !e.shiftKey && nx && nx.web && (nx.web.go === 'enter' || nx.web.enterToo)) webSoon(s, 2); return; }
@@ -820,7 +821,7 @@ function moveOn() {
   if (pre1 && pre1.step === step + 1) { const r = pre1.rect; pre1 = null; advance(r); tick0(); return; }
   advance(null); tick0();
 }
-function onShowMe(x, y) { // a click on ShowMe's own card or copy box does not count
+function onShowMe(x, y) { // a click on Showme's own card or copy box does not count
   return [card, chip].some(w => { if (!w || w.isDestroyed() || !w.isVisible()) return false; const b = w.getBounds(); return x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height; });
 }
 // Slide steps: pressing the slider is only the start. The step is done when you let go after moving it.
@@ -853,7 +854,7 @@ function startHook() {
     });
     uIOhook.on('mouseup', e => {
       const k = infoDrag; infoDrag = null;
-      if (k && guide && step === k.step) { // a slider ShowMe cannot see: a drag the right way inside System Settings counts
+      if (k && guide && step === k.step) { // a slider Showme cannot see: a drag the right way inside System Settings counts
         const s = guide.steps[step], dx = e.x - k.x, dy = e.y - k.y, along = { right: dx, left: -dx, up: -dy, down: dy }[s.act.dir], side = Math.abs(s.act.dir === 'right' || s.act.dir === 'left' ? dy : dx);
         if (along >= 12 && along > side) slidDone = setTimeout(async () => { const f = await find('--front', ['_']); if (guide && guide.steps[step] === s && !infoDrag && f.bid === SETTINGS_ID) advance(null); }, 1200);
         return;
@@ -983,7 +984,7 @@ ipcMain.on('open-automation', () => shell.openExternal('x-apple.systempreference
 let homeWin = null;
 function openHome(page) {
   if (homeWin && !homeWin.isDestroyed()) { homeWin.show(); homeWin.focus(); if (page) homeWin.webContents.executeJavaScript(`document.querySelector('.nav[data-p=${page}]').click()`).catch(() => {}); return; }
-  homeWin = new BrowserWindow({ width: 900, height: 640, minWidth: 820, minHeight: 560, titleBarStyle: 'hiddenInset', backgroundColor: '#1c1c1e', title: 'ShowMe',
+  homeWin = new BrowserWindow({ width: 900, height: 640, minWidth: 820, minHeight: 560, titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 20, y: 30 }, backgroundColor: '#fff7de', title: 'Showme',
     webPreferences: { preload: path.join(__dirname, 'preload.js') } });
   homeWin.loadFile(path.join(__dirname, 'home.html'), page ? { hash: page } : undefined);
   homeWin.on('closed', () => { homeWin = null; });
@@ -1020,7 +1021,7 @@ function sendMail(subject, body, to) {
       if (!err) return res({ ok: true });
       const m = String(serr || err.message);
       if (/no-mail-account/.test(m)) return res({ ok: false, error: 'The Mail app has no email account yet. Open Mail and add one first.' });
-      if (/-1743|not allowed|Not authorized/i.test(m)) return res({ ok: false, error: 'ShowMe is not allowed to use Mail. Allow it in System Settings, Privacy and Security, Automation.' });
+      if (/-1743|not allowed|Not authorized/i.test(m)) return res({ ok: false, error: 'Showme is not allowed to use Mail. Allow it in System Settings, Privacy and Security, Automation.' });
       res({ ok: false, error: 'Could not send: ' + m.split('\n')[0].slice(0, 160) });
     });
   });
@@ -1035,8 +1036,8 @@ async function tellFamily(hit, app) {
   lastFamilyMail = Date.now();
   const who = f.name || 'Your family member';
   const when = new Date().toLocaleString('en-SG', { dateStyle: 'medium', timeStyle: 'short' });
-  const body = `Hi,\n\nShowMe found a possible scam on ${who}'s Mac${app ? ' in ' + app : ''}.\n\nWhat ShowMe saw: ${(hit.reasons && hit.reasons.join(' ')) || hit.say}\n\nTime: ${when}\n\nShowMe has already warned ${f.name || 'them'} on screen. It may help to give them a quick call to check they are okay.\n\nFor privacy, the message itself stays on their Mac and is not included here.\n\n- ShowMe`;
-  const r = await sendMail(`ShowMe: possible scam on ${who}'s Mac`, body, to);
+  const body = `Hi,\n\nShowme found a possible scam on ${who}'s Mac${app ? ' in ' + app : ''}.\n\nWhat Showme saw: ${(hit.reasons && hit.reasons.join(' ')) || hit.say}\n\nTime: ${when}\n\nShowme has already warned ${f.name || 'them'} on screen. It may help to give them a quick call to check they are okay.\n\nFor privacy, the message itself stays on their Mac and is not included here.\n\n- Showme`;
+  const r = await sendMail(`Showme: possible scam on ${who}'s Mac`, body, to);
   familyLog({ t: Date.now(), app: app || '', kind: hit.key || 'scam', ok: r.ok, error: r.error || '' });
   return r.ok;
 }
@@ -1052,7 +1053,7 @@ ipcMain.handle('set-family', (_e, f) => {
 ipcMain.handle('test-family', async () => {
   const f = familyPrefs(); const to = f.members.map(m => m.email);
   if (!to.length) return { ok: false, error: 'Add a family email first.' };
-  const r = await sendMail('ShowMe test: family alerts are working', `Hi,\n\nThis is a test from ShowMe on ${f.name || 'your family member'}'s Mac.\n\nIf ShowMe ever finds a possible scam on their screen, you will get an email like this.\n\n- ShowMe`, to);
+  const r = await sendMail('Showme test: family alerts are working', `Hi,\n\nThis is a test from Showme on ${f.name || 'your family member'}'s Mac.\n\nIf Showme ever finds a possible scam on their screen, you will get an email like this.\n\n- Showme`, to);
   familyLog({ t: Date.now(), app: '', kind: 'test', ok: r.ok, error: r.error || '' });
   return r;
 });
@@ -1073,12 +1074,16 @@ ipcMain.on('home-action', (_e, a) => {
   else if (a === 'scam') toPanel('scam-mode');
   else if (a === 'learn') toPanel('open-folder', 'learn');
 });
+// A guide chosen on the home page: the page steps aside, so the button to click is not behind it.
+function asideThen(fn) { ensureBar(false); if (homeWin && !homeWin.isDestroyed()) homeWin.hide(); setTimeout(fn, 250); }
+ipcMain.on('home-pick', (_e, id) => { const g = GUIDES.find(x => x.id === id); if (g && !learnLocked(g) && canAsk()) { countQuestion(); asideThen(() => startGuide(g)); } });
+ipcMain.on('home-ask', (_e, text) => { const g = match(String(text || '')); if (g && !SCAM_TRIGGER.test(text)) asideThen(() => handleText(text)); else { ensureBar(false); handleText(text); } });
 
 /* ---------- setup window: permissions with buttons, no Terminal needed ---------- */
 let setupWin = null;
 function openSetup() {
   if (setupWin && !setupWin.isDestroyed()) { setupWin.show(); setupWin.focus(); return; }
-  setupWin = new BrowserWindow({ width: 560, height: 610, resizable: false, titleBarStyle: 'hiddenInset', backgroundColor: '#1c1c1e', alwaysOnTop: true,
+  setupWin = new BrowserWindow({ width: 560, height: 610, resizable: false, titleBarStyle: 'hiddenInset', backgroundColor: '#fff7de', alwaysOnTop: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js') } });
   setupWin.loadFile(path.join(__dirname, 'setup.html'));
   setupWin.on('closed', () => { setupWin = null; });
@@ -1105,7 +1110,7 @@ ipcMain.on('open-setup', () => openSetup());
 ipcMain.on('copy-report-menu', async () => { await copyReportNow(); });
 async function copyReportNow() {
   const st = await permissionStatus();
-  const text = ['ShowMe problem report', 'Version ' + app.getVersion() + ' | macOS ' + process.getSystemVersion() + ' | ' + process.arch + ' | packaged: ' + app.isPackaged,
+  const text = ['Showme problem report', 'Version ' + app.getVersion() + ' | macOS ' + process.getSystemVersion() + ' | ' + process.arch + ' | packaged: ' + app.isPackaged,
     'Permissions: ' + JSON.stringify(st), 'Scam Alert: ' + (prefs.scamAlert === false ? 'OFF' : 'on') + ' | guide running: ' + !!guide + ' | last scan: ' + lastScan, 'Finder: ' + (FS.ready ? 'ready' : 'not ready, fails ' + FS.fails) + ' | Pictures: ' + (FO.ready ? 'ready' : 'not ready, fails ' + FO.fails) + ' | Click detection: ' + (hookOn ? 'on' : 'off'),
     '--- last messages ---'].concat(LOG.slice(-120)).join('\n');
   clipboard.writeText(text);
@@ -1137,7 +1142,7 @@ ipcMain.on('resize', (_e, big) => {
   const b = panel.getBounds(), h = typeof big === 'number' ? big : big ? 180 : 72;
   if (b.height !== h) panel.setBounds({ x: b.x, y: b.y + b.height - h, width: b.width, height: h });
 });
-ipcMain.handle('guides', () => GUIDES.filter(g => !g.hidden).map(g => ({ id: g.id, name: g.name, group: g.group })));
+ipcMain.handle('guides', () => GUIDES.filter(g => !g.hidden).map(g => ({ id: g.id, name: g.name, group: g.group, part: g.part, art: g.art, kw: g.kw })));
 ipcMain.handle('mic', async () => {
   if (process.platform !== 'darwin') return true;
   try { return await systemPreferences.askForMediaAccess('microphone'); } catch (e) { return false; }
@@ -1159,7 +1164,7 @@ app.whenReady().then(() => {
 
   const img = nativeImage.createFromPath(path.join(__dirname, '..', 'assets', 'icon.png')).resize({ width: 18, height: 18 });
   tray = new Tray(img);
-  tray.setToolTip('ShowMe');
+  tray.setToolTip('Showme');
   buildTrayMenu();
   scamTimer = setInterval(scamScan, 250); // a new check starts as soon as the last one is done
 
@@ -1169,13 +1174,13 @@ app.whenReady().then(() => {
 
 function buildTrayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Show ShowMe', click: () => ensureBar(true) },
-    { label: 'Open ShowMe home', click: () => openHome() },
+    { label: 'Show Showme', click: () => ensureBar(true) },
+    { label: 'Open Showme home', click: () => openHome() },
     { label: 'Plans', click: () => openHome('plans') },
     { label: 'Setup and permissions…', click: () => openSetup() },
     { label: 'Copy problem report', click: () => ipcMain.emit('copy-report-menu') },
     { label: 'Scam Alert (checks the screen on this Mac only)', type: 'checkbox', checked: prefs.scamAlert !== false, click: m => setScamAlert(m.checked) },
-    { label: 'Talk to ShowMe (Option + Space)', click: () => { panel.show(); toPanel('listen'); } },
+    { label: 'Talk to Showme (Option + Space)', click: () => { panel.show(); toPanel('listen'); } },
     { type: 'separator' },
     { label: 'Quit', click: () => app.quit() },
   ]));

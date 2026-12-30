@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <!-- Only to see that Wi-Fi got connected. It gives no way to send anything. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Only for the games "Find the app" and "Which app?": it tells which app was opened. The person turns it on in Settings. -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- The text reader works on the phone. Its parts that could send usage numbers to Google are taken out. -->
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <application>
@@ -22,6 +24,9 @@
         </service>
         <activity android:name=".WindowActivity" android:exported="false" android:taskAffinity="com.showme.phone.window" android:excludeFromRecents="true"
             android:supportsPictureInPicture="true" android:resizeableActivity="true" android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden|uiMode|fontScale|density|locale|layoutDirection" />
+        <service android:name=".GameService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Shows a mission and a clock over other apps while the person plays a practice game" />
+        </service>
         <service android:name=".CardService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Shows step-by-step help over another app while the person follows a guide" />
         </service>
